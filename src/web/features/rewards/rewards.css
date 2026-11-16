@@ -1,0 +1,253 @@
+/* Rewards list, reward detail and the redeemed result. Class prefix: rewards */
+
+/* Balance card: the same dark green as the Home hero */
+.rewards-balance {
+  margin-top: 8px;
+  padding: 18px 18px 20px;
+  border-radius: var(--radius-card);
+  background: var(--c-hero);
+  color: #fff;
+}
+.rewards-balance__label {
+  font-size: var(--fs-14);
+  color: color-mix(in srgb, #fff 82%, var(--c-hero));
+}
+.rewards-balance__value {
+  margin-top: 2px;
+  font-size: var(--fs-32);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.rewards-balance__bar {
+  height: 8px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, #fff 22%, var(--c-hero));
+}
+.rewards-balance__bar span {
+  display: block;
+  height: 100%;
+  min-width: 8px;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  transition: width 0.3s ease;
+}
+.rewards-balance__caption {
+  margin-top: 10px;
+  font-size: var(--fs-13);
+  color: color-mix(in srgb, #fff 88%, var(--c-hero));
+}
+
+.rewards__loading {
+  margin-top: 24px;
+}
+.rewards__heading {
+  margin: 32px 0 4px;
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+.rewards__note {
+  margin-top: 20px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.rewards__note a {
+  font-weight: 600;
+}
+
+/* Reward rows */
+.rewards-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 80px;
+  color: var(--c-ink);
+}
+.rewards-row:hover {
+  text-decoration: none;
+}
+.rewards-row__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 0 4px;
+  border-radius: var(--radius);
+  background: var(--c-brand-tint);
+  color: var(--c-brand-pressed);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+.rewards-row__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  gap: 8px;
+  min-width: 0;
+  border-bottom: 1px solid var(--c-hairline);
+}
+.rewards-row:active .rewards-row__main {
+  opacity: 0.6;
+}
+.rewards-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 0;
+}
+.rewards-row__title {
+  font-size: var(--fs-16);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.rewards-row__subtitle {
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.rewards-row__cost {
+  flex: none;
+  color: var(--c-brand);
+  font-size: var(--fs-15);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rewards-row__chevron {
+  flex: none;
+  color: var(--c-text-2);
+}
+.rewards-row.is-blocked .rewards-row__tile {
+  background: var(--c-surface);
+  color: var(--c-text-2);
+}
+.rewards-row.is-blocked .rewards-row__cost {
+  color: var(--c-text-2);
+}
+.rewards-row.is-blocked .rewards-row__subtitle {
+  font-weight: 600;
+}
+
+/* Detail */
+.rewards-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 8px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--c-brand-tint);
+}
+.rewards-hero__tag {
+  color: var(--c-brand-pressed);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.rewards-hero__value {
+  margin-top: 10px;
+  color: var(--c-brand-pressed);
+  font-size: var(--fs-32);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.rewards-hero__title {
+  margin-top: 6px;
+  font-size: var(--fs-20);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.rewards-hero__subtitle {
+  margin-top: 2px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.rewards-detail__description {
+  margin-top: 20px;
+}
+.rewards-detail__terms {
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.rewards-detail__error {
+  font-size: var(--fs-14);
+  color: var(--c-danger);
+  text-align: center;
+}
+.rewards-detail__hint {
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+  text-align: center;
+}
+
+.rewards-summary {
+  margin: 20px 0 0;
+  padding: 4px 16px;
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+}
+.rewards-summary__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+}
+.rewards-summary__row dt {
+  color: var(--c-text-2);
+  font-size: var(--fs-15);
+}
+.rewards-summary__row dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.rewards-summary__row--total {
+  border-top: 1px solid var(--c-hairline);
+}
+.rewards-summary__row--total dt {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+/* Redeemed result */
+.rewards-voucher {
+  padding: 18px 16px;
+  border: 1px dashed var(--c-border);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  text-align: center;
+}
+.rewards-voucher__label {
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.rewards-voucher__code {
+  margin-top: 4px;
+  font-size: var(--fs-25);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.rewards-voucher__meta {
+  margin-top: 6px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.rewards-voucher__balance {
+  margin-top: 16px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+  text-align: center;
+}

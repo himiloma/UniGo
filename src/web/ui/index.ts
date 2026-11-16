@@ -13,6 +13,7 @@ export { EmptyState, ErrorRetry, LockedState, type EmptyStateProps, type ErrorRe
 export { ToastProvider, useToast } from './Toast';
 export { CrowdBadge, type CrowdBadgeProps } from './CrowdBadge';
 export { StatusPill, KeyValueRow, ResultScreen, type StatusPillProps, type KeyValueRowProps, type ResultScreenProps } from './Bits';
-export { TextField, CodeInput, type TextFieldProps, type CodeInputProps } from './Fields';
+export { TextField, SearchField, CodeInput, type TextFieldProps, type SearchFieldProps, type CodeInputProps } from './Fields';
+export { StartingPointSheet } from './StartingPointSheet';
 export { Tabs, type TabsProps, type TabItem } from './Tabs';
 export { Icon, type IconName } from './Icon';

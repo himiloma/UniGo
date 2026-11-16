@@ -8,11 +8,12 @@
   },
   "scripts": {
     "dev": "mkdir -p dist && concurrently -k -n api,web -c teal,gray \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "wrangler dev --port 8787",
+    "dev:api": "wrangler dev --port 8787 --var TEST_CLOCK:1",
     "dev:web": "vite",
     "build": "vite build",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json && tsc -p tsconfig.node.json",
     "test:unit": "node --test src/shared/crowd.test.ts",
+    "test:api": "node tests/api/run.mjs",
     "test:e2e": "playwright test",
     "deploy": "npm run build && wrangler deploy"
   },
@@ -36,5 +37,10 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "wrangler": "^4.162.0"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "workerd": true,
+    "fsevents": false
   }
 }

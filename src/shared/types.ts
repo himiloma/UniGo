@@ -219,6 +219,13 @@ export interface CampusMapResponse {
 }
 export interface AreasResponse {
   areas: AreaSummary[];
+  /** The signed-in HKU member's reporting state; null for guests. */
+  myReports: {
+    pointsFromReportsToday: number;
+    dailyCap: number;
+    /** Area id -> when the user may report it again, for areas reported in the last 30 minutes. */
+    cooldowns: Record<string, string>;
+  } | null;
 }
 export interface BuildingDetailResponse {
   building: BuildingDetail;
@@ -230,6 +237,9 @@ export interface AreaDetailResponse {
     lastReportedAt: string | null;
     /** null when the user may report now. */
     nextAllowedAt: string | null;
+    /** Points earned from reports today (Hong Kong time); at `dailyCap` a report earns 0. */
+    pointsFromReportsToday: number;
+    dailyCap: number;
   } | null;
   /** Up to 3 areas of the same type with a lower level, least busy first. */
   lessBusy: AreaSummary[];
@@ -521,6 +531,8 @@ export interface StaffItem {
   status: WalletItemStatus;
   validUntil: string;
   usedAt: string | null;
+  /** Points the holder gets when this is redeemed (5 for coupons, 0 for vouchers). */
+  bonusPoints: number;
 }
 
 export interface StaffLookupResponse {
@@ -539,6 +551,8 @@ export interface DemoInfoResponse {
   seededAt: string;
   version: number;
   counts: { users: number; reports: number; walletItems: number };
+  /** Every area with its current reading, so the simulate form works signed out. */
+  areas: AreaSummary[];
 }
 
 export interface DemoCode {

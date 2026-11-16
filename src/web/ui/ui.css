@@ -177,6 +177,8 @@
   color: var(--c-ink);
 }
 .ui-chip--button {
+  justify-content: center;
+  min-width: var(--tap);
   min-height: var(--tap);
   padding: 8px 16px;
   border-radius: var(--radius-pill);
@@ -733,4 +735,96 @@
 }
 .ui-tabs__tab.is-selected .ui-tabs__label {
   border-bottom-color: var(--c-brand);
+}
+
+/* ── SearchField ── */
+.ui-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 4px 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+}
+.ui-search:focus-within {
+  border-color: var(--c-brand);
+  background: var(--c-page);
+}
+.ui-search > svg {
+  flex: none;
+}
+.ui-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-ink);
+  font-size: var(--fs-16);
+  outline: none;
+  appearance: none;
+}
+.ui-search__input::placeholder {
+  color: var(--c-text-2);
+}
+.ui-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+.ui-search__clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--c-text-2);
+}
+
+/* ── StartingPointSheet ── */
+.ui-start__intro {
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.ui-start__group {
+  margin: 20px 0 4px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+.ui-start__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--c-hairline);
+  background: none;
+  color: var(--c-ink);
+  font-size: var(--fs-16);
+  text-align: left;
+}
+.ui-start__option > svg:first-child {
+  flex: none;
+  color: var(--c-text-2);
+}
+.ui-start__option.is-selected {
+  font-weight: 600;
+}
+.ui-start__option.is-selected > svg {
+  color: var(--c-brand);
+}
+.ui-start__option:active {
+  opacity: 0.6;
+}
+.ui-start__name {
+  flex: 1;
 }

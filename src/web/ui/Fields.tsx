@@ -1,4 +1,5 @@
 import { useId, useRef, type InputHTMLAttributes } from 'react';
+import { Icon } from './Icon';
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'className'> {
   label: string;
@@ -31,6 +32,38 @@ export function TextField({ label, value, onChange, error, hint, id, ...input }:
         <p className="ui-field__error" id={noteId} role="alert">{error}</p>
       ) : (
         hint && <p className="ui-field__hint" id={noteId}>{hint}</p>
+      )}
+    </div>
+  );
+}
+
+export interface SearchFieldProps {
+  /** Accessible name; also the placeholder unless `placeholder` is given. */
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}
+
+/** 48px search box with a leading icon and a clear button. Filter as the user types. */
+export function SearchField({ label, value, onChange, placeholder = label }: SearchFieldProps) {
+  return (
+    <div className="ui-search" role="search">
+      <Icon name="search" size={22} />
+      <input
+        type="search"
+        className="ui-search__input"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={label}
+        autoComplete="off"
+        enterKeyHint="search"
+      />
+      {value && (
+        <button type="button" className="ui-search__clear" onClick={() => onChange('')} aria-label="Clear search">
+          <Icon name="close" size={18} />
+        </button>
       )}
     </div>
   );

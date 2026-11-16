@@ -1,0 +1,189 @@
+/* Merchant page. Its dark header sets it apart from the student app. Class prefix: staff */
+.staff {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.staff__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(16px + env(safe-area-inset-top)) 12px 16px var(--gutter);
+  background: var(--c-hero);
+  color: #fff;
+}
+.staff__mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, #fff 14%, var(--c-hero));
+}
+.staff__brand {
+  flex: 1;
+  min-width: 0;
+}
+.staff__title {
+  font-size: var(--fs-20);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.staff__subtitle {
+  font-size: var(--fs-13);
+  color: color-mix(in srgb, #fff 82%, var(--c-hero));
+}
+.staff__lock {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: #fff;
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+.staff__lock:active {
+  background: color-mix(in srgb, #fff 14%, var(--c-hero));
+}
+.staff__lock:focus-visible {
+  outline-color: #fff;
+}
+.staff__main {
+  flex: 1;
+  padding: 28px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+}
+
+.staff-step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.staff-step__title {
+  font-size: var(--fs-25);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.staff-step__lead {
+  margin-bottom: 12px;
+  color: var(--c-text-2);
+}
+.staff-step__hint {
+  margin-top: 8px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+  text-align: center;
+}
+.staff-step__hint a {
+  font-weight: 600;
+}
+.staff-step__error {
+  font-size: var(--fs-14);
+  color: var(--c-danger);
+}
+.staff-pin {
+  width: 100%;
+  max-width: 264px;
+  margin-bottom: 12px;
+}
+.staff-step .ui-field {
+  margin-bottom: 4px;
+}
+.staff-step .ui-field__input {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.staff-step .ui-field__input::placeholder {
+  font-weight: 400;
+}
+
+/* State banner above the item */
+.staff-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  font-size: var(--fs-14);
+}
+.staff-banner svg {
+  flex: none;
+}
+.staff-banner__title {
+  font-size: var(--fs-19);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.staff-banner__title + p {
+  margin-top: 2px;
+}
+.staff-banner--success {
+  background: var(--c-brand-tint);
+  color: var(--c-brand-pressed);
+}
+.staff-banner--warning {
+  background: var(--c-warning-tint);
+  color: var(--c-ink);
+}
+.staff-banner--danger {
+  background: var(--c-danger-tint);
+  color: var(--c-danger);
+}
+
+/* Item preview */
+.staff-item {
+  margin-bottom: 8px;
+  padding: 18px 16px 4px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-card);
+}
+.staff-item__tag {
+  color: var(--c-brand-pressed);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.staff-item__title {
+  margin-top: 4px;
+  font-size: var(--fs-20);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.staff-item__where {
+  margin-top: 2px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.staff-item__facts {
+  margin: 14px 0 0;
+}
+.staff-item__facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-top: 1px solid var(--c-hairline);
+}
+.staff-item__facts dt {
+  flex: none;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.staff-item__facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.staff-item__code {
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,533 @@
+/* Campus Explorer — map, building, area and route screens. Class prefix: campus */
+
+.campus-pad {
+  padding: 0 var(--gutter);
+}
+.campus-heading {
+  margin: 28px 0 8px;
+  font-size: var(--fs-20);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.campus-heading--floor {
+  margin-top: 4px;
+}
+.campus-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+}
+.campus-section-head .campus-heading {
+  margin: 0 0 10px;
+}
+.campus-section-head .ui-btn {
+  margin-right: -20px; /* text of the ghost button lines up with the gutter */
+}
+
+/* ── Starting point ── */
+.campus-start {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+}
+.campus-start__icon {
+  flex: none;
+  color: var(--c-brand);
+}
+.campus-start__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.campus-start__label {
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+}
+.campus-start__name {
+  overflow: hidden;
+  font-size: var(--fs-15);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.campus-start__change {
+  flex: none;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin-right: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--c-brand);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+.campus-start__change:active {
+  background: var(--c-brand-tint);
+}
+
+/* ── Number + word on a coloured shape ── */
+.campus-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.campus-mark__num {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Campus map ── */
+.campus-map {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--c-brand-tint);
+}
+.campus-map__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.campus-map__green {
+  fill: var(--c-brand-tint);
+}
+.campus-map__lawn {
+  fill: color-mix(in srgb, var(--c-brand) 16%, var(--c-brand-tint));
+}
+.campus-map__road {
+  fill: none;
+  stroke: var(--c-page);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.campus-map__label {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  color: var(--c-brand-pressed);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+.campus-map__building {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px;
+  border: 2px solid var(--c-page);
+  border-radius: var(--radius);
+  background: var(--crowd);
+  box-shadow: 0 2px 6px rgba(20, 34, 30, 0.12);
+  color: var(--c-ink);
+  text-align: center;
+  transition: background-color 0.4s;
+}
+.campus-map__building:hover {
+  text-decoration: none;
+}
+.campus-map__building:active {
+  filter: brightness(0.95);
+}
+.campus-map__building.is-typical,
+.campus-plan__area.is-typical {
+  border: 1.5px dashed color-mix(in srgb, var(--crowd) 60%, var(--c-ink));
+  background: color-mix(in srgb, var(--crowd) 38%, var(--c-page));
+}
+.campus-map__name {
+  font-size: var(--fs-13);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.campus-map__here {
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 7px 3px 4px;
+  border-radius: var(--radius-pill);
+  background: var(--c-brand);
+  color: #fff;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ── Legend + reports line ── */
+.campus-legend {
+  margin-top: 16px;
+}
+.campus-legend__levels {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.campus-legend__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+}
+.campus-legend__swatch {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--crowd);
+  color: var(--c-ink);
+  font-weight: 700;
+}
+.campus-legend__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+}
+.campus-legend__dashed {
+  flex: none;
+  width: 18px;
+  height: 14px;
+  border: 1.5px dashed var(--c-text-2);
+  border-radius: 4px;
+}
+.campus-reports {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.campus-reports__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-brand);
+}
+
+/* ── List view ── */
+.campus-filters {
+  display: flex;
+  gap: 8px;
+  padding: 4px var(--gutter) 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.campus-filters::-webkit-scrollbar {
+  display: none;
+}
+.campus-filters > * {
+  flex: none;
+}
+.campus-list-head {
+  padding: 8px 0 4px;
+}
+.campus-count {
+  font-size: var(--fs-15);
+  font-weight: 600;
+}
+.campus-list-head .campus-reports {
+  margin-top: 4px;
+}
+
+/* ── Building ── */
+.campus-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.campus-plan {
+  position: relative;
+  width: 100%;
+  margin-top: 16px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-card);
+  background: var(--c-page);
+}
+.campus-plan__fixture,
+.campus-plan__area {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 10px;
+  text-align: center;
+  line-height: 1.2;
+}
+.campus-plan__fixture {
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  font-size: var(--fs-12);
+}
+.campus-plan__area {
+  gap: 6px;
+  border: 1.5px solid transparent;
+  background: var(--crowd);
+  color: var(--c-ink);
+  transition: background-color 0.4s;
+}
+.campus-plan__area:hover {
+  text-decoration: none;
+}
+.campus-plan__area:active {
+  filter: brightness(0.95);
+}
+.campus-plan__name {
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+/* ── Area detail ── */
+.campus-where {
+  margin-bottom: 16px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.campus-level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--crowd) 22%, var(--c-page));
+}
+.campus-level.is-typical {
+  background: var(--c-surface);
+}
+.campus-level__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-14);
+  color: var(--c-ink);
+}
+.campus-level.is-typical .campus-level__status {
+  color: var(--c-text-2);
+}
+.campus-level__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.campus-level__live::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-brand);
+  content: '';
+}
+.campus-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.campus-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+.campus-hint {
+  text-wrap: balance;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+  text-align: center;
+}
+.campus-hint--link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  margin: -8px 0; /* 44px tap target without a taller footer */
+  color: var(--c-brand);
+  font-weight: 600;
+}
+
+/* Typical-day chart: 15 hourly bars, 8:00–22:00 */
+.campus-chart__summary {
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.campus-chart {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+.campus-chart__col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.campus-chart__now,
+.campus-chart__hour {
+  height: 18px;
+  font-size: var(--fs-12);
+  line-height: 18px;
+  white-space: nowrap;
+}
+.campus-chart__now {
+  color: var(--c-ink);
+  font-weight: 700;
+}
+.campus-chart__hour {
+  align-self: flex-start;
+  margin-top: 4px;
+  color: var(--c-text-2);
+}
+.campus-chart__track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 96px;
+  border-bottom: 1px solid var(--c-hairline);
+}
+.campus-chart__bar {
+  width: 100%;
+  border-radius: 5px 5px 0 0;
+  background: color-mix(in srgb, var(--crowd) 50%, var(--c-page));
+}
+.campus-chart__col.is-now .campus-chart__bar {
+  background: var(--crowd);
+  box-shadow: inset 0 0 0 2px var(--c-ink);
+}
+
+/* ── Route ── */
+.campus-route {
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+}
+.campus-route__dest {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.campus-route__to {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.campus-route__name {
+  font-size: var(--fs-17);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.campus-route__where {
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.campus-route__walk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--c-brand);
+  font-size: var(--fs-25);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.campus-route__walk span {
+  color: var(--c-ink);
+}
+.campus-route + .campus-start {
+  margin-top: 4px;
+  border-bottom: 1px solid var(--c-hairline);
+}
+.campus-steps {
+  margin-top: 8px;
+}
+.campus-steps__item {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 20px;
+}
+/* Connector between step numbers */
+.campus-steps__item:not(:last-child)::before {
+  position: absolute;
+  top: 32px;
+  bottom: 4px;
+  left: 13px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--c-hairline);
+  content: '';
+}
+.campus-steps__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c-brand-tint);
+  color: var(--c-brand);
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+.campus-steps__item:last-child .campus-steps__num {
+  background: var(--c-brand);
+  color: #fff;
+}
+.campus-steps__text {
+  padding-top: 3px;
+  font-size: var(--fs-16);
+  line-height: 1.4;
+}
+/* The long "I've arrived" label stays on one line down to 360px. */
+.campus-arrive {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.campus-arrive .ui-btn {
+  padding-right: 12px;
+  padding-left: 12px;
+  font-size: var(--fs-15);
+}

@@ -31,6 +31,7 @@ const PATHS = {
   list: <path d="M8.5 7h11M8.5 12h11M8.5 17h11M4.5 7h.5M4.5 12h.5M4.5 17h.5" />,
   qr: <><rect x="4.5" y="4.5" width="6" height="6" rx="1" /><rect x="13.5" y="4.5" width="6" height="6" rx="1" /><rect x="4.5" y="13.5" width="6" height="6" rx="1" /><path d="M13.5 13.5h2.5v2.5M19.5 13.5v6h-3M13.5 19.5v-.5" /></>,
   walk: <><circle cx="13" cy="5" r="1.7" /><path d="M9 21l2-6.5-2.5-2 1-5 3.5 1 2 3.5 3 1M11.5 14.5l3 2.5.5 4" /></>,
+  percent: <><path d="M18.5 5.5l-13 13" /><circle cx="7.5" cy="7.5" r="2.5" /><circle cx="16.5" cy="16.5" r="2.5" /></>,
   edit: <path d="M4.5 19.5l1-4L16 5l3 3L8.5 18.5l-4 1zM14 7l3 3" />,
 } satisfies Record<string, ReactNode>;
 

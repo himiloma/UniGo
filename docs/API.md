@@ -13,6 +13,7 @@ The contract between `src/web` and `src/worker`. Type names refer to `src/shared
   - `pin` — body carries the staff PIN (demo PIN `2580`). Wrong or missing: `401 INVALID_PIN`. No session needed.
 - **Timestamps** are ISO 8601 UTC strings. "Today" and hours are Hong Kong time (UTC+8).
 - **Live updates**: every write that changes what a client shows bumps a global `version` (`bumpVersion(db)` in the worker). Clients poll `GET /api/live` every 2.5 s and refetch when `version` changes.
+- **Test clock** (local development only): `npm run dev:api` starts the Worker with the variable `TEST_CLOCK=1`. Only then, a request may carry `X-UniGo-Test-Now: <ms since epoch>` to set its own clock, which is how `tests/api/run.mjs` checks cooldowns, the weekly limit, expiry and ended offers. `wrangler.jsonc` does not define the variable, so the deployed Worker ignores the header.
 - **Catalogue data** (buildings, areas, rewards, places, offers, starting points) comes from `seed/*.json` via `src/worker/catalog.ts`. Mutable state is in SQLite (`src/worker/db.ts`).
 
 ### Errors
@@ -84,7 +85,7 @@ In worker code: `throw new ApiError(code, message, details?)` from `src/worker/h
 | POST | `/api/demo/reset` | public | `DemoResetResponse` | demo |
 | POST | `/api/demo/simulate` | public | `DemoSimulateResponse` | demo |
 
-"Module" is the file `src/worker/routes/<module>.ts`. The auth module is implemented; the others start as 501 stubs.
+"Module" is the file `src/worker/routes/<module>.ts`. Every endpoint is implemented and covered by `npm run test:api`.
 
 ---
 
@@ -144,7 +145,7 @@ Returns `CampusMapResponse` `{ map, buildings: BuildingSummary[] }`. `map` is `c
 
 ### GET `/api/campus/areas`
 Query (all optional): `buildingId`, `type` (`study` | `canteen` | `other`). Other filtering and sorting (quiet zone, outlets, group tables, level) is done on the client.
-Returns `AreasResponse` `{ areas: AreaSummary[] }` in catalogue order.
+Returns `AreasResponse` `{ areas: AreaSummary[], myReports }` in catalogue order. `myReports` is null for guests; for HKU members it is `{ pointsFromReportsToday, dailyCap, cooldowns }`, where `cooldowns` maps the id of every area the user reported in the last 30 minutes to the time they may report it again (used by the "Reported recently" marker on `/report`).
 Errors: `BAD_REQUEST` (unknown `type`).
 
 ### GET `/api/campus/buildings/:buildingId`
@@ -154,7 +155,7 @@ Errors: `NOT_FOUND`.
 ### GET `/api/campus/areas/:areaId`
 Returns `AreaDetailResponse`:
 - `area: AreaDetail` — summary + `rect`, `typical` (15 levels for hours 8..22 HKT), `typicalStartHour` 8, `currentHour` (HKT, 0–23).
-- `myReport` — for HKU members `{ lastReportedAt, nextAllowedAt }` (`nextAllowedAt` null when a report is allowed now); `null` for guests.
+- `myReport` — for HKU members `{ lastReportedAt, nextAllowedAt, pointsFromReportsToday, dailyCap }` (`nextAllowedAt` null when a report is allowed now; at `pointsFromReportsToday >= dailyCap` the next report earns 0 points); `null` for guests.
 - `lessBusy` — up to 3 areas of the same `type` with a strictly lower level, least busy first (ties: same building first).
 
 Errors: `NOT_FOUND`.
@@ -175,7 +176,7 @@ Returns `SubmitReportResponse` (= `ReportResult`) `{ report, pointsEarned, capRe
 Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `BAD_REQUEST`, `NOT_FOUND` (area), `REPORT_TOO_SOON` (message "You reported this area recently", `details.nextAllowedAt`).
 
 ### GET `/api/reports/latest?areaId=` — hku
-Returns `LatestReportResponse` `{ result: ReportResult | null }`: the user's most recent report for the area, with the current balance and the area's current reading. Used by `/report/:areaId/done` so the result survives a reload.
+Returns `LatestReportResponse` `{ result: ReportResult | null }`: the user's most recent report for the area, with the current balance and the area's current reading. Used by `/report/:areaId/done` so the result survives a reload. `pointsEarned` is what that report earned; `capReached`, `pointsFromReportsToday` and `balance` describe the user now, not at the time of the report. `report.id` is the row id as a string.
 Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `BAD_REQUEST` (missing `areaId`), `NOT_FOUND` (area).
 
 ---
@@ -183,7 +184,7 @@ Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `BAD_REQUEST` (missing `areaId`), `NOT_FO
 ## Rewards (`routes/rewards.ts`)
 
 ### GET `/api/rewards` — user
-Returns `RewardsResponse` `{ balance, rewards: RewardView[] }` in catalogue order. Per reward: `shortBy` = max(0, cost − balance); `nextAvailableAt` set when the user redeemed it in the last 7 days; `canRedeem` = HKU member and `shortBy === 0` and `nextAvailableAt === null`. Guests: balance 0, `canRedeem` false.
+Returns `RewardsResponse` `{ balance, rewards: RewardView[] }` in catalogue order. Per reward: `shortBy` = max(0, cost − balance); `nextAvailableAt` set when the user redeemed it in the last 7 days; `canRedeem` = HKU member and `shortBy === 0` and `nextAvailableAt === null`. Guests: balance 0, `canRedeem` false. A reward can be both inside the 7-day limit and unaffordable: both fields are set, and the client shows the limit first (more points would not unlock it); the redeem endpoint also checks the limit first.
 
 ### GET `/api/rewards/:rewardId` — user
 Returns `RewardDetailResponse` `{ balance, reward }`. Errors: `NOT_FOUND`.
@@ -210,7 +211,7 @@ Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `NOT_FOUND`.
 
 ## Beyond Campus (`routes/beyond.ts`)
 
-Walking distance: `walkEstimate(startingPoint, place)` from `src/shared/geo.ts`. Open status is computed from `hours` (index 0 = Monday, `[open, close]` as `"HHMM"`, HKT).
+Walking distance: `walkEstimate(startingPoint, place)` from `src/shared/geo.ts`. Open status is computed from `hours` (index 0 = Monday, `[open, close]` as `"HHMM"`, HKT); a place with no opening hours at all is labelled "Closed". On/off query flags accept `1` or `true`.
 
 ### GET `/api/beyond/places` — user
 Query `PlacesQuery`, all optional:
@@ -237,13 +238,13 @@ Errors: `UNAUTHENTICATED`, `NOT_FOUND`, `BAD_REQUEST`.
 Returns `OffersResponse` `{ offers: OfferView[] }`.
 
 ### GET `/api/offers/:offerId` — user
-Returns `OfferResponse` `{ offer: OfferView }`. `state` for the caller, in this order: `locked` (guest), `used`, `in_wallet`, `ended` (today HKT is after `validUntil`), else `available`. `walletItemId` is set for `in_wallet` and `used`.
+Returns `OfferResponse` `{ offer: OfferView }`. `state` for the caller, in this order: `locked` (guest), `used`, `in_wallet`, `ended` (today HKT is after `validUntil`), else `available`. `walletItemId` is set for `in_wallet` and `used`. A coupon that was claimed but expired unused gives `ended` with `walletItemId: null`.
 Errors: `UNAUTHENTICATED`, `NOT_FOUND`.
 
 ### POST `/api/offers/:offerId/claim` — hku
 No body. One claim per user per offer, free. Creates a wallet item (`createWalletItem`, type `coupon`, title = offer title, subtitle = place name, `validUntil` = end of the offer's `validUntil` day in HKT, `bonusPoints` = offer `bonusPoints`), `bumpVersion`.
 Returns `ClaimOfferResponse` `{ item, offer }` (offer now `in_wallet`).
-Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `NOT_FOUND`, `ALREADY_CLAIMED` (`details.walletItemId`), `OFFER_ENDED`.
+Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `NOT_FOUND`, `ALREADY_CLAIMED` (`details.walletItemId`), `OFFER_ENDED`. `ALREADY_CLAIMED` is checked first, so it is also the answer for a claimed coupon whose offer has since ended.
 
 ---
 
@@ -255,15 +256,15 @@ No session; every body carries the PIN (`DEMO_STAFF_PIN`). Codes are matched wit
 Body `StaffPinRequest` `{ pin }`. Returns `OkResponse`. Errors: `INVALID_PIN`.
 
 ### POST `/api/staff/lookup` — pin
-Body `StaffCodeRequest` `{ pin, code }`. Returns `StaffLookupResponse` `{ item: StaffItem }` (any status; the page shows used / expired states itself). `holderName` is the owner's display name (or "Student").
-Errors: `INVALID_PIN`, `BAD_REQUEST`, `NOT_FOUND` ("No coupon or voucher with that code").
+Body `StaffCodeRequest` `{ pin, code }`. Returns `StaffLookupResponse` `{ item: StaffItem }` (any status; the page shows used / expired states itself). `holderName` is the owner's display name (or "Student"); `bonusPoints` is what the holder earns when it is redeemed (5 for coupons, 0 for vouchers).
+Errors: `INVALID_PIN`, `BAD_REQUEST` (code missing or blank), `NOT_FOUND` ("No coupon or voucher with that code"; also for a code in the wrong format).
 
 ### POST `/api/staff/redeem` — pin
 Body `StaffCodeRequest`. Idempotent:
 - active -> mark used (`used_at = now`), award `bonus_points` to the holder when > 0 (ledger `coupon_used`), `bumpVersion`; returns `{ item, alreadyUsed: false }`.
 - already used -> 200 `{ item, alreadyUsed: true }`; the page shows "Already used at <item.usedAt>". Nothing changes.
 
-Errors: `INVALID_PIN`, `BAD_REQUEST`, `NOT_FOUND`, `ITEM_EXPIRED`.
+Errors: `INVALID_PIN`, `BAD_REQUEST`, `NOT_FOUND`, `ITEM_EXPIRED` (an unused item past `validUntil`; an item that was used before it expired still returns `alreadyUsed: true`).
 
 ---
 
@@ -272,7 +273,7 @@ Errors: `INVALID_PIN`, `BAD_REQUEST`, `NOT_FOUND`, `ITEM_EXPIRED`.
 Public by design (course demo).
 
 ### GET `/api/demo/info`
-Returns `DemoInfoResponse` `{ staffPin, seededAt, version, counts: { users, reports, walletItems } }`.
+Returns `DemoInfoResponse` `{ staffPin, seededAt, version, counts: { users, reports, walletItems }, areas }`. `areas` is every `AreaSummary` with its current reading, so the simulate form can list areas without a session. `seededAt` is the time of the last reset (or of the first start).
 
 ### GET `/api/demo/codes`
 Returns `DemoCodesResponse` `{ codes: DemoCode[] }`: the 10 most recent sign-in codes (table `login_codes`), newest first, with `used`.
@@ -282,6 +283,6 @@ Body `DemoResetRequest` `{ keepAccounts? }` (default false). Calls `resetAll(db,
 Returns `DemoResetResponse` `{ ok: true, seededAt }`.
 
 ### POST `/api/demo/simulate`
-Body `DemoSimulateRequest` `{ areaId?, count? (1–20, default 5), level? }`. Inserts reports with `user_id NULL`, `source = 'sim'`, created now: on `areaId` when given, otherwise spread over random areas; level = `level` when given, otherwise the area's typical level for this hour ±1. `bumpVersion`.
+Body `DemoSimulateRequest` `{ areaId?, count? (1–20, default 5), level? }`. Inserts reports with `user_id NULL`, `source = 'sim'`, created now: on `areaId` when given, otherwise spread over random areas; level = `level` when given, otherwise the area's typical level for this hour ±1. Noise follows the level (1–2 quiet, 3 moderate, 4–5 loud). `bumpVersion`.
 Returns `DemoSimulateResponse` `{ created, areas }` (the touched areas with new readings).
 Errors: `BAD_REQUEST`, `NOT_FOUND` (area).

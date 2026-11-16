@@ -8,6 +8,8 @@ import type { Db } from './db';
 export interface Env {
   ASSETS: Fetcher;
   UNIGO_DO: DurableObjectNamespace;
+  /** "1" only in local dev (`npm run dev:api`): lets tests set the request clock with a header. Never set in production. */
+  TEST_CLOCK?: string;
 }
 
 /** Hono environment inside the Durable Object. */

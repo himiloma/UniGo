@@ -1,0 +1,350 @@
+/* Report & Earn — pick an area, the form and the result. Class prefix: report */
+
+/* ── Earn note (pick screen) ── */
+.report-earn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--c-brand-tint);
+}
+.report-earn__icon {
+  flex: none;
+  color: var(--c-brand);
+}
+.report-earn__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-earn__text strong {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+/* ── Search ── */
+
+/* ── Pick list ── */
+.report-pick .ui-skeleton-group {
+  margin-top: 16px;
+}
+.report-pick__head {
+  margin: 28px 0 4px;
+}
+.report-pick__heading {
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+.report-pick__sub {
+  margin-top: 2px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-group {
+  margin-top: 16px;
+}
+.report-group__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--c-surface);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+.report-group__name {
+  min-width: 0;
+}
+.report-group__walk {
+  flex: none;
+  font-size: var(--fs-13);
+  font-weight: 400;
+  color: var(--c-text-2);
+}
+.report-group li:last-child .ui-row__main {
+  border-bottom: 0;
+}
+.report-row__done svg {
+  flex: none;
+  margin-top: 1px;
+}
+.report-row__done {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--c-brand);
+  font-weight: 500;
+}
+
+/* ── Location card (form) ── */
+.report-area {
+  margin-top: 4px;
+}
+.report-area__name {
+  font-size: var(--fs-19);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.report-area__place {
+  margin-top: 2px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.report-area__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+
+/* ── Form ── */
+.report-form__group {
+  min-width: 0;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 0;
+}
+.report-form__legend {
+  display: block;
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: var(--fs-17);
+  font-weight: 600;
+}
+.report-form__optional {
+  font-weight: 400;
+  color: var(--c-text-2);
+}
+.report-form__error {
+  font-size: var(--fs-14);
+  color: var(--c-danger);
+}
+
+/* Crowd level: five large chips, always number + word + colour */
+.report-levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.report-level,
+.report-noise {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.report-level__face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 88px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--crowd) 38%, var(--c-page));
+  color: var(--c-ink);
+}
+.report-level__num {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: var(--fs-17);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.report-level__word {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.report-level input:checked + .report-level__face {
+  background: var(--crowd);
+  box-shadow: inset 0 0 0 2px var(--c-ink);
+}
+.report-level input:checked + .report-level__face .report-level__num {
+  background: #fff;
+}
+
+/* Noise: three equal segments */
+.report-noises {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.report-noise__face {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
+.report-noise input:checked + .report-noise__face {
+  border-color: var(--c-brand);
+  background: var(--c-brand);
+  color: #fff;
+  font-weight: 600;
+}
+.report-level input:focus-visible + .report-level__face,
+.report-noise input:focus-visible + .report-noise__face {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+
+.report-note {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  padding: 14px 16px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-page);
+  font-size: var(--fs-16);
+  line-height: 1.4;
+  resize: none;
+}
+.report-note::placeholder {
+  color: #7d8882;
+}
+.report-note:focus {
+  border-color: var(--c-brand);
+  outline: 1px solid var(--c-brand);
+  outline-offset: 0;
+}
+.report-note__count {
+  margin-top: 6px;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cooldown / daily-cap notice */
+.report-notice {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--c-warning-tint);
+  font-size: var(--fs-14);
+}
+.report-notice__icon {
+  flex: none;
+}
+.report-notice__title {
+  margin-bottom: 2px;
+  font-size: var(--fs-15);
+  font-weight: 600;
+}
+
+/* ── Result ── */
+.report-done__skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding-top: 72px;
+}
+.report-points {
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  background: var(--c-brand-tint);
+}
+.report-points--none {
+  background: var(--c-warning-tint);
+}
+.report-points__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.report-points__earned,
+.report-points__balance {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-points__earned strong {
+  font-size: var(--fs-25);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--c-brand);
+}
+.report-points--none .report-points__earned strong {
+  color: var(--c-ink);
+}
+.report-points__balance {
+  flex: none;
+  flex-direction: column-reverse;
+  padding-top: 4px;
+  text-align: right;
+}
+.report-points__balance strong {
+  font-size: var(--fs-17);
+  font-weight: 700;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+}
+.report-points__today {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 34, 30, 0.1);
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-card);
+}
+.report-now__text {
+  flex: 1;
+  min-width: 0;
+}
+.report-now__name {
+  font-size: var(--fs-17);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.report-now__meta {
+  margin-top: 2px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-now__level {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+}
+
+.report-searchbox {
+  margin-top: 16px;
+}

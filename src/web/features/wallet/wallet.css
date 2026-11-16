@@ -1,0 +1,286 @@
+/* Wallet list and pass. Class prefix: wallet */
+
+/* Points card */
+.wallet-points {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  background: var(--c-brand-tint);
+}
+.wallet-points__label {
+  color: var(--c-brand-pressed);
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+.wallet-points__value {
+  margin-top: 2px;
+  font-size: var(--fs-28);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.wallet-points__count {
+  padding-bottom: 5px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+
+.wallet__heading {
+  margin: 28px 0 12px;
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+.wallet__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wallet__browse {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.wallet__none {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.wallet__none .wallet__browse {
+  justify-content: flex-start;
+}
+
+/* Item card (coupon and voucher) */
+.wallet-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 92px;
+  padding: 14px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-card);
+  background: var(--c-page);
+  color: var(--c-ink);
+}
+.wallet-card:hover {
+  text-decoration: none;
+}
+.wallet-card:active {
+  background: var(--c-surface);
+}
+.wallet-card__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius);
+  background: var(--c-brand-tint);
+  color: var(--c-brand);
+  font-size: var(--fs-20);
+  font-weight: 700;
+}
+.wallet-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.wallet-card__source {
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wallet-card__tag {
+  margin-right: 6px;
+  color: var(--c-brand-pressed);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.wallet-card__title {
+  font-size: var(--fs-16);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.wallet-card__when {
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.wallet-card__use {
+  flex: none;
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--c-brand);
+  color: #fff;
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+.wallet-card.is-past .wallet-card__tile {
+  background: var(--c-surface);
+  color: var(--c-text-2);
+}
+.wallet-card.is-past .wallet-card__tag,
+.wallet-card.is-past .wallet-card__title {
+  color: var(--c-text-2);
+}
+
+/* Pass */
+.wallet-pass {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 8px;
+  padding: 24px 20px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+.wallet-pass__source {
+  color: var(--c-brand);
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+.wallet-pass__title {
+  margin-top: 4px;
+  font-size: var(--fs-20);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.wallet-pass__qr {
+  width: 220px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin-top: 20px;
+}
+.wallet-pass__qr img {
+  width: 100%;
+  height: auto;
+}
+.wallet-pass__qr-failed {
+  margin-top: 20px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.wallet-pass__code-label {
+  margin-top: 20px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+}
+.wallet-pass__code {
+  margin-top: 2px;
+  font-size: var(--fs-25);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.wallet-pass__details {
+  align-self: stretch;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--c-hairline);
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.wallet-pass__valid {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+.wallet-pass__terms {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-13);
+}
+.wallet-pass__valid + .wallet-pass__terms {
+  margin-top: 6px;
+}
+.wallet-pass__help {
+  margin-top: 16px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+  text-align: center;
+}
+.wallet-pass__help strong {
+  color: var(--c-brand-pressed);
+}
+.wallet-pass__demo {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+.wallet-pass__demo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 8px;
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+.wallet-pass__back {
+  margin-top: 20px;
+}
+
+/* Used / expired */
+.wallet-pass__status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 24px;
+}
+.wallet-pass__status-icon {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--c-text-2);
+}
+.wallet-pass__status.is-used .wallet-pass__status-icon {
+  background: var(--c-brand-tint);
+  color: var(--c-brand);
+}
+.wallet-pass__status-title {
+  margin-top: 14px;
+  font-size: var(--fs-28);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.wallet-pass__status-when {
+  margin-top: 2px;
+  color: var(--c-text-2);
+}
+.wallet-pass__bonus {
+  margin-top: 14px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--c-brand-tint);
+  color: var(--c-brand-pressed);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+.wallet-pass.is-past .wallet-pass__code {
+  color: var(--c-text-2);
+  font-size: var(--fs-17);
+  text-decoration: line-through;
+}

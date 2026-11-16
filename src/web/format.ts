@@ -15,6 +15,11 @@ export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-GB', { timeZone: HK, day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+/** "16 Nov" (for tight rows; use formatDate where the year fits) */
+export function formatDayMonth(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-GB', { timeZone: HK, day: 'numeric', month: 'short' });
+}
+
 /** "Today, 10:42 am" / "Yesterday, 6:05 pm" / "12 Nov, 9:00 am" */
 export function formatDateTime(iso: string, now = new Date()): string {
   const date = new Date(iso);

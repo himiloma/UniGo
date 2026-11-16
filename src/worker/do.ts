@@ -13,12 +13,20 @@ import { beyond } from './routes/beyond';
 import { staff } from './routes/staff';
 import { demo } from './routes/demo';
 
+/** Local tests can move the clock of one request (ms since the epoch); see TEST_CLOCK in http.ts. */
+const TEST_NOW_HEADER = 'X-UniGo-Test-Now';
+
+function requestTime(testNow: string | undefined): number {
+  const ms = Number(testNow);
+  return testNow && Number.isFinite(ms) ? ms : Date.now();
+}
+
 function buildApp(db: Db) {
   const app = new Hono<AppEnv>().basePath('/api');
 
   app.use('*', async (c, next) => {
     c.set('db', db);
-    c.set('now', Date.now());
+    c.set('now', requestTime(c.env.TEST_CLOCK === '1' ? c.req.header(TEST_NOW_HEADER) : undefined));
     await next();
     c.header('Cache-Control', 'no-store');
   });
