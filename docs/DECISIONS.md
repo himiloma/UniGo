@@ -21,8 +21,8 @@ seed/            *.json seed data (imported by the worker at build time)
 public/assets/   logo, photos exported from Figma
 src/shared/      types.ts, constants.ts, crowd.ts (pure functions shared by web + worker)
 src/worker/      index.ts (Hono app + DO forwarder), do.ts, db.ts (schema + seed loader),
-                 routes/{auth,campus,reports,rewards,wallet,beyond,staff,demo}.ts
-src/web/         main.tsx, App.tsx (router), api.ts, tokens.css, ui/ (shared components),
+                 routes/{auth,campus,reports,rewards,wallet,beyond,staff,demo,pair}.ts
+src/web/         main.tsx, App.tsx (router), api.ts, tokens.css, ui/ (shared components), pair/ (device mirroring),
                  features/{auth,home,campus,report,rewards,wallet,beyond,staff,demo}/
 tests/e2e/       Playwright specs
 ```
@@ -56,6 +56,7 @@ Home hub + back arrows. NO bottom tab bar. Every feature root has a back arrow t
 | `/staff` | Merchant page: PIN, then enter or scan a code to redeem |
 | `/demo` | Demo tools: reset, simulate other students' reports, staff PIN, last sign-in codes |
 | `/about` | How UniGo works, demo-data notice, short terms and privacy |
+| `/pair` | Pair devices: type the same 6-digit number on two devices; they then mirror each other (phone drives, big screen follows) |
 
 Desktop: the app renders inside a centred phone frame (max-width 430px). On phones it is full-bleed. Never draw a fake status bar, keyboard or home indicator.
 

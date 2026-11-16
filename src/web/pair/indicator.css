@@ -1,0 +1,83 @@
+/* Paired pill: its own slim row at the top of the phone frame, so it never covers a title. */
+.pair-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  height: calc(30px + env(safe-area-inset-top));
+  padding-top: calc(6px + env(safe-area-inset-top));
+  margin-bottom: -6px; /* the app bar below already has air above it */
+  pointer-events: none;
+}
+.pair-bar__pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-pill);
+  background: var(--c-page);
+  color: var(--c-brand-pressed);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+/* 44px tap target around the small pill */
+.pair-bar__pill::after {
+  content: '';
+  position: absolute;
+  inset: -10px -12px;
+}
+.pair-bar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-brand);
+  box-shadow: 0 0 0 3px var(--c-brand-tint);
+}
+.pair-bar__pill.is-away {
+  color: var(--c-text-2);
+}
+.pair-bar__pill.is-away .pair-bar__dot {
+  background: var(--c-disabled-text);
+  box-shadow: 0 0 0 3px var(--c-surface);
+}
+.pair-bar__menu {
+  position: absolute;
+  top: calc(36px + env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 248px;
+  padding: 16px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-card);
+  background: var(--c-page);
+  box-shadow: 0 8px 28px rgba(20, 34, 30, 0.18);
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+  text-align: center;
+  pointer-events: auto;
+  animation: ui-rise 0.16s ease-out;
+}
+.pair-bar__unpair {
+  min-height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  color: var(--c-danger);
+  font-size: var(--fs-15);
+  font-weight: 600;
+}
+.pair-bar__unpair:active {
+  background: var(--c-danger-tint);
+}
+/* Welcome has its own page colour right up to the top edge. */
+.phone:has(.auth-welcome) .pair-bar {
+  background: var(--c-welcome);
+}

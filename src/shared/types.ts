@@ -12,6 +12,8 @@ export const ERROR_CODES = [
   'INVALID_CODE', // 400 wrong sign-in code
   'CODE_EXPIRED', // 400 sign-in code older than 10 minutes (or none requested)
   'TOO_MANY_ATTEMPTS', // 429 five wrong sign-in codes; request a new one
+  'PAIR_CODE_IN_USE', // 409 pairing number belongs to a room that already has two devices
+  'PAIR_GONE', // 410 pairing ended, expired or never existed
   'REPORT_TOO_SOON', // 409 same user + area within 30 minutes
   'INSUFFICIENT_POINTS', // 409 balance below reward cost
   'REWARD_LIMIT', // 409 reward already redeemed in the last 7 days
@@ -589,3 +591,73 @@ export interface DemoSimulateResponse {
   /** The areas that received reports, with their new readings. */
   areas: AreaSummary[];
 }
+
+// ───────────────────────── Pair devices (routes/pair.ts) ─────────────────────────
+
+/** `waiting`: one device is in the room; `paired`: both are, and events flow. */
+export type PairStatus = 'waiting' | 'paired';
+
+export interface PairJoinRequest {
+  /** The 6-digit number typed on both devices. */
+  code: string;
+  /** Random id this browser keeps in localStorage. */
+  deviceId: string;
+}
+export interface PairJoinResponse {
+  pairId: string;
+  status: PairStatus;
+  /** When a waiting room stops accepting the second device; null once paired. */
+  expiresAt: string | null;
+  /** The caller's user after the session-sharing rule was applied. */
+  user: User | null;
+  /** Start polling events after this cursor. */
+  cursor: number;
+}
+
+/** Both devices identify themselves like this on every pair call after joining. */
+export interface PairMember {
+  pairId: string;
+  deviceId: string;
+}
+
+export interface PairEventsResponse {
+  status: PairStatus;
+  /** The other device's events with seq > `after`, oldest first. */
+  events: PairEvent[];
+  /** Pass as `after` on the next poll. */
+  cursor: number;
+  /** The user the other device is signed in as (null: signed out, or not there yet). */
+  peerUserId: string | null;
+  /** Milliseconds since the other device last polled; null while waiting. */
+  peerSeenMsAgo: number | null;
+}
+export interface PairSendRequest extends PairMember {
+  events: PairEvent[];
+}
+export interface PairAdoptResponse {
+  user: User | null;
+}
+
+/**
+ * How a mirrored element is found again on the other device (src/web/pair/target.ts).
+ * `by`/`value` name it semantically, `nth`/`of` pick one of several matches, `chain` is the
+ * nth-child route from <body> used when the semantic match is missing or ambiguous.
+ */
+export interface PairTarget {
+  tag: string;
+  by: 'testid' | 'id' | 'name' | 'href' | 'label' | 'text' | null;
+  value: string;
+  nth: number;
+  of: number;
+  chain: number[];
+}
+
+/** One mirrored action. `path` is the sender's route (pathname + search) when it happened. */
+export type PairEvent =
+  | { t: 'nav'; path: string; kind: 'push' | 'replace' | 'pop'; delta: number }
+  | { t: 'scroll'; path: string; target: PairTarget | null; x: number; y: number }
+  | { t: 'click'; path: string; target: PairTarget }
+  | { t: 'input'; path: string; target: PairTarget; value: string; checked: boolean | null }
+  | { t: 'key'; path: string; target: PairTarget | null; key: string }
+  | { t: 'write'; method: string; path: string; body: string | null; status: number; json: unknown }
+  | { t: 'hb'; path: string; inputMsAgo: number | null };

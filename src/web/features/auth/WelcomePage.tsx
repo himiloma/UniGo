@@ -21,6 +21,8 @@ export default function WelcomePage() {
         <Button to="/signin">Get started</Button>
         <p className="auth-welcome__about">
           <Link to="/about">How UniGo works</Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/pair">Pair with another device</Link>
         </p>
       </footer>
     </div>

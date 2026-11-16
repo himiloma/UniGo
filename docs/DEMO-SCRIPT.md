@@ -10,6 +10,22 @@ Two devices and one laptop tab:
 
 No email is ever sent: the sign-in code is shown on the Verify screen as a "Simulated email" (and under "Recent sign-in codes" on `/demo`). The staff PIN is **2580** (also on `/demo`).
 
+## Pairing: present from the phone, show it on the big screen
+
+Instead of mirroring the phone's screen, pair device A with the laptop that is on the projector. The laptop then shows the app in its phone frame and repeats everything done on the phone (and the other way round).
+
+1. Laptop (projected): open `unigo.easytrans.io`, click **Pair with another device** on the Welcome screen.
+2. Phone: Home → **Pair devices** at the bottom (or the same link on Welcome if you are signed out).
+3. Type the **same 6-digit number** on both — any number you like — and tap **Pair**. The first device shows "Waiting for the other device…" for up to 2 minutes; the second one joins it.
+4. Both show a small **Paired** pill at the top. The laptop is now signed in as the phone's user and follows it: screens, scrolling, taps, typing. A report, redemption or claim made on one device is sent once and shows on both.
+
+Good to know:
+- Use one device at a time. Whichever device was touched last leads; the other follows.
+- Pair *before* or *after* signing in, either works: signing in or out on one device does the same on the other.
+- If the two ever look different, tap something on the phone: the laptop jumps to the phone's screen. Reloading either device is safe; pairing survives it.
+- To stop: tap the **Paired** pill → **Unpair** (on either device). Pairing also ends after 6 hours without use. A demo reset does not unpair.
+- Device B (observer / staff) stays unpaired: it is a different person.
+
 ## Before class (2 minutes)
 
 1. Open `/demo` on the laptop. Tap **Reset demo data**, untick **Keep accounts signed in**, tap **Reset now**. Every device returns to the Welcome screen and the campus map is re-seeded with reports made "a few minutes ago".

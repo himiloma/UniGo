@@ -100,6 +100,8 @@ export default function HomePage() {
           <Link to="/about">About UniGo</Link>
           <span aria-hidden="true">·</span>
           <Link to="/demo">Demo tools</Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/pair">Pair devices</Link>
         </p>
       </footer>
     </div>

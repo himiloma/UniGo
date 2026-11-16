@@ -36,6 +36,19 @@ Tests that depend on time passing (30-minute cooldown, 7-day reward limit, expir
 - `/staff` (public, PIN): the merchant page that marks a coupon or voucher as used.
 - `npx playwright test tests/e2e/demo-script.spec.ts` runs the whole script as one test with a student, an observer, a staff member and a guest in separate browser contexts.
 
+## Pairing (phone drives, big screen mirrors)
+
+Open `/pair` on two devices ("Pair devices" at the bottom of Home, "Pair with another device" on Welcome), type the same 6-digit number on both, and they mirror each other until one of them taps the **Paired** pill -> Unpair (or 6 hours pass without use). The second device is signed in as the first one's user. Presenter steps: [`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md); endpoints: "Pair devices" in [`docs/API.md`](docs/API.md).
+
+How it works (`src/web/pair/`, `src/worker/routes/pair.ts`):
+
+- **Transport**: no WebSockets. Each device posts its events to the Durable Object at once and polls for the other's every 250 ms. A heartbeat every 2 s carries the current route, so a device that reloaded or slept catches up. After 2 minutes without any use both slow down (to a poll every 0.6 s, then every 1.5 s after 10 minutes) so a pair left on does not eat the Worker's request quota; the first tap restores full speed.
+- **Who leads**: whichever device was touched last. The other one is "following": it replays what it receives and publishes nothing that is merely a consequence of the replay (navigation, scrolling), which is what prevents echo loops.
+- **What is mirrored**: route changes (push / replace / back / forward, captured at the History API), scroll position as a ratio, clicks, typing, checkbox / radio / select changes, Escape and arrow keys. An element is described by `data-testid`, id, name, link `href`, `aria-label` or its text, plus its position in the DOM as a fallback (`target.ts`), and the follower waits up to 2 s for it to appear.
+- **Writes happen once**: `api.ts` sends a POST / PATCH / PUT only on the leading device and publishes the response; the same call made on the follower by the replayed tap waits for that response and continues as if it had made the request itself. So one report, one redemption, one claim, and both screens show the same result.
+- **Not mirrored**: hover and focus styles, text selection, the on-screen keyboard, dragging a scrollbar with the mouse (wheel, trackpad and touch scrolling are), anything on the Pair screen and the Paired pill themselves, links that open another tab (OpenRice, Maps), and the QR hand-off to `/staff` on a third device. Use one device at a time: tapping both at once can leave them on different screens until the next tap.
+- **Demo-grade security**: anyone who enters the number during the two-minute wait joins the room and is signed in as that user. Fine for a classroom, not for real accounts.
+
 ## Deploy (Cloudflare Workers Builds)
 
 The repository deploys with no manual resource creation: `wrangler.jsonc` declares the static assets, the Durable Object with its SQLite migration, and the custom domain `unigo.easytrans.io`.
@@ -57,7 +70,7 @@ seed/            seed data (bundled into the Worker)
 public/assets/   logo and photos
 src/shared/      types, constants, crowd + walking maths (web and worker)
 src/worker/      index.ts (entry), do.ts (Durable Object + API app), db.ts, catalog.ts, routes/
-src/web/         main.tsx, App.tsx, api.ts, session.tsx, live.tsx, ui/, features/
+src/web/         main.tsx, App.tsx, api.ts, session.tsx, live.tsx, ui/, pair/ (device mirroring), features/
 tests/api/       HTTP test of the whole API (plain Node script)
-tests/e2e/       Playwright specs, including the class demo (demo-script.spec.ts)
+tests/e2e/       Playwright specs, including the class demo (demo-script.spec.ts) and pairing (pair.spec.ts)
 ```

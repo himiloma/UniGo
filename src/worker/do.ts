@@ -12,6 +12,7 @@ import { wallet } from './routes/wallet';
 import { beyond } from './routes/beyond';
 import { staff } from './routes/staff';
 import { demo } from './routes/demo';
+import { pair } from './routes/pair';
 
 /** Local tests can move the clock of one request (ms since the epoch); see TEST_CLOCK in http.ts. */
 const TEST_NOW_HEADER = 'X-UniGo-Test-Now';
@@ -32,7 +33,7 @@ function buildApp(db: Db) {
   });
   app.use('*', sessionMiddleware);
 
-  for (const routes of [auth, campus, reports, rewards, wallet, beyond, staff, demo]) app.route('/', routes);
+  for (const routes of [auth, campus, reports, rewards, wallet, beyond, staff, demo, pair]) app.route('/', routes);
 
   app.notFound((c) => c.json(new ApiError('NOT_FOUND', `No such endpoint: ${c.req.method} ${c.req.path}`).toBody(), 404));
   app.onError((err, c) => {

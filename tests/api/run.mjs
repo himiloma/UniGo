@@ -557,6 +557,119 @@ if (clockWorks) {
   console.log('• time travel: skipped (the server ignores X-UniGo-Test-Now; start it with `npm run dev:api`)');
 }
 
+// ───────────────────────── pair devices ─────────────────────────
+section('pair devices');
+{
+  const dev = (name) => `apitest-${name}-${Date.now().toString(36)}`;
+  const pairCode = () => String(Math.floor(100000 + Math.random() * 900000));
+  const q = (m, after) => `/pair/events?pairId=${m.pairId}&deviceId=${m.deviceId}&after=${after}`;
+
+  // Signed-in device first, signed-out device second: the joiner becomes the same user.
+  const phone = client();
+  const screen = client();
+  const stranger = client();
+  const me = await phone.signIn('pairphone@connect.hku.hk', 'Pair Phone');
+  const code = pairCode();
+  const a = { deviceId: dev('a') };
+  const b = { deviceId: dev('b') };
+
+  expectError('join needs a 6-digit number', await phone.post('/pair/join', { code: '12', deviceId: a.deviceId }), 400, 'BAD_REQUEST');
+  expectError('join needs a device id', await phone.post('/pair/join', { code }), 400, 'BAD_REQUEST');
+
+  const opened = await phone.post('/pair/join', { code, ...a });
+  check('first device waits', opened.status === 200 && opened.body.status === 'waiting' && isIso(opened.body.expiresAt) && opened.body.user.id === me.id, opened);
+  a.pairId = opened.body.pairId;
+  const again = await phone.post('/pair/join', { code, ...a });
+  check('same device, same number -> same waiting room', again.body.pairId === a.pairId && again.body.status === 'waiting', again);
+  const waiting = await phone.get(q(a, -1));
+  check('waiting poll', waiting.status === 200 && waiting.body.status === 'waiting' && waiting.body.peerUserId === null && waiting.body.peerSeenMsAgo === null, waiting);
+  expectError('no events before the other device joins', await phone.post('/pair/events', { ...a, events: [{ t: 'hb', path: '/', inputMsAgo: null }] }), 400, 'BAD_REQUEST');
+
+  const joined = await screen.post('/pair/join', { code, ...b });
+  check('second device joins and is signed in as the first', joined.status === 200 && joined.body.status === 'paired' && joined.body.pairId === a.pairId
+    && joined.body.expiresAt === null && joined.body.user?.id === me.id, joined);
+  b.pairId = joined.body.pairId;
+  check('the joiner now has a session', (await screen.get('/me')).body.user?.id === me.id);
+  expectError('a third device cannot use the number', await stranger.post('/pair/join', { code, deviceId: dev('c') }), 409, 'PAIR_CODE_IN_USE');
+  expectError('a non-member cannot read the room', await stranger.get(q({ pairId: a.pairId, deviceId: dev('c') }, -1)), 410, 'PAIR_GONE');
+
+  // Events: each device gets the other's, after its cursor, in order.
+  const start = (await screen.get(q(b, -1))).body;
+  check('paired poll', start.status === 'paired' && start.events.length === 0 && start.peerUserId === me.id && start.peerSeenMsAgo >= 0, start);
+  const e1 = { t: 'nav', path: '/campus', kind: 'push', delta: 1 };
+  const e2 = { t: 'write', method: 'POST', path: '/api/reports', body: '{}', status: 200, json: { ok: true } };
+  check('send events', (await phone.post('/pair/events', { ...a, events: [e1, e2] })).body.ok === true);
+  const got = (await screen.get(q(b, start.cursor))).body;
+  check('the other device receives them in order', got.events.length === 2 && got.events[0].path === '/campus' && got.events[1].json.ok === true && got.cursor > start.cursor, got);
+  check('nothing new after the cursor', (await screen.get(q(b, got.cursor))).body.events.length === 0);
+  check('a device does not get its own events back', (await phone.get(q(a, 0))).body.events.length === 0);
+  expectError('events must be objects with a type', await phone.post('/pair/events', { ...a, events: ['x'] }), 400, 'BAD_REQUEST');
+
+  // Sign-in on one device after pairing: the other adopts it.
+  check('adopt is a no-op for the same user', (await screen.post('/pair/adopt', b)).body.user?.id === me.id);
+  await screen.post('/auth/signout');
+  check('signed out', (await screen.get('/me')).body.user === null);
+  check('adopt signs the device in as the other one', (await screen.post('/pair/adopt', b)).body.user?.id === me.id && (await screen.get('/me')).body.user?.id === me.id);
+
+  // Unpair ends the room for both.
+  check('leave', (await screen.post('/pair/leave', b)).body.ok === true);
+  expectError('room is gone for the other device', await phone.get(q(a, -1)), 410, 'PAIR_GONE');
+  expectError('and for sending', await phone.post('/pair/events', { ...a, events: [e1] }), 410, 'PAIR_GONE');
+  check('leave again is fine', (await phone.post('/pair/leave', a)).body.ok === true);
+  check('the number is free again', (await stranger.post('/pair/join', { code, deviceId: dev('c') })).body.status === 'waiting');
+
+  // Signed-out device first, signed-in device second: the first one adopts.
+  const tv = client();
+  const code2 = pairCode();
+  const t = { deviceId: dev('t') };
+  const p = { deviceId: dev('p') };
+  t.pairId = (await tv.post('/pair/join', { code: code2, ...t })).body.pairId;
+  const second = await phone.post('/pair/join', { code: code2, ...p });
+  p.pairId = second.body.pairId;
+  check('signed-in joiner keeps its user', second.body.status === 'paired' && second.body.user?.id === me.id, second);
+  check('the waiting device sees who joined', (await tv.get(q(t, -1))).body.peerUserId === me.id);
+  check('and adopts the session', (await tv.post('/pair/adopt', t)).body.user?.id === me.id && (await tv.get('/me')).body.user?.id === me.id);
+
+  // Both signed in as different people: the second device takes the first one's user.
+  const other = client();
+  const them = await other.signIn('pairother@connect.hku.hk', 'Pair Other');
+  const code3 = pairCode();
+  const o = { deviceId: dev('o') };
+  await phone.post('/pair/join', { code: code3, deviceId: p.deviceId }); // also ends the phone's previous room
+  expectError('joining a new number ended the old room', await tv.get(q(t, -1)), 410, 'PAIR_GONE');
+  const third = await other.post('/pair/join', { code: code3, ...o });
+  check('second device adopts the first device\'s user', third.body.user?.id === me.id && them.id !== me.id && (await other.get('/me')).body.user?.id === me.id, third);
+
+  if (clockWorks) {
+    // Waiting rooms last 2 minutes; paired rooms 6 hours without activity.
+    const late = client();
+    const code4 = pairCode();
+    const w = { deviceId: dev('w') };
+    const t0 = Date.now() + 86_400_000;
+    late.clock = t0;
+    w.pairId = (await late.post('/pair/join', { code: code4, ...w })).body.pairId;
+    late.clock = t0 + 119_000;
+    check('still waiting after 1:59', (await late.get(q(w, -1))).body.status === 'waiting');
+    late.clock = t0 + 121_000;
+    expectError('waiting room expires after 2 minutes', await late.get(q(w, -1)), 410, 'PAIR_GONE');
+    const fresh = await late.post('/pair/join', { code: code4, ...w });
+    check('the expired number opens a new room', fresh.body.status === 'waiting' && fresh.body.pairId !== w.pairId, fresh);
+    w.pairId = fresh.body.pairId;
+    const x = { deviceId: dev('x'), pairId: w.pairId };
+    const partner = client();
+    partner.clock = late.clock;
+    check('partner joins', (await partner.post('/pair/join', { code: code4, deviceId: x.deviceId })).body.status === 'paired');
+    late.clock = partner.clock = t0 + 121_000 + 5 * 3_600_000;
+    check('alive after 5 hours', (await late.get(q(w, -1))).body.status === 'paired');
+    check('activity extends the room', (await late.post('/pair/events', { ...w, events: [e1] })).body.ok === true);
+    late.clock = partner.clock = t0 + 121_000 + 10 * 3_600_000;
+    check('still alive 5 hours after the last action', (await partner.get(q(x, -1))).body.status === 'paired');
+    await late.post('/pair/events', { ...w, events: [{ t: 'hb', path: '/', inputMsAgo: null }] });
+    late.clock = partner.clock = t0 + 121_000 + 11.5 * 3_600_000;
+    expectError('heartbeats alone do not keep it alive past 6 hours', await partner.get(q(x, -1)), 410, 'PAIR_GONE');
+  }
+}
+
 // ───────────────────────── full reset ─────────────────────────
 section('demo reset (full)');
 {

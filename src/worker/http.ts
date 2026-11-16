@@ -41,6 +41,8 @@ const STATUS: Record<ErrorCode, ContentfulStatusCode> = {
   OFFER_ENDED: 409,
   ITEM_EXPIRED: 409,
   TOO_MANY_ATTEMPTS: 429,
+  PAIR_CODE_IN_USE: 409,
+  PAIR_GONE: 410,
   INTERNAL: 500,
   NOT_IMPLEMENTED: 501,
 };

@@ -2,6 +2,8 @@
 import { Component, Suspense, lazy, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { LiveProvider } from './live';
+import { PairIndicator } from './pair/PairIndicator';
+import { PairProvider } from './pair/PairProvider';
 import { SessionProvider, useSession } from './session';
 import { Button, EmptyState, LockedState, Page, SkeletonList, ToastProvider } from './ui';
 
@@ -35,6 +37,7 @@ const OfferPage = lazy(() => import('./features/beyond/OfferPage'));
 // staff + demo
 const StaffPage = lazy(() => import('./features/staff/StaffPage'));
 const DemoPage = lazy(() => import('./features/demo/DemoPage'));
+const PairPage = lazy(() => import('./features/pair/PairPage'));
 
 // UI kit gallery, development only
 const KitPage = import.meta.env.DEV ? lazy(() => import('./ui/KitPage')) : null;
@@ -113,8 +116,10 @@ export function App() {
       <SessionProvider>
         <LiveProvider>
           <ToastProvider>
+          <PairProvider>
             <ScrollToTop />
             <div className="phone">
+              <PairIndicator />
               <ErrorBoundary>
               <Suspense fallback={<PageFallback />}>
                 <Routes>
@@ -160,6 +165,7 @@ export function App() {
                   <Route path="/staff" element={<StaffPage />} />
                   <Route path="/demo" element={<DemoPage />} />
                   <Route path="/about" element={<AboutPage />} />
+                  <Route path="/pair" element={<PairPage />} />
 
                   {KitPage && <Route path="/kit" element={<KitPage />} />}
                   <Route path="*" element={<Navigate to="/" replace />} />
@@ -167,6 +173,7 @@ export function App() {
               </Suspense>
               </ErrorBoundary>
             </div>
+          </PairProvider>
           </ToastProvider>
         </LiveProvider>
       </SessionProvider>

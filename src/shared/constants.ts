@@ -72,6 +72,12 @@ export const ROLE_LABELS: Record<Role, string> = {
 // ── Live polling (DECISIONS §1) ──
 export const LIVE_POLL_MS = 2500;
 
+// ── Pair devices: phone drives, big screen mirrors ──
+export const PAIR_WAIT_SECONDS = 120; // a waiting room accepts the second device for this long
+export const PAIR_IDLE_HOURS = 6; // a paired room ends after this long without mirrored actions
+export const PAIR_POLL_MS = 250;
+export const PAIR_HEARTBEAT_MS = 2000;
+
 // ── Copy shared by several screens ──
 export const LOCKED_MESSAGE = 'Verify your HKU email to unlock';
 export const DEMO_NOTE = 'Demo data — offers and rewards are illustrative, not real partnerships.';

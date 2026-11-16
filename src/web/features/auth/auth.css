@@ -38,6 +38,8 @@
 }
 .auth-welcome__about {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   margin-top: 4px;
   font-size: var(--fs-14);

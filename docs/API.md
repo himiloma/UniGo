@@ -42,6 +42,8 @@ Every non-2xx response has the body `ApiErrorBody`:
 | `OFFER_ENDED` | 409 | Offer is past its `validUntil` date |
 | `ITEM_EXPIRED` | 409 | Wallet item is past `validUntil` (staff redeem) |
 | `TOO_MANY_ATTEMPTS` | 429 | 5 wrong sign-in codes; request a new one |
+| `PAIR_CODE_IN_USE` | 409 | Pairing number belongs to a room that already has two devices |
+| `PAIR_GONE` | 410 | Pairing ended (unpaired, expired) or unknown |
 | `INTERNAL` | 500 | Unexpected server error |
 | `NOT_IMPLEMENTED` | 501 | Route stub not filled in yet |
 
@@ -84,6 +86,11 @@ In worker code: `throw new ApiError(code, message, details?)` from `src/worker/h
 | GET | `/api/demo/codes` | public | `DemoCodesResponse` | demo |
 | POST | `/api/demo/reset` | public | `DemoResetResponse` | demo |
 | POST | `/api/demo/simulate` | public | `DemoSimulateResponse` | demo |
+| POST | `/api/pair/join` | public | `PairJoinResponse` | pair |
+| GET | `/api/pair/events` | pair member | `PairEventsResponse` | pair |
+| POST | `/api/pair/events` | pair member | `OkResponse` | pair |
+| POST | `/api/pair/adopt` | pair member | `PairAdoptResponse` | pair |
+| POST | `/api/pair/leave` | pair member | `OkResponse` | pair |
 
 "Module" is the file `src/worker/routes/<module>.ts`. Every endpoint is implemented and covered by `npm run test:api`.
 
@@ -286,3 +293,40 @@ Returns `DemoResetResponse` `{ ok: true, seededAt }`.
 Body `DemoSimulateRequest` `{ areaId?, count? (1–20, default 5), level? }`. Inserts reports with `user_id NULL`, `source = 'sim'`, created now: on `areaId` when given, otherwise spread over random areas; level = `level` when given, otherwise the area's typical level for this hour ±1. Noise follows the level (1–2 quiet, 3 moderate, 4–5 loud). `bumpVersion`.
 Returns `DemoSimulateResponse` `{ created, areas }` (the touched areas with new readings).
 Errors: `BAD_REQUEST`, `NOT_FOUND` (area).
+
+---
+
+## Pair devices (`routes/pair.ts`)
+
+Two browsers type the same 6-digit number and then mirror each other (the presenter's phone drives, the big screen follows). The server keeps the room, shares the session between the two devices and relays their events; the meaning of an event is the client's business (`src/web/pair/`, see "Pairing" in `README.md`).
+
+- A **device** is a random `deviceId` (8–64 characters of `A-Za-z0-9-`) kept in the browser's localStorage. A device is in at most one room; joining a new number ends the room it was in.
+- A **room** is `waiting` (one device, for `PAIR_WAIT_SECONDS` = 2 minutes) or `paired` (exactly two devices). A paired room ends when either device leaves, or after `PAIR_IDLE_HOURS` = 6 hours without mirrored actions (heartbeats do not count). Rooms are not touched by `/api/demo/reset`.
+- **pair member** access: the request carries `{ pairId, deviceId }` of a device in that room. Anything else (unknown, ended or expired room, device not in it) is `410 PAIR_GONE`. No session is needed; `pairId` is a random UUID known only to the two devices.
+- **Session sharing**: on every pair call the server notes which user the calling device is signed in as. When the second device joins and the first one is signed in, the joiner gets a session cookie for the first device's user (also when the joiner was signed in as somebody else). In every other case a device calls `POST /api/pair/adopt` to be signed in as the other device's user: the first device right after the second one joined, and the following device after a mirrored sign-in. Sign-out is never mirrored by the server: each device calls `/api/auth/signout` itself.
+- Tables `pair_rooms`, `pair_devices`, `pair_events` (`src/worker/db.ts`). Events older than 30 seconds are pruned on every send.
+
+### POST `/api/pair/join` — public
+Body `PairJoinRequest` `{ code, deviceId }` (`code`: 6 digits).
+- No live room has the number -> opens a room; returns `{ pairId, status: "waiting", expiresAt, user, cursor }`.
+- A waiting room has it -> joins; returns `{ status: "paired", expiresAt: null, user, … }` and may set the session cookie (session sharing). `user` is the caller's user afterwards.
+- The caller is already in that room -> the room as it is (idempotent).
+
+Errors: `BAD_REQUEST`, `PAIR_CODE_IN_USE` (the number belongs to a paired room of two other devices).
+
+### GET `/api/pair/events?pairId=&deviceId=&after=` — pair member
+Polled every `PAIR_POLL_MS` (250 ms) while paired (slower once neither device has been used for 2 minutes) and every 500 ms while waiting. Returns `PairEventsResponse` `{ status, events, cursor, peerUserId, peerSeenMsAgo }`: the **other** device's events with `seq > after`, oldest first (at most 200), and the cursor for the next poll. `after=-1` means "from now": no events, `cursor` = the newest sequence number. `peerUserId` / `peerSeenMsAgo` describe the other device (null while waiting).
+Errors: `PAIR_GONE`, `BAD_REQUEST`.
+
+### POST `/api/pair/events` — pair member
+Body `PairSendRequest` `{ pairId, deviceId, events: PairEvent[] }` (1–100 events, each at most 32 000 characters of JSON). Appends them for the other device. Any event other than a heartbeat (`t: "hb"`) counts as activity for the 6-hour limit.
+Returns `OkResponse`. Errors: `PAIR_GONE`, `BAD_REQUEST` (also while the room is still waiting).
+
+`PairEvent` (`src/shared/types.ts`): `nav` (route change: push / replace / pop), `scroll` (position as a 0–1 ratio), `click`, `input`, `key` (each with a `PairTarget` describing the element), `write` (the outcome of a mutating API call: `{ method, path, body, status, json }`) and `hb` (heartbeat with the sender's route).
+
+### POST `/api/pair/adopt` — pair member
+Body `PairMember` `{ pairId, deviceId }`. If the other device is signed in as a different user than the caller (or the caller is signed out), starts a session for that user on the caller and sets the cookie. Returns `PairAdoptResponse` `{ user }` — the caller's user afterwards. Never signs anyone out.
+Errors: `PAIR_GONE`.
+
+### POST `/api/pair/leave` — public
+Body `PairMember`. Ends the room for both devices (cancel waiting, or unpair); the other device learns it from its next poll (`PAIR_GONE`). Idempotent: always `OkResponse`.

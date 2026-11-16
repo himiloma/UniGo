@@ -33,6 +33,7 @@ Guards applied by the router (pages do not re-check them):
 | `/offers/:offerId` | `beyond/OfferPage.tsx` | user (page shows the locked state for guests itself) | `beyond` | `routes/beyond.ts` | done |
 | `/staff` | `staff/StaffPage.tsx` | public | `staff` | `routes/staff.ts` | done |
 | `/demo` | `demo/DemoPage.tsx` | public | `demo` | `routes/demo.ts` | done |
+| `/pair` | `pair/PairPage.tsx` | public | `pair` (+ `src/web/pair/`) | `routes/pair.ts` | done |
 | `/kit` (dev server only) | `../ui/KitPage.tsx` | public | shared | — | done |
 
 Any unknown path redirects to `/`.
@@ -47,5 +48,6 @@ Any unknown path redirects to `/`.
 - **CSS**: one or more `.css` files inside the feature folder, imported by the page, every class prefixed with the feature name (`campus-…`, `wallet-…`). Use the variables in `tokens.css` only; minimum text 12px, tap targets 44px.
 - **Formatting**: `src/web/format.ts` (dates in Hong Kong time, points), `src/shared/crowd.ts` (`describeReports`), `src/shared/geo.ts` (`formatWalk`), `src/shared/constants.ts` (labels, rules, copy).
 - **Worker**: fill in the handlers of your `src/worker/routes/<module>.ts`, keeping the exported name and paths. Use `c.var.db`, `c.var.now`, `c.var.user`, `requireUser(c)`, `requireHku(c)`, `readJson(c)`, `throw new ApiError(code, message, details?)` (`http.ts`); `bumpVersion(db)` after every write; helpers in `db.ts` (ledger, balance), `readings.ts` (crowd readings), `walletItems.ts` (create / map / find by code), `catalog.ts` (seed data). Respond with `c.json<ResponseType>(…)` using the types in `src/shared/types.ts`.
+- **Pair devices**: while two devices are paired (`/pair`), `src/web/pair/engine.ts` mirrors route changes, scrolling, clicks, typing and writes between them, for every page, with no code in the pages. To stay mirrorable: use real `<a>` / `<button>` / form controls (give repeated controls distinct text, `aria-label` or `name`), keep filter state in the URL or in controls, and make every write through `api.*` (a paired follower does not send it; it receives the leader's result). Put `data-pair-ignore` on anything that must stay local to one device.
 - **Tests**: Playwright specs are files in `tests/e2e/`; each test signs in with its own fresh email so specs do not depend on each other. `demo-script.spec.ts` is the class demo end to end. HTTP rules are tested by `tests/api/run.mjs`.
 - When an endpoint changes, update `docs/API.md`, `src/shared/types.ts` and `tests/api/run.mjs` together.

@@ -104,6 +104,38 @@ CREATE TABLE IF NOT EXISTS wallet_items (
   used_at      INTEGER
 );
 CREATE INDEX IF NOT EXISTS wallet_user_time ON wallet_items(user_id, created_at);
+
+-- Pair devices (routes/pair.ts). A room holds one device while 'waiting' and two once 'paired'.
+-- Not touched by the demo reset, so a paired presenter stays paired.
+CREATE TABLE IF NOT EXISTS pair_rooms (
+  id             TEXT PRIMARY KEY,
+  code           TEXT NOT NULL,
+  status         TEXT NOT NULL CHECK (status IN ('waiting','paired')),
+  created_at     INTEGER NOT NULL,
+  expires_at     INTEGER NOT NULL,   -- waiting: created + 2 min; paired: last activity + 6 h
+  last_active_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pair_rooms_code ON pair_rooms(code);
+
+CREATE TABLE IF NOT EXISTS pair_devices (
+  pair_id      TEXT NOT NULL,
+  device_id    TEXT NOT NULL,
+  user_id      TEXT,               -- who this device was signed in as on its last request
+  joined_at    INTEGER NOT NULL,
+  last_seen_at INTEGER NOT NULL,
+  PRIMARY KEY (pair_id, device_id)
+);
+CREATE INDEX IF NOT EXISTS pair_devices_device ON pair_devices(device_id);
+
+-- Short-lived event log: each device polls for the other's rows after its cursor.
+CREATE TABLE IF NOT EXISTS pair_events (
+  seq        INTEGER PRIMARY KEY AUTOINCREMENT,
+  pair_id    TEXT NOT NULL,
+  device_id  TEXT NOT NULL,
+  payload    TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pair_events_room ON pair_events(pair_id, seq);
 `;
 
 export function migrate(db: Db): void {

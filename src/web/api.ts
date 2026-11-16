@@ -2,7 +2,8 @@
 import type {
   ApiErrorBody, AreaDetailResponse, AreaType, AreasResponse, BuildingDetailResponse, CampusMapResponse, ClaimOfferResponse,
   DemoCodesResponse, DemoInfoResponse, DemoResetRequest, DemoResetResponse, DemoSimulateRequest, DemoSimulateResponse, ErrorCode,
-  LatestReportResponse, LedgerResponse, LiveResponse, MeResponse, OfferResponse, OffersResponse, OkResponse, PlaceDetailResponse,
+  LatestReportResponse, LedgerResponse, LiveResponse, MeResponse, OfferResponse, OffersResponse, OkResponse, PairAdoptResponse,
+  PairEvent, PairEventsResponse, PairJoinResponse, PairMember, PlaceDetailResponse,
   PlacesQuery, PlacesResponse, RedeemRewardResponse, RequestCodeResponse, RewardDetailResponse, RewardsResponse, RouteResponse,
   StaffLookupResponse, StaffRedeemResponse, StartingPointsResponse, SubmitReportRequest, SubmitReportResponse, UserResponse,
   VerifyCodeResponse, WalletItemResponse, WalletResponse,
@@ -34,33 +35,89 @@ export function setUnauthenticatedHandler(handler: (() => void) | null): void {
   onUnauthenticated = handler;
 }
 
+/** What one HTTP call came back with. `status` 0 = the request never got an answer. */
+export interface WriteOutcome {
+  status: number;
+  json: unknown;
+}
+export interface WriteCall {
+  method: string;
+  /** Full request path including `/api` and the query string. */
+  path: string;
+  /** The JSON body as sent, or null. */
+  body: string | null;
+}
+
+/**
+ * Pair devices (src/web/pair): while two devices mirror each other, a write must reach the server
+ * once. The device the user touched sends it and publishes the outcome; the device replaying that
+ * action does not send, it waits for the published outcome and continues exactly as if its own
+ * request had returned it.
+ */
+export interface WriteMirror {
+  /** true while this device is replaying the other device's actions. */
+  isFollowing(): boolean;
+  /** Follower: the outcome the other device published for this call. Rejects if none arrives. */
+  awaitOutcome(call: WriteCall): Promise<WriteOutcome>;
+  /** Originator: tell the other device how the call went. */
+  publish(call: WriteCall, outcome: WriteOutcome): void;
+}
+let writeMirror: WriteMirror | null = null;
+export function setWriteMirror(mirror: WriteMirror | null): void {
+  writeMirror = mirror;
+}
+
+// Writes each device always sends itself: the pair channel, sign-out (it clears this browser's own
+// cookie) and the staff PIN / code look-ups, which change nothing and may run again after a reload.
+const NEVER_MIRRORED = /^\/api\/(pair\/|auth\/signout$|staff\/(pin|lookup)$)/;
+
+async function send(call: WriteCall): Promise<WriteOutcome> {
+  try {
+    const res = await fetch(call.path, {
+      method: call.method,
+      credentials: 'same-origin',
+      headers: call.body ? { 'Content-Type': 'application/json' } : undefined,
+      body: call.body ?? undefined,
+    });
+    return { status: res.status, json: await res.json().catch(() => null) };
+  } catch {
+    return { status: 0, json: null };
+  }
+}
+
 async function request<T>(method: string, path: string, opts: { body?: object; query?: Query } = {}): Promise<T> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(opts.query ?? {})) {
     if (value === undefined || value === false || value === '') continue;
     params.set(key, value === true ? '1' : String(value));
   }
-  const url = `/api${path}${params.size ? `?${params}` : ''}`;
+  const call: WriteCall = {
+    method,
+    path: `/api${path}${params.size ? `?${params}` : ''}`,
+    body: opts.body ? JSON.stringify(opts.body) : null,
+  };
 
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      method,
-      credentials: 'same-origin',
-      headers: opts.body ? { 'Content-Type': 'application/json' } : undefined,
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
-    });
-  } catch {
-    throw new ApiError('INTERNAL', "Can't reach UniGo. Check your connection and try again.", 0);
+  const mirror = method !== 'GET' && !NEVER_MIRRORED.test(call.path) ? writeMirror : null;
+  let outcome: WriteOutcome;
+  if (mirror?.isFollowing()) {
+    try {
+      outcome = await mirror.awaitOutcome(call);
+    } catch {
+      throw new ApiError('INTERNAL', "The paired device didn't confirm this action. Try it again there.", 0);
+    }
+  } else {
+    outcome = await send(call);
+    mirror?.publish(call, outcome);
   }
 
-  const data: unknown = await res.json().catch(() => null);
-  if (!res.ok) {
-    const error = (data as ApiErrorBody | null)?.error;
+  const { status, json } = outcome;
+  if (status === 0) throw new ApiError('INTERNAL', "Can't reach UniGo. Check your connection and try again.", 0);
+  if (status < 200 || status >= 300) {
+    const error = (json as ApiErrorBody | null)?.error;
     if (error?.code === 'UNAUTHENTICATED') onUnauthenticated?.();
-    throw new ApiError(error?.code ?? 'INTERNAL', error?.message ?? 'Something went wrong. Please try again.', res.status, error?.details);
+    throw new ApiError(error?.code ?? 'INTERNAL', error?.message ?? 'Something went wrong. Please try again.', status, error?.details);
   }
-  return data as T;
+  return json as T;
 }
 
 const get = <T>(path: string, query?: Query) => request<T>('GET', path, { query });
@@ -116,6 +173,14 @@ export const api = {
     checkPin: (pin: string) => post<OkResponse>('/staff/pin', { pin }),
     lookup: (pin: string, code: string) => post<StaffLookupResponse>('/staff/lookup', { pin, code }),
     redeem: (pin: string, code: string) => post<StaffRedeemResponse>('/staff/redeem', { pin, code }),
+  },
+  /** Pair devices (docs/API.md). `member` = { pairId, deviceId } from the join. */
+  pair: {
+    join: (code: string, deviceId: string) => post<PairJoinResponse>('/pair/join', { code, deviceId }),
+    events: (member: PairMember, after: number) => get<PairEventsResponse>('/pair/events', { ...member, after }),
+    send: (member: PairMember, events: PairEvent[]) => post<OkResponse>('/pair/events', { ...member, events }),
+    adopt: (member: PairMember) => post<PairAdoptResponse>('/pair/adopt', member),
+    leave: (member: PairMember) => post<OkResponse>('/pair/leave', member),
   },
   demo: {
     info: () => get<DemoInfoResponse>('/demo/info'),
