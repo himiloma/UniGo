@@ -125,3 +125,40 @@ test('a guest can browse but sees reporting locked', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Verify your HKU email to unlock' })).toBeVisible();
   await shot(page, 'route-guest');
 });
+
+test('the map is the prototype drawing and Chi Wah 1/F is the floor picture with tappable areas', async ({ page }) => {
+  await signIn(page, `m${stamp}@connect.hku.hk`);
+  await page.goto('/campus');
+
+  // Twelve blocks, each with a name and "<n> <Label>"; no "you are here" dot for an MTR starting point.
+  await expect(page.locator('.campus-map__building')).toHaveCount(12);
+  await expect(page.getByTestId('campus-building-print-shop')).toContainText(/Print Shop\s*\d (Empty|Light|Moderate|Busy|Full)/);
+  await expect(page.locator('.campus-map')).not.toContainText('%');
+  await expect(page.locator('.campus-map__here')).toHaveCount(0);
+  const box = await page.getByTestId('campus-building-print-shop').boundingBox();
+  expect(box!.width).toBeGreaterThan(44);
+
+  // A campus building as the starting point puts the dot on the map, labelled with its name.
+  await page.request.put('/api/me/starting-point', { data: { startingPointId: 'main-library' } });
+  await page.reload();
+  await expect(page.locator('.campus-map__here')).toContainText('Main Library');
+  await shot(page, 'map-here');
+
+  await page.getByTestId('campus-building-chi-wah').click();
+  await expect(page).toHaveURL(/\/campus\/b\/chi-wah$/);
+  await expect(page.locator('.campus-photo__img')).toHaveAttribute('src', '/assets/campus/chi-wah-floor.jpg');
+  expect(await page.locator('.campus-photo__img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(1125);
+  await expect(page.locator('.campus-photo__zone')).toHaveCount(7);
+  await expect(page.getByRole('heading', { name: 'Areas on 1/F' })).toBeVisible();
+  await shot(page, 'building-photo');
+
+  // The smallest outline is still tappable (through its badge) and opens the area.
+  await page.getByRole('link', { name: /^Study Room 3 · Zone F: \d/ }).first().click();
+  await expect(page).toHaveURL(/\/campus\/area\/chi-wah-1f-study-room-3$/);
+  await expect(page.getByRole('heading', { name: 'Study Room 3 · Zone F' })).toBeVisible();
+
+  // Other floors keep the block plan.
+  await page.goto('/campus/b/chi-wah?floor=chi-wah-2f');
+  await expect(page.locator('.campus-plan__area')).toHaveCount(4);
+  await expect(page.locator('.campus-photo')).toHaveCount(0);
+});

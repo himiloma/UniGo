@@ -26,13 +26,13 @@ test('HKU member reports an area, earns 10 points and cannot report it again str
   const search = page.getByLabel('Search areas');
   await search.fill('zzzz');
   await expect(page.getByRole('heading', { name: 'No areas match' })).toBeVisible();
-  await search.fill('chi wah caf');
+  await search.fill('study room 3');
   await expect(page.getByRole('heading', { name: 'Near your starting point' })).toBeHidden();
-  await page.getByRole('link', { name: /Chi Wah Café/ }).click();
-  await expect(page).toHaveURL(/\/report\/chi-wah-1f-cafe$/);
+  await page.getByRole('link', { name: /Study Room 3 · Zone F/ }).click();
+  await expect(page).toHaveURL(/\/report\/chi-wah-1f-study-room-3$/);
 
   // Nothing is preselected; the button unlocks once crowd and noise are chosen.
-  await expect(page.getByRole('heading', { name: 'Chi Wah Café' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Study Room 3 · Zone F' })).toBeVisible();
   const submit = page.getByRole('button', { name: 'Submit report · +10 pts' });
   await expect(submit).toBeDisabled();
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
@@ -43,25 +43,25 @@ test('HKU member reports an area, earns 10 points and cannot report it again str
   await page.getByLabel(/Note/).fill('Long queue at the counter');
   await submit.click();
 
-  await expect(page).toHaveURL(/\/report\/chi-wah-1f-cafe\/done$/);
+  await expect(page).toHaveURL(/\/report\/chi-wah-1f-study-room-3\/done$/);
   await expect(page.getByRole('heading', { name: 'Report submitted' })).toBeVisible();
   await expect(page.getByText('+10 points')).toBeVisible();
   await expect(page.getByText('120 pts')).toBeVisible();
   await expect(page.getByText('10 of 50 points from reports today')).toBeVisible();
   await expect(page.getByText(/newest just now/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Redeem rewards' })).toHaveAttribute('href', '/rewards');
-  await expect(page.getByRole('link', { name: 'Back to area' })).toHaveAttribute('href', '/campus/area/chi-wah-1f-cafe');
+  await expect(page.getByRole('link', { name: 'Back to area' })).toHaveAttribute('href', '/campus/area/chi-wah-1f-study-room-3');
 
   // The result survives a reload.
   await page.reload();
   await expect(page.getByText('+10 points')).toBeVisible();
 
   // Same area again within 30 minutes: the form is replaced by the cooldown notice.
-  await page.goto('/report/chi-wah-1f-cafe');
+  await page.goto('/report/chi-wah-1f-study-room-3');
   await expect(page.getByText('You reported this area recently')).toBeVisible();
   await expect(page.getByRole('button', { name: /Submit report/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'Report another area' }).click();
-  await expect(page.getByRole('link', { name: /Chi Wah Café.*Reported recently/ }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /Study Room 3 · Zone F.*Reported recently/ }).first()).toBeVisible();
   await expect(page.getByText('10 of 50 earned today')).toBeVisible();
 });
 
@@ -89,7 +89,7 @@ test('a guest sees the locked state instead of the report screens', async ({ pag
   await signIn(page, `guest${unique()}@gmail.com`);
   await page.goto('/report');
   await expect(page.getByRole('heading', { name: 'Verify your HKU email to unlock' })).toBeVisible();
-  await page.goto('/report/chi-wah-1f-cafe');
+  await page.goto('/report/chi-wah-1f-study-room-3');
   await expect(page.getByRole('heading', { name: 'Verify your HKU email to unlock' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Submit report/ })).toHaveCount(0);
 });

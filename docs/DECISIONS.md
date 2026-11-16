@@ -70,6 +70,8 @@ Desktop: the app renders inside a centred phone frame (max-width 430px). On phon
 ## 5. Campus model and crowd metric
 
 - Hierarchy: Building -> Floor -> Area. One hierarchy used by both exploring and reporting. Area has: id, name, type (study | canteen | other), static attributes (quiet zone, power outlets, group tables), rectangle on the floor plan.
+- Campus map = the Figma "In Campus / 01 Campus map" drawing (background, green areas, roads and the 12 building blocks as polygons, all in `seed/campus.json`), re-coloured with the crowd tokens. Inside the map only, block labels use the prototype's small type (10px).
+- Chi Wah 1/F uses the prototype's isometric floor-plan picture (`public/assets/campus/chi-wah-floor.jpg`) with one polygon per reportable area; the lettered zones A–H are corridors and are not reportable. Every other floor is a simple block plan.
 - Crowd scale (the only one): 1 Empty, 2 Light, 3 Moderate, 4 Busy, 5 Full. Always show number + word + colour. No percentages, no "outlets free" counts.
 - Area live level = weighted mean of reports from the last 30 minutes, weight = 0.5^(ageMinutes/15); a report that differs from the median of the other recent reports by >= 2 (when there are >= 3 others) gets weight x0.3. Round to the nearest integer for display.
 - No report in the last 30 min -> show the seeded typical level for the current hour, in a muted style, labelled "Typical for this time · no recent reports".

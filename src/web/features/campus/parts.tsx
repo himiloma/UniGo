@@ -1,7 +1,8 @@
 // Pieces shared by the four Campus Explorer screens.
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CROWD_LABELS } from '../../../shared/constants';
-import type { AreaSummary, CrowdLevel } from '../../../shared/types';
+import type { AreaSummary, CrowdLevel, PlanPoint, Rect } from '../../../shared/types';
 import { api } from '../../api';
 import { useLiveQuery } from '../../live';
 import { useSession } from '../../session';
@@ -20,6 +21,44 @@ export function placeOnPlan(rect: { x: number; y: number; w: number; h: number }
     width: `${(rect.w / width) * 100}%`,
     height: `${(rect.h / height) * 100}%`,
   };
+}
+
+/**
+ * A link drawn as a polygon on the campus map or on a floor plan. The link covers the polygon's
+ * bounding box (`box`); the outline is an SVG inside it, so CSS can colour it per state.
+ * `testId` gives the link a stable handle for tests and for mirroring taps to a paired device.
+ */
+export function ShapeLink({ to, box, points, viewBox, className, style, label, testId, children, onActive }: {
+  to: string;
+  box: Rect;
+  points: PlanPoint[];
+  viewBox: [number, number];
+  className: string;
+  style?: React.CSSProperties;
+  label: string;
+  testId: string;
+  children?: React.ReactNode;
+  /** Called with true while the pointer or keyboard focus is on the link. */
+  onActive?: (active: boolean) => void;
+}) {
+  return (
+    <Link
+      to={to}
+      className={`campus-shape ${className}`}
+      style={{ ...placeOnPlan(box, viewBox), ...style }}
+      aria-label={label}
+      data-testid={testId}
+      onPointerEnter={onActive && (() => onActive(true))}
+      onPointerLeave={onActive && (() => onActive(false))}
+      onFocus={onActive && (() => onActive(true))}
+      onBlur={onActive && (() => onActive(false))}
+    >
+      <svg className="campus-shape__art" viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} preserveAspectRatio="none" aria-hidden="true">
+        <polygon className="campus-shape__outline" points={points.map((p) => p.join(',')).join(' ')} />
+      </svg>
+      {children}
+    </Link>
+  );
 }
 
 /** Number + word on top of a crowd-coloured shape (map buildings, floor-plan areas). */

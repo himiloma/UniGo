@@ -7,7 +7,7 @@ import placesJson from '../../seed/places.json';
 import offersJson from '../../seed/offers.json';
 import startingPointsJson from '../../seed/startingPoints.json';
 import type {
-  AreaType, CampusMap, CrowdLevel, DayHours, Fixture, MapRect, Noise, Offer, PlaceKind, PriceBand, Rect, Reward,
+  AreaType, CampusMap, CrowdLevel, DayHours, Fixture, MapRect, Noise, Offer, PlaceKind, PlanPoint, PriceBand, Rect, Reward,
   StartingPoint,
 } from '../shared/types';
 
@@ -19,6 +19,8 @@ export interface SeedArea {
   powerOutlets: boolean;
   groupTables: boolean;
   rect: Rect;
+  points?: PlanPoint[]; // outline on a floor with a planImage
+  badge?: PlanPoint;
   typical: CrowdLevel[]; // hours 8..22 HKT
   seedReports: { minutesAgo: number; level: CrowdLevel; noise: Noise }[];
 }
@@ -26,6 +28,8 @@ export interface SeedFloor {
   id: string;
   label: string;
   planViewBox: [number, number];
+  planImage?: string;
+  planNote?: string;
   areas: SeedArea[];
   fixtures: Fixture[];
 }

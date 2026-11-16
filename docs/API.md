@@ -148,7 +148,7 @@ Errors: `UNAUTHENTICATED`, `BAD_REQUEST` (unknown id).
 Use `allAreaSummaries(db, now)`, `areaSummary(db, id, now)` and `buildingSummary(building, areas)` from `src/worker/readings.ts`; they apply the crowd rules of DECISIONS §5 (`src/shared/crowd.ts`). All endpoints: access `user`; error `UNAUTHENTICATED`.
 
 ### GET `/api/campus/map`
-Returns `CampusMapResponse` `{ map, buildings: BuildingSummary[] }`. `map` is `campus.json`'s `map` (viewBox + decorative shapes). Building `level` = rounded mean of its areas' levels.
+Returns `CampusMapResponse` `{ map, buildings: BuildingSummary[] }`. `map` is `campus.json`'s `map`: `viewBox` plus the decorative `paths` copied from the Figma campus map (`ground` rect, `green`/`water` ellipses, `road` paths with `width` and `casing`). Each building's `mapRect` is its outline on that map: `points` (polygon), the bounding box `x/y/w/h`, and `pin` (where the "you are here" dot goes when the building is the user's starting point, or null). Building `level` = rounded mean of its areas' levels.
 
 ### GET `/api/campus/areas`
 Query (all optional): `buildingId`, `type` (`study` | `canteen` | `other`). Other filtering and sorting (quiet zone, outlets, group tables, level) is done on the client.
@@ -156,7 +156,7 @@ Returns `AreasResponse` `{ areas: AreaSummary[], myReports }` in catalogue order
 Errors: `BAD_REQUEST` (unknown `type`).
 
 ### GET `/api/campus/buildings/:buildingId`
-Returns `BuildingDetailResponse` `{ building: BuildingDetail }` with `floorPlans` (each floor's `planViewBox`, `areas` with `rect` and reading, `fixtures`) and `walkSteps`.
+Returns `BuildingDetailResponse` `{ building: BuildingDetail }` with `floorPlans` (each floor's `planViewBox`, `planImage`, `planNote`, `areas` with `rect`, `points`, `badge` and reading, `fixtures`) and `walkSteps`. A floor with a `planImage` (Chi Wah 1/F: `/assets/campus/chi-wah-floor.jpg`) is drawn as that picture with each area's `points` polygon (image coordinates = `planViewBox`) on top; `rect` is then the polygon's bounding box. Other floors have `planImage: null`, `points: null` and are drawn as blocks from `rect`.
 Errors: `NOT_FOUND`.
 
 ### GET `/api/campus/areas/:areaId`

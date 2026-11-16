@@ -126,25 +126,21 @@ export interface Rect {
   w: number;
   h: number;
 }
+/** A point [x, y] in the coordinates of the map or floor plan it belongs to. */
+export type PlanPoint = [number, number];
+
+/** A building on the campus map: its outline (a polygon) and the bounding box of that outline. */
 export interface MapRect extends Rect {
-  rotate: number;
+  points: PlanPoint[];
+  /** Where the "you are here" dot goes when this building is the user's starting point. */
+  pin: { x: number; y: number; label: 'left' | 'right' } | null;
 }
 
-/** Decorative campus-map shape (background, roads, lawns). */
-export interface MapShape {
-  kind: 'green' | 'road' | 'lawn';
-  type: 'rect' | 'path';
-  label: string | null;
-  // type 'rect'
-  x?: number;
-  y?: number;
-  w?: number;
-  h?: number;
-  rx?: number;
-  // type 'path'
-  d?: string;
-  width?: number;
-}
+/** Decorative campus-map shape, drawn in array order (roads: every casing first, then every surface). */
+export type MapShape =
+  | { kind: 'ground'; type: 'rect'; x: number; y: number; w: number; h: number }
+  | { kind: 'green' | 'water'; type: 'ellipse'; cx: number; cy: number; rx: number; ry: number }
+  | { kind: 'road'; type: 'path'; d: string; width: number; casing: number };
 
 export interface CampusMap {
   viewBox: [number, number]; // width, height
@@ -193,11 +189,20 @@ export interface Fixture {
 }
 
 export interface AreaOnPlan extends AreaSummary {
+  /** Position on the floor plan; the bounding box of `points` when the area has an outline. */
   rect: Rect;
+  /** Outline on a floor plan that has a `planImage`, in image coordinates; null on block plans. */
+  points: PlanPoint[] | null;
+  /** Where the level badge sits on an image plan; null = centre of `rect`. */
+  badge: PlanPoint | null;
 }
 
 export interface FloorDetail extends FloorRef {
   planViewBox: [number, number];
+  /** Picture of the floor (public URL) that the areas are drawn over; null = simple block plan. */
+  planImage: string | null;
+  /** One line shown under an image plan, e.g. which parts cannot be reported. */
+  planNote: string | null;
   areas: AreaOnPlan[];
   fixtures: Fixture[];
 }
@@ -321,7 +326,7 @@ export interface LedgerEntry {
   id: string;
   delta: number; // positive = earned, negative = spent
   reason: LedgerReason;
-  /** Human-readable line, e.g. "Report · Chi Wah Café", "Redeemed · Café voucher HK$20". */
+  /** Human-readable line, e.g. "Report · Study Room 3 · Zone F", "Redeemed · Café voucher HK$20". */
   label: string;
   /** Related id: area id, reward id or wallet item id; null for welcome. */
   ref: string | null;

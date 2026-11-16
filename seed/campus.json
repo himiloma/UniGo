@@ -1,84 +1,84 @@
 {
   "map": {
     "viewBox": [
-      354,
-      430
+      402,
+      372
     ],
     "paths": [
       {
-        "kind": "green",
+        "kind": "ground",
         "type": "rect",
         "x": 0,
         "y": 0,
-        "w": 354,
-        "h": 430,
-        "rx": 0,
-        "label": null
+        "w": 402,
+        "h": 448
+      },
+      {
+        "kind": "green",
+        "type": "ellipse",
+        "cx": 70.0,
+        "cy": 258.0,
+        "rx": 80.0,
+        "ry": 58.0
+      },
+      {
+        "kind": "green",
+        "type": "ellipse",
+        "cx": 330.0,
+        "cy": 88.0,
+        "rx": 72.0,
+        "ry": 54.0
+      },
+      {
+        "kind": "green",
+        "type": "ellipse",
+        "cx": 215.0,
+        "cy": 378.0,
+        "rx": 90.0,
+        "ry": 46.0
+      },
+      {
+        "kind": "water",
+        "type": "ellipse",
+        "cx": 60.0,
+        "cy": 88.0,
+        "rx": 46.0,
+        "ry": 30.0
       },
       {
         "kind": "road",
         "type": "path",
-        "d": "M0 24 H354",
-        "width": 10,
-        "label": "Pok Fu Lam Road"
+        "d": "M -10 288 C 40 266 62 228 96 196 C 132 162 160 136 196 104 C 232 72 276 46 340 24",
+        "width": 11,
+        "casing": 15
       },
       {
         "kind": "road",
         "type": "path",
-        "d": "M116 24 V236",
-        "width": 8,
-        "label": null
+        "d": "M 12 176 C 70 160 130 138 196 132 C 260 126 322 116 402 104",
+        "width": 11,
+        "casing": 15
       },
       {
         "kind": "road",
         "type": "path",
-        "d": "M116 200 H238 V24",
-        "width": 8,
-        "label": "University Street"
+        "d": "M 118 448 C 126 388 140 328 150 264 C 158 212 162 168 168 128",
+        "width": 11,
+        "casing": 15
       },
       {
         "kind": "road",
         "type": "path",
-        "d": "M238 240 H354",
-        "width": 8,
-        "label": null
+        "d": "M 286 448 C 292 374 300 300 306 240 C 312 180 318 128 322 88",
+        "width": 11,
+        "casing": 15
       },
       {
         "kind": "road",
         "type": "path",
-        "d": "M124 284 H238 V392 H354",
-        "width": 8,
-        "label": "University Drive"
-      },
-      {
-        "kind": "lawn",
-        "type": "rect",
-        "x": 14,
-        "y": 228,
-        "w": 98,
-        "h": 60,
-        "rx": 12,
-        "label": "Centennial Garden"
-      },
-      {
-        "kind": "lawn",
-        "type": "rect",
-        "x": 14,
-        "y": 306,
-        "w": 110,
-        "h": 100,
-        "rx": 12,
-        "label": "Lung Fu Shan"
-      },
-      {
-        "kind": "lawn",
-        "type": "rect",
-        "x": 252,
-        "y": 340,
-        "w": 90,
-        "h": 44,
-        "rx": 12,
-        "label": "Lily Pond"
+        "d": "M 402 218 C 350 228 300 236 250 240 C 200 244 160 246 120 240",
+        "width": 11,
+        "casing": 15
       }
     ]
   },
@@ -90,11 +90,33 @@
       "lat": 22.28335,
       "lng": 114.1349,
       "mapRect": {
-        "x": 124,
-        "y": 96,
-        "w": 106,
-        "h": 92,
-        "rotate": 0
+        "x": 34,
+        "y": 18,
+        "w": 124,
+        "h": 86,
+        "points": [
+          [
+            34,
+            28
+          ],
+          [
+            148,
+            18
+          ],
+          [
+            158,
+            94
+          ],
+          [
+            44,
+            104
+          ]
+        ],
+        "pin": {
+          "x": 172,
+          "y": 116,
+          "label": "right"
+        }
       },
       "walkSteps": [
         "Head to the Centennial Campus podium (HKU MTR Exit C1 lifts bring you up beside it)",
@@ -106,23 +128,340 @@
           "id": "chi-wah-1f",
           "label": "1/F",
           "planViewBox": [
-            354,
-            300
+            1125,
+            870
           ],
           "areas": [
             {
-              "id": "chi-wah-1f-study-room-3",
-              "name": "Study Room 3",
+              "id": "chi-wah-1f-courtyard-west",
+              "name": "West Courtyard seating",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 0,
+                "y": 271,
+                "w": 368,
+                "h": 262
+              },
+              "points": [
+                [
+                  0,
+                  300
+                ],
+                [
+                  36,
+                  271
+                ],
+                [
+                  368,
+                  300
+                ],
+                [
+                  247,
+                  533
+                ],
+                [
+                  0,
+                  514
+                ]
+              ],
+              "typical": [
+                1,
+                1,
+                2,
+                3,
+                3,
+                3,
+                4,
+                4,
+                3,
+                3,
+                3,
+                2,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 3,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 3,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "chi-wah-1f-courtyard-east",
+              "name": "East Courtyard seating",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 425,
+                "y": 318,
+                "w": 453,
+                "h": 279
+              },
+              "points": [
+                [
+                  550,
+                  318
+                ],
+                [
+                  878,
+                  346
+                ],
+                [
+                  797,
+                  530
+                ],
+                [
+                  800,
+                  597
+                ],
+                [
+                  425,
+                  563
+                ]
+              ],
+              "typical": [
+                1,
+                1,
+                2,
+                3,
+                3,
+                4,
+                4,
+                4,
+                3,
+                3,
+                3,
+                2,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 4,
+                  "level": 3,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 11,
+                  "level": 3,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 23,
+                  "level": 3,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "chi-wah-1f-quiet-study-room",
+              "name": "Quiet Study Room · Zone G",
               "type": "study",
               "quietZone": true,
               "powerOutlets": true,
               "groupTables": false,
               "rect": {
-                "x": 16,
-                "y": 16,
-                "w": 150,
-                "h": 120
+                "x": 446,
+                "y": 89,
+                "w": 351,
+                "h": 161
               },
+              "points": [
+                [
+                  502,
+                  89
+                ],
+                [
+                  797,
+                  114
+                ],
+                [
+                  766,
+                  172
+                ],
+                [
+                  748,
+                  215
+                ],
+                [
+                  712,
+                  222
+                ],
+                [
+                  706,
+                  250
+                ],
+                [
+                  450,
+                  222
+                ],
+                [
+                  446,
+                  196
+                ]
+              ],
+              "typical": [
+                1,
+                2,
+                3,
+                4,
+                4,
+                5,
+                5,
+                5,
+                5,
+                5,
+                4,
+                4,
+                3,
+                2,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 4,
+                  "level": 5,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 11,
+                  "level": 5,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 23,
+                  "level": 5,
+                  "noise": "quiet"
+                }
+              ]
+            },
+            {
+              "id": "chi-wah-1f-group-rooms",
+              "name": "Group Study Rooms · Zone C",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": true,
+              "rect": {
+                "x": 398,
+                "y": 565,
+                "w": 433,
+                "h": 99
+              },
+              "points": [
+                [
+                  422,
+                  565
+                ],
+                [
+                  815,
+                  600
+                ],
+                [
+                  831,
+                  608
+                ],
+                [
+                  795,
+                  664
+                ],
+                [
+                  402,
+                  622
+                ],
+                [
+                  398,
+                  605
+                ]
+              ],
+              "typical": [
+                1,
+                2,
+                3,
+                3,
+                4,
+                4,
+                5,
+                5,
+                5,
+                4,
+                4,
+                3,
+                3,
+                2,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 4,
+                  "level": 5,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 11,
+                  "level": 5,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 23,
+                  "level": 4,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "chi-wah-1f-study-rooms-7-8",
+              "name": "Study Rooms 7–8 · Zone H",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": true,
+              "rect": {
+                "x": 58,
+                "y": 200,
+                "w": 116,
+                "h": 62
+              },
+              "points": [
+                [
+                  75,
+                  200
+                ],
+                [
+                  161,
+                  202
+                ],
+                [
+                  174,
+                  219
+                ],
+                [
+                  152,
+                  262
+                ],
+                [
+                  66,
+                  253
+                ],
+                [
+                  58,
+                  232
+                ]
+              ],
               "typical": [
                 1,
                 2,
@@ -143,42 +482,137 @@
               "seedReports": [
                 {
                   "minutesAgo": 6,
-                  "level": 3,
+                  "level": 4,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 4,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "chi-wah-1f-study-rooms-9-10",
+              "name": "Study Rooms 9–10 · Zone A",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": true,
+              "rect": {
+                "x": 110,
+                "y": 567,
+                "w": 116,
+                "h": 63
+              },
+              "points": [
+                [
+                  129,
+                  567
+                ],
+                [
+                  217,
+                  570
+                ],
+                [
+                  226,
+                  589
+                ],
+                [
+                  202,
+                  630
+                ],
+                [
+                  116,
+                  620
+                ],
+                [
+                  110,
+                  600
+                ]
+              ],
+              "typical": [
+                1,
+                2,
+                2,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                4,
+                3,
+                3,
+                2,
+                2,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 4,
                   "noise": "quiet"
                 },
                 {
                   "minutesAgo": 19,
-                  "level": 3,
+                  "level": 4,
                   "noise": "quiet"
                 }
               ]
             },
             {
-              "id": "chi-wah-1f-cafe",
-              "name": "Chi Wah Café",
-              "type": "canteen",
-              "quietZone": false,
-              "powerOutlets": false,
+              "id": "chi-wah-1f-study-room-3",
+              "name": "Study Room 3 · Zone F",
+              "type": "study",
+              "quietZone": true,
+              "powerOutlets": true,
               "groupTables": false,
               "rect": {
-                "x": 16,
-                "y": 152,
-                "w": 210,
-                "h": 132
+                "x": 540,
+                "y": 257,
+                "w": 61,
+                "h": 53
               },
+              "points": [
+                [
+                  555,
+                  257
+                ],
+                [
+                  601,
+                  258
+                ],
+                [
+                  588,
+                  310
+                ],
+                [
+                  542,
+                  300
+                ],
+                [
+                  540,
+                  289
+                ]
+              ],
+              "badge": [
+                536,
+                316
+              ],
               "typical": [
+                1,
                 2,
                 3,
                 3,
                 3,
-                4,
-                5,
-                4,
-                3,
-                3,
                 3,
                 4,
+                4,
+                4,
+                4,
                 3,
+                2,
                 2,
                 1,
                 1
@@ -187,53 +621,24 @@
                 {
                   "minutesAgo": 4,
                   "level": 4,
-                  "noise": "loud"
+                  "noise": "quiet"
                 },
                 {
                   "minutesAgo": 11,
                   "level": 4,
-                  "noise": "moderate"
+                  "noise": "quiet"
                 },
                 {
                   "minutesAgo": 23,
-                  "level": 3,
-                  "noise": "moderate"
+                  "level": 4,
+                  "noise": "quiet"
                 }
               ]
             }
           ],
-          "fixtures": [
-            {
-              "id": "chi-wah-1f-entrance",
-              "name": "Main entrance",
-              "rect": {
-                "x": 182,
-                "y": 16,
-                "w": 156,
-                "h": 56
-              }
-            },
-            {
-              "id": "chi-wah-1f-lift",
-              "name": "Lift A",
-              "rect": {
-                "x": 242,
-                "y": 152,
-                "w": 96,
-                "h": 58
-              }
-            },
-            {
-              "id": "chi-wah-1f-wc",
-              "name": "WC",
-              "rect": {
-                "x": 242,
-                "y": 226,
-                "w": 96,
-                "h": 58
-              }
-            }
-          ]
+          "fixtures": [],
+          "planImage": "/assets/campus/chi-wah-floor.jpg",
+          "planNote": "Lettered zones A–H are corridors and cannot be reported."
         },
         {
           "id": "chi-wah-2f",
@@ -328,14 +733,14 @@
               ],
               "seedReports": [
                 {
-                  "minutesAgo": 9,
-                  "level": 3,
+                  "minutesAgo": 6,
+                  "level": 4,
                   "noise": "moderate"
                 },
                 {
-                  "minutesAgo": 21,
-                  "level": 3,
-                  "noise": "loud"
+                  "minutesAgo": 19,
+                  "level": 4,
+                  "noise": "moderate"
                 }
               ]
             },
@@ -371,18 +776,18 @@
               ],
               "seedReports": [
                 {
-                  "minutesAgo": 5,
-                  "level": 2,
+                  "minutesAgo": 4,
+                  "level": 4,
                   "noise": "moderate"
                 },
                 {
-                  "minutesAgo": 17,
-                  "level": 2,
+                  "minutesAgo": 11,
+                  "level": 4,
                   "noise": "moderate"
                 },
                 {
-                  "minutesAgo": 26,
-                  "level": 3,
+                  "minutesAgo": 23,
+                  "level": 4,
                   "noise": "moderate"
                 }
               ]
@@ -417,7 +822,18 @@
                 1,
                 1
               ],
-              "seedReports": []
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 5,
+                  "noise": "loud"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 5,
+                  "noise": "loud"
+                }
+              ]
             }
           ],
           "fixtures": [
@@ -493,13 +909,13 @@
               ],
               "seedReports": [
                 {
-                  "minutesAgo": 7,
-                  "level": 2,
+                  "minutesAgo": 6,
+                  "level": 4,
                   "noise": "quiet"
                 },
                 {
-                  "minutesAgo": 18,
-                  "level": 2,
+                  "minutesAgo": 19,
+                  "level": 4,
                   "noise": "quiet"
                 }
               ]
@@ -569,11 +985,33 @@
       "lat": 22.28328,
       "lng": 114.13778,
       "mapRect": {
-        "x": 246,
-        "y": 150,
-        "w": 96,
-        "h": 78,
-        "rotate": 0
+        "x": 186,
+        "y": 14,
+        "w": 104,
+        "h": 76,
+        "points": [
+          [
+            186,
+            24
+          ],
+          [
+            282,
+            14
+          ],
+          [
+            290,
+            80
+          ],
+          [
+            194,
+            90
+          ]
+        ],
+        "pin": {
+          "x": 198,
+          "y": 110,
+          "label": "right"
+        }
       },
       "walkSteps": [
         "From University Street, walk east past the Sun Yat-sen Place steps",
@@ -622,7 +1060,7 @@
               "seedReports": [
                 {
                   "minutesAgo": 5,
-                  "level": 3,
+                  "level": 4,
                   "noise": "moderate"
                 },
                 {
@@ -759,17 +1197,17 @@
               ],
               "seedReports": [
                 {
-                  "minutesAgo": 6,
-                  "level": 3,
+                  "minutesAgo": 4,
+                  "level": 4,
                   "noise": "quiet"
                 },
                 {
-                  "minutesAgo": 15,
-                  "level": 3,
+                  "minutesAgo": 11,
+                  "level": 4,
                   "noise": "quiet"
                 },
                 {
-                  "minutesAgo": 24,
+                  "minutesAgo": 23,
                   "level": 4,
                   "noise": "quiet"
                 }
@@ -805,7 +1243,18 @@
                 2,
                 1
               ],
-              "seedReports": []
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 3,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 3,
+                  "noise": "quiet"
+                }
+              ]
             },
             {
               "id": "main-library-4f-group-study-rooms",
@@ -839,8 +1288,13 @@
               ],
               "seedReports": [
                 {
-                  "minutesAgo": 12,
-                  "level": 4,
+                  "minutesAgo": 6,
+                  "level": 5,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 5,
                   "noise": "moderate"
                 }
               ]
@@ -878,11 +1332,29 @@
       "lat": 22.28312,
       "lng": 114.13425,
       "mapRect": {
-        "x": 12,
-        "y": 44,
-        "w": 96,
-        "h": 68,
-        "rotate": 0
+        "x": 312,
+        "y": 0,
+        "w": 78,
+        "h": 58,
+        "points": [
+          [
+            312,
+            6
+          ],
+          [
+            386,
+            0
+          ],
+          [
+            390,
+            50
+          ],
+          [
+            316,
+            58
+          ]
+        ],
+        "pin": null
       },
       "walkSteps": [
         "Walk to the west end of the Centennial Campus courtyard",
@@ -971,7 +1443,13 @@
                 2,
                 1
               ],
-              "seedReports": []
+              "seedReports": [
+                {
+                  "minutesAgo": 7,
+                  "level": 3,
+                  "noise": "moderate"
+                }
+              ]
             }
           ],
           "fixtures": [
@@ -1006,11 +1484,33 @@
       "lat": 22.284,
       "lng": 114.13785,
       "mapRect": {
-        "x": 246,
-        "y": 36,
+        "x": 30,
+        "y": 132,
         "w": 96,
-        "h": 84,
-        "rotate": 0
+        "h": 66,
+        "points": [
+          [
+            30,
+            140
+          ],
+          [
+            120,
+            132
+          ],
+          [
+            126,
+            188
+          ],
+          [
+            36,
+            198
+          ]
+        ],
+        "pin": {
+          "x": 54,
+          "y": 120,
+          "label": "right"
+        }
       },
       "walkSteps": [
         "Follow University Street east to the clock tower",
@@ -1099,7 +1599,18 @@
                 1,
                 1
               ],
-              "seedReports": []
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 3,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 3,
+                  "noise": "quiet"
+                }
+              ]
             }
           ],
           "fixtures": [
@@ -1144,11 +1655,29 @@
       "lat": 22.283,
       "lng": 114.13815,
       "mapRect": {
-        "x": 140,
-        "y": 296,
-        "w": 92,
-        "h": 64,
-        "rotate": 0
+        "x": 236,
+        "y": 136,
+        "w": 90,
+        "h": 66,
+        "points": [
+          [
+            236,
+            144
+          ],
+          [
+            322,
+            136
+          ],
+          [
+            326,
+            194
+          ],
+          [
+            240,
+            202
+          ]
+        ],
+        "pin": null
       },
       "walkSteps": [
         "Walk past the Main Library towards the Knowles Building entrance",
@@ -1196,9 +1725,14 @@
               ],
               "seedReports": [
                 {
-                  "minutesAgo": 13,
-                  "level": 3,
-                  "noise": "loud"
+                  "minutesAgo": 6,
+                  "level": 1,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 1,
+                  "noise": "quiet"
                 }
               ]
             },
@@ -1232,7 +1766,13 @@
                 2,
                 1
               ],
-              "seedReports": []
+              "seedReports": [
+                {
+                  "minutesAgo": 7,
+                  "level": 1,
+                  "noise": "quiet"
+                }
+              ]
             }
           ],
           "fixtures": [
@@ -1267,11 +1807,29 @@
       "lat": 22.28322,
       "lng": 114.13905,
       "mapRect": {
-        "x": 250,
-        "y": 258,
-        "w": 92,
-        "h": 68,
-        "rotate": 0
+        "x": 132,
+        "y": 208,
+        "w": 80,
+        "h": 62,
+        "points": [
+          [
+            132,
+            216
+          ],
+          [
+            208,
+            208
+          ],
+          [
+            212,
+            264
+          ],
+          [
+            136,
+            270
+          ]
+        ],
+        "pin": null
       },
       "walkSteps": [
         "Continue east along University Drive past the Main Library",
@@ -1367,8 +1925,13 @@
               ],
               "seedReports": [
                 {
-                  "minutesAgo": 18,
-                  "level": 3,
+                  "minutesAgo": 6,
+                  "level": 4,
+                  "noise": "loud"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 4,
                   "noise": "loud"
                 }
               ]
@@ -1406,11 +1969,29 @@
       "lat": 22.28345,
       "lng": 114.13445,
       "mapRect": {
-        "x": 12,
-        "y": 140,
-        "w": 96,
-        "h": 68,
-        "rotate": 0
+        "x": 26,
+        "y": 218,
+        "w": 88,
+        "h": 66,
+        "points": [
+          [
+            26,
+            226
+          ],
+          [
+            110,
+            218
+          ],
+          [
+            114,
+            274
+          ],
+          [
+            30,
+            284
+          ]
+        ],
+        "pin": null
       },
       "walkSteps": [
         "Cross the Centennial Campus courtyard towards the Faculty of Arts sign",
@@ -1499,7 +2080,13 @@
                 2,
                 1
               ],
-              "seedReports": []
+              "seedReports": [
+                {
+                  "minutesAgo": 7,
+                  "level": 2,
+                  "noise": "quiet"
+                }
+              ]
             }
           ],
           "fixtures": [
@@ -1534,11 +2121,29 @@
       "lat": 22.2831,
       "lng": 114.137,
       "mapRect": {
-        "x": 128,
-        "y": 212,
-        "w": 92,
-        "h": 60,
-        "rotate": 0
+        "x": 146,
+        "y": 132,
+        "w": 73,
+        "h": 58,
+        "points": [
+          [
+            146,
+            138
+          ],
+          [
+            214,
+            132
+          ],
+          [
+            219,
+            184
+          ],
+          [
+            151,
+            190
+          ]
+        ],
+        "pin": null
       },
       "walkSteps": [
         "Walk to the Fong Shu Chuen Amenities Centre, downhill from the Main Library",
@@ -1632,7 +2237,18 @@
                 1,
                 1
               ],
-              "seedReports": []
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 2,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 2,
+                  "noise": "moderate"
+                }
+              ]
             }
           ],
           "fixtures": [
@@ -1648,6 +2264,591 @@
             },
             {
               "id": "global-lounge-1f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 232,
+                "y": 82,
+                "w": 106,
+                "h": 48
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sports-centre",
+      "name": "Flora Ho Sports Centre",
+      "shortName": "Sports Centre",
+      "lat": 22.28062,
+      "lng": 114.13742,
+      "mapRect": {
+        "x": 248,
+        "y": 228,
+        "w": 96,
+        "h": 68,
+        "points": [
+          [
+            248,
+            236
+          ],
+          [
+            340,
+            228
+          ],
+          [
+            344,
+            286
+          ],
+          [
+            252,
+            296
+          ]
+        ],
+        "pin": null
+      },
+      "walkSteps": [
+        "Walk downhill along Pok Fu Lam Road towards Flora Ho Sports Centre",
+        "Enter through the main lobby and tap your student card",
+        "The fitness room is on the left; the sports hall is straight ahead"
+      ],
+      "floors": [
+        {
+          "id": "sports-centre-gf",
+          "label": "G/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "sports-centre-gf-sports-hall",
+              "name": "Sports hall",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 200,
+                "h": 268
+              },
+              "typical": [
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                2,
+                3,
+                3,
+                3,
+                4,
+                4,
+                4,
+                3,
+                2
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 1,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 1,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "sports-centre-gf-fitness-room",
+              "name": "Fitness room",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 232,
+                "y": 146,
+                "w": 106,
+                "h": 138
+              },
+              "typical": [
+                2,
+                1,
+                1,
+                1,
+                2,
+                2,
+                2,
+                3,
+                3,
+                4,
+                4,
+                5,
+                4,
+                3,
+                2
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 7,
+                  "level": 1,
+                  "noise": "moderate"
+                }
+              ]
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "sports-centre-gf-reception",
+              "name": "Reception",
+              "rect": {
+                "x": 232,
+                "y": 16,
+                "w": 106,
+                "h": 50
+              }
+            },
+            {
+              "id": "sports-centre-gf-changing-rooms",
+              "name": "Changing rooms",
+              "rect": {
+                "x": 232,
+                "y": 82,
+                "w": 106,
+                "h": 48
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cafe-1908",
+      "name": "Cafe 1908",
+      "shortName": "Cafe 1908",
+      "lat": 22.28412,
+      "lng": 114.13822,
+      "mapRect": {
+        "x": 342,
+        "y": 120,
+        "w": 54,
+        "h": 50,
+        "points": [
+          [
+            342,
+            124
+          ],
+          [
+            394,
+            120
+          ],
+          [
+            396,
+            166
+          ],
+          [
+            344,
+            170
+          ]
+        ],
+        "pin": null
+      },
+      "walkSteps": [
+        "Follow University Street east to the Main Building",
+        "Cafe 1908 is beside the east wing, facing the garden",
+        "Order at the counter; the terrace is through the side door"
+      ],
+      "floors": [
+        {
+          "id": "cafe-1908-gf",
+          "label": "G/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "cafe-1908-gf-indoor-tables",
+              "name": "Indoor tables",
+              "type": "canteen",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 200,
+                "h": 268
+              },
+              "typical": [
+                2,
+                3,
+                3,
+                3,
+                4,
+                5,
+                4,
+                3,
+                3,
+                3,
+                4,
+                3,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 4,
+                  "level": 2,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 11,
+                  "level": 2,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 23,
+                  "level": 3,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "cafe-1908-gf-terrace-seats",
+              "name": "Terrace seats",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 232,
+                "y": 146,
+                "w": 106,
+                "h": 138
+              },
+              "typical": [
+                1,
+                2,
+                2,
+                2,
+                3,
+                4,
+                4,
+                3,
+                3,
+                3,
+                2,
+                2,
+                1,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 2,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 2,
+                  "noise": "moderate"
+                }
+              ]
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "cafe-1908-gf-counter",
+              "name": "Counter",
+              "rect": {
+                "x": 232,
+                "y": 16,
+                "w": 106,
+                "h": 50
+              }
+            },
+            {
+              "id": "cafe-1908-gf-wc",
+              "name": "WC",
+              "rect": {
+                "x": 232,
+                "y": 82,
+                "w": 106,
+                "h": 48
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "print-shop",
+      "name": "Print Shop",
+      "shortName": "Print Shop",
+      "lat": 22.28296,
+      "lng": 114.13752,
+      "mapRect": {
+        "x": 150,
+        "y": 300,
+        "w": 67,
+        "h": 46,
+        "points": [
+          [
+            150,
+            304
+          ],
+          [
+            214,
+            300
+          ],
+          [
+            217,
+            340
+          ],
+          [
+            153,
+            346
+          ]
+        ],
+        "pin": null
+      },
+      "walkSteps": [
+        "Walk to the podium level between Knowles Building and Run Run Shaw Building",
+        "The Print Shop is next to the covered walkway",
+        "Self-service printers are just inside the door"
+      ],
+      "floors": [
+        {
+          "id": "print-shop-gf",
+          "label": "G/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "print-shop-gf-self-service-printers",
+              "name": "Self-service printers",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 200,
+                "h": 268
+              },
+              "typical": [
+                1,
+                2,
+                3,
+                3,
+                2,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3,
+                2,
+                1,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 1,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 1,
+                  "noise": "quiet"
+                }
+              ]
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "print-shop-gf-service-counter",
+              "name": "Service counter",
+              "rect": {
+                "x": 232,
+                "y": 16,
+                "w": 106,
+                "h": 120
+              }
+            },
+            {
+              "id": "print-shop-gf-binding",
+              "name": "Binding desk",
+              "rect": {
+                "x": 232,
+                "y": 152,
+                "w": 106,
+                "h": 132
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "music-room",
+      "name": "Music Room",
+      "shortName": "Music Room",
+      "lat": 22.28418,
+      "lng": 114.13738,
+      "mapRect": {
+        "x": 246,
+        "y": 308,
+        "w": 77,
+        "h": 52,
+        "points": [
+          [
+            246,
+            314
+          ],
+          [
+            320,
+            308
+          ],
+          [
+            323,
+            354
+          ],
+          [
+            250,
+            360
+          ]
+        ],
+        "pin": null
+      },
+      "walkSteps": [
+        "Follow University Street to Hung Hing Ying Building, north of the Main Building",
+        "Take the stairs to 1/F",
+        "The practice rooms are along the corridor; the listening lounge is at the end"
+      ],
+      "floors": [
+        {
+          "id": "music-room-1f",
+          "label": "1/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "music-room-1f-practice-rooms",
+              "name": "Practice rooms",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 200,
+                "h": 268
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                2,
+                3,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                3,
+                3,
+                2,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 3,
+                  "noise": "loud"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 3,
+                  "noise": "loud"
+                }
+              ]
+            },
+            {
+              "id": "music-room-1f-listening-lounge",
+              "name": "Listening lounge",
+              "type": "other",
+              "quietZone": true,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 232,
+                "y": 146,
+                "w": 106,
+                "h": 138
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3,
+                3,
+                2,
+                2,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 3,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 3,
+                  "noise": "quiet"
+                }
+              ]
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "music-room-1f-stairs",
+              "name": "Stairs",
+              "rect": {
+                "x": 232,
+                "y": 16,
+                "w": 106,
+                "h": 50
+              }
+            },
+            {
+              "id": "music-room-1f-wc",
               "name": "WC",
               "rect": {
                 "x": 232,

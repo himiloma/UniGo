@@ -1,12 +1,12 @@
 // /campus — campus map (buildings coloured by crowd level) with a list view and filters.
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { CROWD_LABELS } from '../../../shared/constants';
-import type { AreaSummary, BuildingSummary, CampusMap, MapShape } from '../../../shared/types';
+import type { AreaSummary, BuildingSummary, CampusMap, MapShape, StartingPoint } from '../../../shared/types';
 import { api } from '../../api';
 import { useLiveQuery } from '../../live';
 import { useSession } from '../../session';
-import { Button, Chip, EmptyState, ErrorRetry, Icon, Page, Skeleton, SkeletonGroup, SkeletonList, Tabs } from '../../ui';
-import { AreaRow, Legend, LevelMark, StartingPointBar, crowdVar, placeOnPlan } from './parts';
+import { Button, Chip, EmptyState, ErrorRetry, Page, Skeleton, SkeletonGroup, SkeletonList, Tabs } from '../../ui';
+import { AreaRow, Legend, ShapeLink, StartingPointBar, crowdVar } from './parts';
 import './campus.css';
 
 type View = 'map' | 'list';
@@ -26,41 +26,56 @@ const FLAG_CHIPS = [
   { param: 'group', label: 'Group tables', test: (a: AreaSummary) => a.groupTables },
 ] as const;
 
-function Shape({ shape }: { shape: MapShape }) {
-  if (shape.type === 'path') {
-    return <path className="campus-map__road" d={shape.d} strokeWidth={shape.width} />;
+type Road = Extract<MapShape, { kind: 'road' }>;
+
+function Shape({ shape }: { shape: Exclude<MapShape, Road> }) {
+  if (shape.type === 'ellipse') {
+    return <ellipse className={`campus-map__${shape.kind}`} cx={shape.cx} cy={shape.cy} rx={shape.rx} ry={shape.ry} />;
   }
-  return <rect className={`campus-map__${shape.kind}`} x={shape.x} y={shape.y} width={shape.w} height={shape.h} rx={shape.rx} />;
+  return <rect className="campus-map__ground" x={shape.x} y={shape.y} width={shape.w} height={shape.h} />;
 }
 
-function CampusMapView({ map, buildings, hereId }: { map: CampusMap; buildings: BuildingSummary[]; hereId?: string }) {
+/** The prototype's campus map: background art from the seed, one tappable block per building. */
+function CampusMapView({ map, buildings, here }: { map: CampusMap; buildings: BuildingSummary[]; here?: StartingPoint }) {
   const [width, height] = map.viewBox;
+  const roads = map.paths.filter((s): s is Road => s.kind === 'road');
+  // The "you are here" dot only makes sense when the starting point is a building drawn on this map.
+  const pin = buildings.find((b) => b.id === here?.id)?.mapRect.pin;
   return (
     <div className="campus-map" style={{ aspectRatio: `${width} / ${height}` }}>
-      <svg className="campus-map__art" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
-        {map.paths.map((shape, i) => <Shape key={i} shape={shape} />)}
+      <svg className="campus-map__art" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+        {map.paths.map((shape, i) => shape.kind !== 'road' && <Shape key={i} shape={shape} />)}
+        {roads.map((road, i) => <path key={i} className="campus-map__road campus-map__road--casing" d={road.d} strokeWidth={road.casing} />)}
+        {roads.map((road, i) => <path key={i} className="campus-map__road" d={road.d} strokeWidth={road.width} />)}
       </svg>
-      {map.paths.filter((s) => s.kind === 'lawn' && s.label && s.type === 'rect').map((s) => (
-        <span key={s.label} className="campus-map__label" style={placeOnPlan({ x: s.x!, y: s.y!, w: s.w!, h: s.h! }, map.viewBox)} aria-hidden="true">
-          {s.label}
-        </span>
-      ))}
       <ul>
         {buildings.map((b) => (
           <li key={b.id}>
-            <Link
+            <ShapeLink
               to={`/campus/b/${b.id}`}
+              box={b.mapRect}
+              points={b.mapRect.points}
+              viewBox={map.viewBox}
               className={`campus-map__building${b.hasLive ? '' : ' is-typical'}`}
-              style={{ ...placeOnPlan(b.mapRect, map.viewBox), ...crowdVar(b.level), rotate: `${b.mapRect.rotate}deg` }}
-              aria-label={`${b.name}: ${b.level} ${CROWD_LABELS[b.level]}${b.hasLive ? '' : ', typical for this time'}${b.id === hereId ? ', your starting point' : ''}`}
+              style={crowdVar(b.level)}
+              label={`${b.name}: ${b.level} ${CROWD_LABELS[b.level]}${b.hasLive ? '' : ', typical for this time'}${b.id === here?.id ? ', your starting point' : ''}`}
+              testId={`campus-building-${b.id}`}
             >
               <span className="campus-map__name">{b.shortName}</span>
-              <LevelMark level={b.level} />
-              {b.id === hereId && <span className="campus-map__here"><Icon name="pin" size={14} />Start</span>}
-            </Link>
+              <span className="campus-map__level">{b.level} {CROWD_LABELS[b.level]}</span>
+            </ShapeLink>
           </li>
         ))}
       </ul>
+      {pin && here && (
+        <p
+          className={`campus-map__here campus-map__here--${pin.label}`}
+          style={{ left: `${(pin.x / width) * 100}%`, top: `${(pin.y / height) * 100}%` }}
+        >
+          <span className="campus-map__dot" aria-hidden="true" />
+          <span className="campus-map__here-name"><span className="visually-hidden">Starting point: </span>{here.name}</span>
+        </p>
+      )}
     </div>
   );
 }
@@ -70,6 +85,7 @@ export default function CampusMapPage() {
   const [params, setParams] = useSearchParams();
   const mapQ = useLiveQuery(() => api.campus.map(), []);
   const areasQ = useLiveQuery(() => api.campus.areas(), []);
+  const pointsQ = useLiveQuery(() => api.startingPoints(), []);
 
   const view: View = params.get('view') === 'list' ? 'list' : 'map';
   const type = params.get('type');
@@ -116,7 +132,11 @@ export default function CampusMapPage() {
         <ErrorRetry error={error} onRetry={() => { mapQ.reload(); areasQ.reload(); }} />
       ) : view === 'map' ? (
         <>
-          <CampusMapView map={mapQ.data.map} buildings={mapQ.data.buildings} hereId={user?.startingPointId} />
+          <CampusMapView
+            map={mapQ.data.map}
+            buildings={mapQ.data.buildings}
+            here={pointsQ.data?.startingPoints.find((p) => p.id === user?.startingPointId)}
+          />
           <div className="campus-pad">
             <Legend />
             {reportsLine}

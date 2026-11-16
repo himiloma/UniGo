@@ -102,8 +102,8 @@ section('demo reset / info');
 // ───────────────────────── signed-out access ─────────────────────────
 section('signed out -> 401');
 for (const [method, path] of [
-  ['get', '/campus/map'], ['get', '/campus/areas'], ['get', '/campus/buildings/chi-wah'], ['get', '/campus/areas/chi-wah-1f-cafe'],
-  ['get', '/campus/areas/chi-wah-1f-cafe/route'], ['post', '/reports'], ['get', '/reports/latest?areaId=chi-wah-1f-cafe'],
+  ['get', '/campus/map'], ['get', '/campus/areas'], ['get', '/campus/buildings/chi-wah'], ['get', '/campus/areas/chi-wah-1f-study-room-3'],
+  ['get', '/campus/areas/chi-wah-1f-study-room-3/route'], ['post', '/reports'], ['get', '/reports/latest?areaId=chi-wah-1f-study-room-3'],
   ['get', '/rewards'], ['get', '/rewards/cafe-voucher-20'], ['post', '/rewards/cafe-voucher-20/redeem'],
   ['get', '/wallet'], ['get', '/wallet/x'], ['get', '/beyond/places'], ['get', '/beyond/places/foodstation'],
   ['get', '/offers'], ['get', '/offers/foodstation-lunch'], ['post', '/offers/foodstation-lunch/claim'],
@@ -134,6 +134,9 @@ const allAreas = (await alice.get('/campus/areas')).body.areas;
   check('map', map.map.viewBox.length === 2 && map.buildings.length >= 1
     && map.buildings.every((b) => isLevel(b.level) && b.areaCount > 0 && b.floors.length > 0 && typeof b.hasLive === 'boolean'), map.buildings?.[0]);
   check('guest can browse the map', (await gina.get('/campus/map')).status === 200);
+  check('map is the prototype drawing: 12 buildings with outlines', map.buildings.length === 12
+    && map.buildings.every((b) => b.mapRect.points.length >= 3 && b.mapRect.w > 0 && b.mapRect.h > 0)
+    && map.map.paths.some((s) => s.kind === 'road' && typeof s.d === 'string') && map.buildings.find((b) => b.id === 'main-library').mapRect.pin, map.map);
   check('map area counts add up', map.buildings.reduce((n, b) => n + b.areaCount, 0) === allAreas.length);
 
   check('areas', allAreas.length > 0 && allAreas.every((a) => isLevel(a.crowd.level) && ['live', 'typical'].includes(a.crowd.source)));
@@ -151,6 +154,10 @@ const allAreas = (await alice.get('/campus/areas')).body.areas;
   check('building detail', building.id === 'chi-wah' && building.walkSteps.length > 0 && building.floorPlans.length === building.floors.length
     && building.floorPlans.every((f) => f.planViewBox.length === 2 && Array.isArray(f.fixtures) && f.areas.every((a) => a.rect && isLevel(a.crowd.level)))
     && building.floorPlans.reduce((n, f) => n + f.areas.length, 0) === building.areaCount, building);
+  const photo = building.floorPlans[0];
+  check('Chi Wah 1/F is the floor-plan picture with area outlines', photo.planImage === '/assets/campus/chi-wah-floor.jpg' && photo.areas.length >= 5
+    && photo.areas.every((a) => a.points.length >= 3) && photo.areas.some((a) => a.id === 'chi-wah-1f-study-room-3')
+    && building.floorPlans.slice(1).every((f) => f.planImage === null && f.areas.every((a) => a.points === null)), photo);
   check('building level = rounded mean of areas', building.level === Math.min(5, Math.max(1,
     Math.round(inChiWah.reduce((n, a) => n + a.crowd.level, 0) / inChiWah.length))));
   expectError('unknown building', await alice.get('/campus/buildings/nope'), 404, 'NOT_FOUND');
@@ -171,13 +178,13 @@ const allAreas = (await alice.get('/campus/areas')).body.areas;
   check('area detail myReport is null for guests', (await gina.get(`/campus/areas/${busiest.id}`)).body.myReport === null);
   expectError('unknown area', await alice.get('/campus/areas/nope'), 404, 'NOT_FOUND');
 
-  const route = (await alice.get('/campus/areas/chi-wah-1f-cafe/route')).body;
+  const route = (await alice.get('/campus/areas/chi-wah-1f-study-room-3/route')).body;
   check('route from saved starting point', route.from.id === aliceUser.startingPointId && route.walk.minutes >= 1
     && route.walk.label.startsWith('~') && route.steps.length === building.walkSteps.length + 1
     && route.steps.at(-1) === `Go to ${route.area.floorLabel} · ${route.area.name}`, route);
-  const fromLibrary = (await alice.get('/campus/areas/chi-wah-1f-cafe/route?from=chi-wah')).body;
+  const fromLibrary = (await alice.get('/campus/areas/chi-wah-1f-study-room-3/route?from=chi-wah')).body;
   check('route ?from', fromLibrary.from.id === 'chi-wah' && fromLibrary.walk.metres < route.walk.metres, fromLibrary.walk);
-  expectError('route unknown from', await alice.get('/campus/areas/chi-wah-1f-cafe/route?from=nope'), 400, 'BAD_REQUEST');
+  expectError('route unknown from', await alice.get('/campus/areas/chi-wah-1f-study-room-3/route?from=nope'), 400, 'BAD_REQUEST');
   expectError('route unknown area', await alice.get('/campus/areas/nope/route'), 404, 'NOT_FOUND');
 }
 
@@ -496,7 +503,7 @@ if (clockWorks) {
   await tim.signIn('tim@connect.hku.hk', 'Tim');
 
   // Report cooldown ends after 30 minutes.
-  const area = 'chi-wah-1f-cafe';
+  const area = 'chi-wah-1f-study-room-3';
   const report = { areaId: area, level: 3, noise: 'moderate' };
   check('first report', (await tim.post('/reports', report)).status === 200);
   tim.clock = t0 + 29 * 60_000;

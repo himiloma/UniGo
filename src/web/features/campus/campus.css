@@ -93,12 +93,39 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Campus map ── */
+/* ── Polygon links (map buildings, floor-plan areas) ── */
+.campus-shape {
+  position: absolute;
+  color: var(--c-ink);
+}
+.campus-shape:hover {
+  text-decoration: none;
+}
+.campus-shape__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.campus-shape__outline {
+  fill: var(--crowd);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.4s;
+}
+
+/* ── Campus map (the prototype's "01 Campus map": art from seed/campus.json, colours here) ── */
 .campus-map {
+  --map-ground: #f1f3ee;
+  --map-green: #dcebd8;
+  --map-water: #cfe4ea;
+  --map-casing: #e2e6de;
+  --map-outline: #b9c2b4;
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: var(--c-brand-tint);
+  background: var(--map-ground);
 }
 .campus-map__art {
   position: absolute;
@@ -106,76 +133,97 @@
   width: 100%;
   height: 100%;
 }
-.campus-map__green {
-  fill: var(--c-brand-tint);
+.campus-map__ground {
+  fill: var(--map-ground);
 }
-.campus-map__lawn {
-  fill: color-mix(in srgb, var(--c-brand) 16%, var(--c-brand-tint));
+.campus-map__green {
+  fill: var(--map-green);
+}
+.campus-map__water {
+  fill: var(--map-water);
 }
 .campus-map__road {
   fill: none;
   stroke: var(--c-page);
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
-.campus-map__label {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  padding: 4px;
-  color: var(--c-brand-pressed);
-  font-size: var(--fs-12);
-  font-weight: 500;
-  line-height: 1.2;
-  text-align: center;
+.campus-map__road--casing {
+  stroke: var(--map-casing);
 }
 .campus-map__building {
-  position: absolute;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 4px;
-  border: 2px solid var(--c-page);
-  border-radius: var(--radius);
-  background: var(--crowd);
-  box-shadow: 0 2px 6px rgba(20, 34, 30, 0.12);
-  color: var(--c-ink);
+  gap: 3px;
   text-align: center;
-  transition: background-color 0.4s;
-}
-.campus-map__building:hover {
-  text-decoration: none;
-}
-.campus-map__building:active {
-  filter: brightness(0.95);
-}
-.campus-map__building.is-typical,
-.campus-plan__area.is-typical {
-  border: 1.5px dashed color-mix(in srgb, var(--crowd) 60%, var(--c-ink));
-  background: color-mix(in srgb, var(--crowd) 38%, var(--c-page));
-}
-.campus-map__name {
-  font-size: var(--fs-13);
+  /* Inside the map only, labels follow the prototype's small type: 10px instead of the 12px minimum. */
+  font-size: 0.625rem;
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
+/* Small blocks (Print Shop, Cafe 1908) still get a 44px tap target. */
+.campus-map__building::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - var(--tap)) / 2);
+}
+.campus-map__building .campus-shape__outline {
+  stroke: var(--map-outline);
+  stroke-width: 1px;
+}
+.campus-map__building:hover .campus-shape__outline,
+.campus-map__building:focus-visible .campus-shape__outline {
+  stroke: var(--c-ink);
+  stroke-width: 1.5px;
+}
+.campus-map__building:active .campus-shape__outline {
+  filter: brightness(0.94);
+}
+.campus-map__building.is-typical .campus-shape__outline {
+  fill: color-mix(in srgb, var(--crowd) 38%, var(--c-page));
+  stroke: color-mix(in srgb, var(--crowd) 60%, var(--c-ink));
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.campus-map__name,
+.campus-map__level {
+  position: relative;
+}
+.campus-map__level {
+  color: color-mix(in srgb, var(--c-ink) 78%, var(--crowd));
+  white-space: nowrap;
+}
+/* "You are here": the prototype's dot, labelled with the starting point. */
 .campus-map__here {
   position: absolute;
-  top: -10px;
-  right: -6px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px 7px 3px 4px;
-  border-radius: var(--radius-pill);
+  gap: 5px;
+  translate: -8px -50%;
+  color: var(--c-brand);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.campus-map__here--left {
+  flex-direction: row-reverse;
+  translate: calc(8px - 100%) -50%;
+}
+.campus-map__dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--c-page);
+  border-radius: 50%;
   background: var(--c-brand);
-  color: #fff;
-  font-size: var(--fs-12);
-  font-weight: 600;
-  line-height: 1;
+  box-shadow: 0 1px 3px rgba(20, 34, 30, 0.25);
+}
+.campus-map__here-name {
+  text-shadow: 0 0 2px var(--c-page), 0 0 2px var(--c-page), 0 0 3px var(--c-page);
 }
 
 /* ── Legend + reports line ── */
@@ -310,6 +358,103 @@
   filter: brightness(0.95);
 }
 .campus-plan__name {
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+/* ── Floor plan over a picture (Chi Wah 1/F): full width, areas as tinted outlines ── */
+.campus-photo {
+  margin: 16px calc(-1 * var(--gutter)) 0;
+}
+.campus-photo__canvas {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--c-surface);
+}
+.campus-photo__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+/* Only the outline and the badge take taps, so areas whose bounding boxes overlap stay separate. */
+.campus-photo__zone {
+  pointer-events: none;
+}
+.campus-photo__zone .campus-shape__outline {
+  pointer-events: auto;
+  cursor: pointer;
+  fill: color-mix(in srgb, var(--crowd) 58%, transparent);
+  stroke: var(--c-page);
+  stroke-width: 2px;
+}
+.campus-photo__zone.is-typical .campus-shape__outline {
+  fill: color-mix(in srgb, var(--crowd) 32%, transparent);
+  stroke: color-mix(in srgb, var(--crowd) 60%, var(--c-ink));
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.campus-photo__zone:hover .campus-shape__outline,
+.campus-photo__zone:focus-visible .campus-shape__outline,
+.campus-photo__zone.is-active .campus-shape__outline {
+  fill: color-mix(in srgb, var(--crowd) 88%, transparent);
+  stroke: var(--c-ink);
+  stroke-width: 2.5px;
+  stroke-dasharray: none;
+}
+.campus-photo__zone:active .campus-shape__outline {
+  filter: brightness(0.94);
+}
+.campus-photo__badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  translate: -50% -50%;
+  border: 2px solid var(--c-page);
+  border-radius: 50%;
+  background: var(--crowd);
+  box-shadow: 0 1px 4px rgba(20, 34, 30, 0.3);
+  color: var(--c-ink);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* 44px tap target around the badge, for areas that are small on the picture. */
+.campus-photo__badge::after {
+  content: '';
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+}
+.campus-photo__zone.is-typical .campus-photo__badge {
+  border: 1.5px dashed color-mix(in srgb, var(--crowd) 60%, var(--c-ink));
+  background: color-mix(in srgb, var(--crowd) 38%, var(--c-page));
+}
+.campus-photo__zone:hover .campus-photo__badge,
+.campus-photo__zone:focus-visible .campus-photo__badge,
+.campus-photo__zone.is-active .campus-photo__badge {
+  border-color: var(--c-ink);
+  border-style: solid;
+  scale: 1.15;
+}
+.campus-photo__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px var(--gutter) 0;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+}
+.campus-photo__hint {
+  color: var(--c-ink);
   font-size: var(--fs-13);
   font-weight: 600;
 }
