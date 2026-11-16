@@ -1,0 +1,217 @@
+/* Welcome, sign-in, verify, setup. Class prefix: auth */
+
+/* ── Welcome ── */
+.auth-welcome {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 var(--gutter);
+  background: var(--c-welcome);
+}
+.auth-welcome__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  padding: 48px 0;
+}
+.auth-welcome__logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.auth-welcome__headline {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.auth-welcome__lead {
+  max-width: 320px;
+  font-size: var(--fs-17);
+  color: #3f4f49;
+}
+.auth-welcome__footer {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+.auth-welcome__about {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+  font-size: var(--fs-14);
+  font-weight: 500;
+}
+.auth-welcome__about a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 12px;
+  color: var(--c-brand-pressed);
+}
+
+/* ── Sign-in / verify / setup ── */
+.auth .ui-page__body {
+  display: flex;
+  flex-direction: column;
+}
+.auth__symbol {
+  margin: 8px 0 28px;
+}
+.auth__title {
+  font-size: var(--fs-32);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.auth__title--after-mail {
+  margin-top: 28px;
+}
+.auth__title--setup {
+  margin-top: 12px;
+}
+.auth__subtitle {
+  margin-top: 10px;
+  font-size: var(--fs-17);
+  color: var(--c-text-2);
+}
+.auth__email {
+  color: var(--c-ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.auth__change {
+  margin-top: 2px;
+  font-size: var(--fs-14);
+  font-weight: 500;
+}
+.auth__change a,
+.auth__link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+.auth__link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-brand);
+  font-weight: 600;
+}
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 32px;
+}
+.auth__change + .auth__form {
+  margin-top: 12px;
+}
+.auth__resend {
+  margin-top: -12px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.auth__resend-wait {
+  font-variant-numeric: tabular-nums;
+}
+.auth__switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 56px;
+  font-size: var(--fs-15);
+  color: var(--c-text-2);
+}
+.auth__legal {
+  margin-top: auto;
+  padding-top: 40px;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+  text-align: center;
+}
+.auth__legal a {
+  display: block;
+  padding: 4px 0 8px;
+  color: var(--c-ink);
+  font-weight: 500;
+}
+
+/* ── The "Simulated email" banner on Verify ── */
+.auth-mail {
+  padding: 14px 16px 6px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+}
+.auth-mail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.auth-mail__tag {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--c-warning-tint);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.auth-mail__meta {
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+}
+.auth-mail__subject {
+  margin-top: 10px;
+  font-size: var(--fs-15);
+  font-weight: 600;
+}
+.auth-mail__body {
+  margin-top: 2px;
+  font-size: var(--fs-15);
+}
+.auth-mail__code {
+  font-size: var(--fs-17);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+.auth-mail__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+}
+.auth-mail__use {
+  min-height: var(--tap);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--c-brand);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+/* ── Setup avatar ── */
+.auth-avatar {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-top: 28px;
+  border-radius: 50%;
+  background: var(--c-brand-tint);
+  color: var(--c-brand);
+  font-size: var(--fs-28);
+  font-weight: 600;
+}
+.auth-avatar + .auth__form {
+  margin-top: 24px;
+}

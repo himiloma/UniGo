@@ -1,0 +1,66 @@
+[
+  {
+    "default": false,
+    "id": "main-building",
+    "name": "Main Building",
+    "group": "campus",
+    "lat": 22.284,
+    "lng": 114.13785
+  },
+  {
+    "default": false,
+    "id": "chi-wah",
+    "name": "Chi Wah Learning Commons",
+    "group": "campus",
+    "lat": 22.28335,
+    "lng": 114.1349
+  },
+  {
+    "default": false,
+    "id": "main-library",
+    "name": "Main Library",
+    "group": "campus",
+    "lat": 22.28328,
+    "lng": 114.13778
+  },
+  {
+    "default": false,
+    "id": "hku-mtr-a2",
+    "name": "HKU MTR Exit A2",
+    "group": "mtr",
+    "lat": 22.28372,
+    "lng": 114.1357
+  },
+  {
+    "default": true,
+    "id": "hku-mtr-b1",
+    "name": "HKU MTR Exit B1",
+    "group": "mtr",
+    "lat": 22.286,
+    "lng": 114.13545
+  },
+  {
+    "default": false,
+    "id": "hku-mtr-c1",
+    "name": "HKU MTR Exit C1",
+    "group": "mtr",
+    "lat": 22.28318,
+    "lng": 114.13372
+  },
+  {
+    "default": false,
+    "id": "sai-ying-pun-mtr-b1",
+    "name": "Sai Ying Pun MTR Exit B1",
+    "group": "mtr",
+    "lat": 22.2864,
+    "lng": 114.1423
+  },
+  {
+    "default": false,
+    "id": "kennedy-town-mtr-a",
+    "name": "Kennedy Town MTR Exit A",
+    "group": "mtr",
+    "lat": 22.2815,
+    "lng": 114.1289
+  }
+]

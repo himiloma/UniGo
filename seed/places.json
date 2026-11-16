@@ -1,0 +1,878 @@
+[
+  {
+    "id": "foodstation",
+    "name": "#24 Foodstation",
+    "kind": "food",
+    "category": "Western · Burgers & pasta",
+    "priceBand": {
+      "min": 51,
+      "max": 100,
+      "label": "HK$51–100"
+    },
+    "address": "24 Whitty Street, Shek Tong Tsui",
+    "lat": 22.28685,
+    "lng": 114.135,
+    "hours": [
+      [
+        [
+          "1200",
+          "1630"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1200",
+          "1630"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1200",
+          "1630"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1200",
+          "1630"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1200",
+          "1630"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1200",
+          "1630"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      []
+    ],
+    "hoursText": "Mon–Sat · 12–4:30 pm, 6–10 pm",
+    "hoursNote": "Closed on Sundays.",
+    "description": "Casual Western diner on Whitty Street serving burgers, pasta, chicken and fries, and rice bowls at student-friendly prices.",
+    "tags": [
+      "western",
+      "restaurant",
+      "burgers",
+      "pasta",
+      "chicken",
+      "fries",
+      "rice bowl",
+      "lunch",
+      "dinner"
+    ],
+    "wifi": false,
+    "powerOutlets": false,
+    "photo": "/assets/places/foodstation.jpg",
+    "openriceUrl": "https://www.openrice.com/en/hongkong/restaurants?what=%2324%20Foodstation",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=%2324%20Foodstation%2C%2024%20Whitty%20Street%2C%20Hong%20Kong",
+    "websiteUrl": null,
+    "offerId": "foodstation-lunch"
+  },
+  {
+    "id": "twenty-one-from-eight",
+    "name": "Twenty One from Eight",
+    "kind": "food",
+    "category": "Café · Espresso & bakes",
+    "priceBand": {
+      "min": 101,
+      "max": 200,
+      "label": "HK$101–200"
+    },
+    "address": "93 Hill Road, Shek Tong Tsui",
+    "lat": 22.2856,
+    "lng": 114.1342,
+    "hours": [
+      [
+        [
+          "0900",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0900",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0900",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0900",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0900",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0900",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0900",
+          "1800"
+        ]
+      ]
+    ],
+    "hoursText": "Daily · 9 am–6 pm",
+    "hoursNote": null,
+    "description": "Hill Road café with espresso at the bar, house bakes and an all-day brunch menu.",
+    "tags": [
+      "café",
+      "cafe",
+      "coffee",
+      "espresso",
+      "bakes",
+      "bakery",
+      "brunch"
+    ],
+    "wifi": true,
+    "powerOutlets": true,
+    "photo": "/assets/places/twenty-one-from-eight.jpg",
+    "openriceUrl": "https://www.openrice.com/en/hongkong/restaurants?what=Twenty%20One%20from%20Eight",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Twenty%20One%20from%20Eight%2C%2093%20Hill%20Road%2C%20Hong%20Kong",
+    "websiteUrl": null,
+    "offerId": "twenty-one-coffee"
+  },
+  {
+    "id": "po-kee",
+    "name": "Po Kee",
+    "kind": "food",
+    "category": "Cantonese · Roast goose noodles",
+    "priceBand": {
+      "min": 0,
+      "max": 50,
+      "label": "HK$50 or less"
+    },
+    "address": "425P Queen’s Road West, Shek Tong Tsui",
+    "lat": 22.2864,
+    "lng": 114.13585,
+    "hours": [
+      [
+        [
+          "1130",
+          "1900"
+        ]
+      ],
+      [
+        [
+          "1130",
+          "1900"
+        ]
+      ],
+      [
+        [
+          "1130",
+          "1900"
+        ]
+      ],
+      [
+        [
+          "1130",
+          "1900"
+        ]
+      ],
+      [
+        [
+          "1130",
+          "1900"
+        ]
+      ],
+      [
+        [
+          "1130",
+          "1900"
+        ]
+      ],
+      []
+    ],
+    "hoursText": "Mon–Sat · 11:30 am–7 pm",
+    "hoursNote": "Closed on Sundays. Public holidays 11:30 am–6 pm.",
+    "description": "Neighbourhood roast-meat shop known for roast goose lai fan and roast duck noodles.",
+    "tags": [
+      "cantonese",
+      "restaurant",
+      "roast goose",
+      "roast duck",
+      "roast meats",
+      "noodles",
+      "lai fan",
+      "siu mei"
+    ],
+    "wifi": false,
+    "powerOutlets": false,
+    "photo": "/assets/places/po-kee.jpg",
+    "openriceUrl": "https://www.openrice.com/en/hongkong/restaurants?what=Po%20Kee",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Po%20Kee%2C%20425P%20Queen%27s%20Road%20West%2C%20Hong%20Kong",
+    "websiteUrl": null,
+    "offerId": null
+  },
+  {
+    "id": "tori-mama",
+    "name": "Tori Mama",
+    "kind": "food",
+    "category": "Japanese · Chicken ramen",
+    "priceBand": {
+      "min": 101,
+      "max": 200,
+      "label": "HK$101–200"
+    },
+    "address": "20 Whitty Street, Shek Tong Tsui",
+    "lat": 22.2867,
+    "lng": 114.135,
+    "hours": [
+      [
+        [
+          "1200",
+          "1500"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1200",
+          "1500"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1200",
+          "1500"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1200",
+          "1500"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1200",
+          "1500"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1200",
+          "1500"
+        ],
+        [
+          "1800",
+          "2200"
+        ]
+      ],
+      []
+    ],
+    "hoursText": "Mon–Sat · Lunch & dinner",
+    "hoursNote": "Lunch and dinner service; closed on Sundays. Times are approximate.",
+    "description": "Small Japanese ramen bar on Whitty Street specialising in rich chicken-broth ramen.",
+    "tags": [
+      "japanese",
+      "restaurant",
+      "ramen",
+      "chicken ramen",
+      "noodles",
+      "lunch",
+      "dinner"
+    ],
+    "wifi": false,
+    "powerOutlets": false,
+    "photo": "/assets/places/tori-mama.jpg",
+    "openriceUrl": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Tori%20Mama%2C%2020%20Whitty%20Street%2C%20Hong%20Kong",
+    "websiteUrl": null,
+    "offerId": "tori-mama-side"
+  },
+  {
+    "id": "noc-roastery",
+    "name": "NOC Roastery",
+    "kind": "food",
+    "category": "Café · Coffee & brunch",
+    "priceBand": {
+      "min": 101,
+      "max": 200,
+      "label": "HK$101–200"
+    },
+    "address": "321 Des Voeux Road West, Sai Ying Pun",
+    "lat": 22.2879,
+    "lng": 114.1381,
+    "hours": [
+      [
+        [
+          "0800",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1800"
+        ]
+      ]
+    ],
+    "hoursText": "Daily · 8 am–6 pm",
+    "hoursNote": null,
+    "description": "Bright roastery café in Sai Ying Pun with house-roasted coffee and an all-day brunch menu.",
+    "tags": [
+      "café",
+      "cafe",
+      "coffee",
+      "roastery",
+      "brunch",
+      "espresso"
+    ],
+    "wifi": true,
+    "powerOutlets": true,
+    "photo": "/assets/places/noc-roastery.jpg",
+    "openriceUrl": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=NOC%20Roastery%2C%20321%20Des%20Voeux%20Road%20West%2C%20Hong%20Kong",
+    "websiteUrl": null,
+    "offerId": null
+  },
+  {
+    "id": "fineprint",
+    "name": "FINEPRINT",
+    "kind": "food",
+    "category": "Café · Sourdough & coffee",
+    "priceBand": {
+      "min": 51,
+      "max": 100,
+      "label": "HK$51–100"
+    },
+    "address": "8–12 South Lane, Shek Tong Tsui",
+    "lat": 22.2861,
+    "lng": 114.1333,
+    "hours": [
+      [
+        [
+          "0600",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0600",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0600",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0600",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0600",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0600",
+          "1800"
+        ]
+      ],
+      [
+        [
+          "0600",
+          "1800"
+        ]
+      ]
+    ],
+    "hoursText": "Daily · 6 am–6 pm",
+    "hoursNote": null,
+    "description": "Early-opening neighbourhood café on South Lane serving sourdough toasts and espresso.",
+    "tags": [
+      "café",
+      "cafe",
+      "coffee",
+      "sourdough",
+      "toast",
+      "espresso",
+      "breakfast"
+    ],
+    "wifi": false,
+    "powerOutlets": false,
+    "photo": "/assets/places/fineprint.jpg",
+    "openriceUrl": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=FINEPRINT%2C%208-12%20South%20Lane%2C%20Hong%20Kong",
+    "websiteUrl": null,
+    "offerId": null
+  },
+  {
+    "id": "south-lane",
+    "name": "SOUTH LANE",
+    "kind": "food",
+    "category": "Café · Brunch & bowls",
+    "priceBand": {
+      "min": 101,
+      "max": 200,
+      "label": "HK$101–200"
+    },
+    "address": "14 South Lane, Shek Tong Tsui",
+    "lat": 22.28612,
+    "lng": 114.13315,
+    "hours": [
+      [
+        [
+          "0800",
+          "1730"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1730"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1730"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1730"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1730"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1730"
+        ]
+      ],
+      [
+        [
+          "0800",
+          "1730"
+        ]
+      ]
+    ],
+    "hoursText": "Daily · 8 am–5:30 pm",
+    "hoursNote": "Table reservations are available on the café’s website.",
+    "description": "Airy all-day café on South Lane with brunch plates, grain bowls and coffee.",
+    "tags": [
+      "café",
+      "cafe",
+      "coffee",
+      "brunch",
+      "bowls",
+      "healthy"
+    ],
+    "wifi": true,
+    "powerOutlets": false,
+    "photo": "/assets/places/south-lane.jpg",
+    "openriceUrl": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=SOUTH%20LANE%2C%2014%20South%20Lane%2C%20Hong%20Kong",
+    "websiteUrl": "https://www.southlane.co/",
+    "offerId": null
+  },
+  {
+    "id": "dare-restaurant",
+    "name": "DARE Restaurant",
+    "kind": "food",
+    "category": "Western · Pasta & grills",
+    "priceBand": {
+      "min": 51,
+      "max": 100,
+      "label": "HK$51–100"
+    },
+    "address": "2–2C Water Street, Sai Ying Pun",
+    "lat": 22.2877,
+    "lng": 114.1377,
+    "hours": [
+      [],
+      [
+        [
+          "1130",
+          "1630"
+        ],
+        [
+          "1730",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1130",
+          "1630"
+        ],
+        [
+          "1730",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1130",
+          "1630"
+        ],
+        [
+          "1730",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1130",
+          "1630"
+        ],
+        [
+          "1730",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1130",
+          "1630"
+        ],
+        [
+          "1730",
+          "2200"
+        ]
+      ],
+      [
+        [
+          "1130",
+          "1630"
+        ],
+        [
+          "1730",
+          "2200"
+        ]
+      ]
+    ],
+    "hoursText": "Tue–Sun · 11:30–4:30, 5:30–10 pm",
+    "hoursNote": "Closed on Mondays.",
+    "description": "Relaxed Western restaurant on Water Street with pasta, grills and set lunches.",
+    "tags": [
+      "western",
+      "restaurant",
+      "pasta",
+      "grills",
+      "steak",
+      "lunch",
+      "dinner"
+    ],
+    "wifi": false,
+    "powerOutlets": false,
+    "photo": "/assets/places/dare-restaurant.jpg",
+    "openriceUrl": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=DARE%20Restaurant%2C%202-2C%20Water%20Street%2C%20Hong%20Kong",
+    "websiteUrl": null,
+    "offerId": null
+  },
+  {
+    "id": "arabica",
+    "name": "% Arabica",
+    "kind": "food",
+    "category": "Café · Espresso bar",
+    "priceBand": {
+      "min": 0,
+      "max": 50,
+      "label": "HK$50 or less"
+    },
+    "address": "1 Davis Street, Kennedy Town",
+    "lat": 22.2832,
+    "lng": 114.1279,
+    "hours": [
+      [
+        [
+          "0830",
+          "1900"
+        ]
+      ],
+      [
+        [
+          "0830",
+          "1900"
+        ]
+      ],
+      [
+        [
+          "0830",
+          "1900"
+        ]
+      ],
+      [
+        [
+          "0830",
+          "1900"
+        ]
+      ],
+      [
+        [
+          "0830",
+          "1900"
+        ]
+      ],
+      [],
+      []
+    ],
+    "hoursText": "Weekdays · 8:30 am–7 pm",
+    "hoursNote": "Weekday hours shown; weekend hours may differ.",
+    "description": "Minimalist espresso bar near the Kennedy Town waterfront, best for a takeaway latte.",
+    "tags": [
+      "café",
+      "cafe",
+      "coffee",
+      "espresso",
+      "latte",
+      "takeaway"
+    ],
+    "wifi": false,
+    "powerOutlets": false,
+    "photo": "/assets/places/arabica.jpg",
+    "openriceUrl": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=%25%20Arabica%2C%201%20Davis%20Street%2C%20Hong%20Kong",
+    "websiteUrl": null,
+    "offerId": null
+  },
+  {
+    "id": "silk",
+    "name": "Silk.",
+    "kind": "food",
+    "category": "Drinks · Hong Kong milk tea",
+    "priceBand": {
+      "min": 0,
+      "max": 50,
+      "label": "HK$50 or less"
+    },
+    "address": "49 Hau Wo Street, Kennedy Town",
+    "lat": 22.28255,
+    "lng": 114.12905,
+    "hours": [
+      [
+        [
+          "1100",
+          "2100"
+        ]
+      ],
+      [
+        [
+          "1100",
+          "2100"
+        ]
+      ],
+      [
+        [
+          "1100",
+          "2100"
+        ]
+      ],
+      [
+        [
+          "1100",
+          "2100"
+        ]
+      ],
+      [
+        [
+          "1100",
+          "2100"
+        ]
+      ],
+      [
+        [
+          "1100",
+          "2100"
+        ]
+      ],
+      [
+        [
+          "1100",
+          "2100"
+        ]
+      ]
+    ],
+    "hoursText": "Daily · 11 am–9 pm",
+    "hoursNote": null,
+    "description": "Takeaway drinks stand in Kennedy Town known for silky Hong Kong-style milk tea.",
+    "tags": [
+      "drinks",
+      "milk tea",
+      "hong kong milk tea",
+      "tea",
+      "takeaway"
+    ],
+    "wifi": false,
+    "powerOutlets": false,
+    "photo": "/assets/places/silk.jpg",
+    "openriceUrl": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Silk.%2C%2049%20Hau%20Wo%20Street%2C%20Hong%20Kong",
+    "websiteUrl": null,
+    "offerId": null
+  },
+  {
+    "id": "shek-tong-tsui-library",
+    "name": "Shek Tong Tsui Public Library",
+    "kind": "study",
+    "category": "Library · Students’ study room",
+    "priceBand": {
+      "min": 0,
+      "max": 0,
+      "label": "Free entry"
+    },
+    "address": "470 Queen’s Road West, Shek Tong Tsui",
+    "lat": 22.28615,
+    "lng": 114.1356,
+    "hours": [
+      [],
+      [
+        [
+          "0900",
+          "2000"
+        ]
+      ],
+      [
+        [
+          "0900",
+          "2000"
+        ]
+      ],
+      [
+        [
+          "0900",
+          "2000"
+        ]
+      ],
+      [
+        [
+          "0900",
+          "2000"
+        ]
+      ],
+      [
+        [
+          "0900",
+          "2000"
+        ]
+      ],
+      []
+    ],
+    "hoursText": "Tue–Sat · 9 am–8 pm",
+    "hoursNote": "Closed on Sundays and Mondays.",
+    "description": "Public library in the Shek Tong Tsui Municipal Services Building with a students’ study room, free Wi-Fi and desks with power.",
+    "tags": [
+      "library",
+      "study",
+      "study room",
+      "quiet",
+      "free",
+      "public library"
+    ],
+    "wifi": true,
+    "powerOutlets": true,
+    "photo": "/assets/places/shek-tong-tsui-library.jpg",
+    "openriceUrl": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Shek%20Tong%20Tsui%20Public%20Library%2C%20470%20Queen%27s%20Road%20West%2C%20Hong%20Kong",
+    "websiteUrl": null,
+    "offerId": null
+  }
+]

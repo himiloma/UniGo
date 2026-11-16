@@ -1,0 +1,47 @@
+[
+  {
+    "id": "foodstation-lunch",
+    "placeId": "foodstation",
+    "title": "10% off weekday lunch",
+    "chipLabel": "10% off lunch",
+    "description": "Order a main on a weekday and take 10% off its listed price.",
+    "terms": [
+      "Who can claim: UniGo members with a verified HKU email.",
+      "Claim limit: One coupon per account.",
+      "Redeem in store: One dine-in main per coupon. Show your coupon before paying. Cannot be combined with another offer."
+    ],
+    "validUntil": "2026-12-31",
+    "usableNote": "Mon–Fri, noon–4 pm",
+    "bonusPoints": 5
+  },
+  {
+    "id": "twenty-one-coffee",
+    "placeId": "twenty-one-from-eight",
+    "title": "A drink with your brunch",
+    "chipLabel": "Free house coffee",
+    "description": "Order a brunch main and enjoy a house coffee on us.",
+    "terms": [
+      "Who can claim: UniGo members with a verified HKU email.",
+      "Claim limit: One coupon per account.",
+      "Redeem in store: One regular house coffee with a brunch main. Show your coupon before paying. Cannot be combined with another offer."
+    ],
+    "validUntil": "2026-12-31",
+    "usableNote": "Mon–Fri, 9 am–3 pm",
+    "bonusPoints": 5
+  },
+  {
+    "id": "tori-mama-side",
+    "placeId": "tori-mama",
+    "title": "A side with your ramen",
+    "chipLabel": "Free ramen side",
+    "description": "Order a bowl of ramen and add a seasoned egg on us.",
+    "terms": [
+      "Who can claim: UniGo members with a verified HKU email.",
+      "Claim limit: One coupon per account.",
+      "Redeem in store: One seasoned egg with a full-size ramen. Show your coupon before paying. Cannot be combined with another offer."
+    ],
+    "validUntil": "2026-12-31",
+    "usableNote": "Mon–Sat, during lunch service",
+    "bonusPoints": 5
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "unigo",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-10-01",
+
+  // Vite build output. Unknown paths fall back to index.html (SPA);
+  // /api/* always reaches the Worker first.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // All data lives in one SQLite-backed Durable Object instance ("main").
+  "durable_objects": {
+    "bindings": [{ "name": "UNIGO_DO", "class_name": "UniGoDO" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UniGoDO"] }],
+
+  "routes": [{ "pattern": "unigo.easytrans.io", "custom_domain": true }],
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

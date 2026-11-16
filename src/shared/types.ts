@@ -1,0 +1,577 @@
+// Shared types: entities and the request/response body of every endpoint in docs/API.md.
+// Web and worker both import from here. All timestamps on the wire are ISO 8601 strings (UTC).
+
+// ───────────────────────── Errors ─────────────────────────
+
+export const ERROR_CODES = [
+  'BAD_REQUEST', // 400 malformed body / params
+  'UNAUTHENTICATED', // 401 no valid session
+  'INVALID_PIN', // 401 wrong staff PIN
+  'HKU_ONLY', // 403 signed in as guest, HKU member required
+  'NOT_FOUND', // 404 unknown id or code
+  'INVALID_CODE', // 400 wrong sign-in code
+  'CODE_EXPIRED', // 400 sign-in code older than 10 minutes (or none requested)
+  'TOO_MANY_ATTEMPTS', // 429 five wrong sign-in codes; request a new one
+  'REPORT_TOO_SOON', // 409 same user + area within 30 minutes
+  'INSUFFICIENT_POINTS', // 409 balance below reward cost
+  'REWARD_LIMIT', // 409 reward already redeemed in the last 7 days
+  'ALREADY_CLAIMED', // 409 offer already claimed by this user
+  'OFFER_ENDED', // 409 offer past its validUntil date
+  'ITEM_EXPIRED', // 409 wallet item past validUntil (staff redeem)
+  'NOT_IMPLEMENTED', // 501 route stub
+  'INTERNAL', // 500
+] as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+/** The one error body shape, for every non-2xx response. */
+export interface ApiErrorBody {
+  error: {
+    code: ErrorCode;
+    message: string;
+    /** Optional machine-readable extras, documented per endpoint in docs/API.md. */
+    details?: Record<string, string | number | boolean | null>;
+  };
+}
+
+export interface OkResponse {
+  ok: true;
+}
+
+// ───────────────────────── Users, auth, live ─────────────────────────
+
+export type Role = 'hku' | 'guest';
+
+export interface User {
+  id: string;
+  email: string;
+  role: Role;
+  /** null until the Setup screen has been completed. */
+  displayName: string | null;
+  startingPointId: string;
+  createdAt: string;
+}
+
+export interface RequestCodeRequest {
+  email: string;
+}
+export interface RequestCodeResponse {
+  email: string; // normalised (trimmed, lower-case)
+  role: Role; // role this email will get
+  expiresAt: string;
+  /** Demo mode: no email is sent, the code is returned and shown as a "Simulated email". */
+  demoCode: string;
+}
+
+export interface VerifyCodeRequest {
+  email: string;
+  code: string;
+}
+export interface VerifyCodeResponse {
+  user: User;
+  /** true when the account was created by this call. */
+  isNewUser: boolean;
+}
+
+export interface MeResponse {
+  /** null when signed out (this endpoint never returns 401). */
+  user: User | null;
+}
+
+export interface UpdateMeRequest {
+  displayName: string; // 1–30 characters after trimming
+}
+export interface UserResponse {
+  user: User;
+}
+
+/** Polled every 2.5 s. `version` increases on every data change anywhere in the app. */
+export interface LiveResponse {
+  version: number;
+  /** Points balance of the signed-in user (0 when signed out or guest). */
+  balance: number;
+  /** Number of active wallet items of the signed-in user. */
+  walletActiveCount: number;
+  /** Id of the signed-in user, or null. Lets a client notice that its session has ended (e.g. after a demo reset). */
+  userId: string | null;
+  serverTime: string;
+}
+
+// ───────────────────────── Crowd ─────────────────────────
+
+export type CrowdLevel = 1 | 2 | 3 | 4 | 5;
+export type Noise = 'quiet' | 'moderate' | 'loud';
+
+export interface CrowdReading {
+  level: CrowdLevel;
+  /** 'live' = from reports in the last 30 min; 'typical' = seeded value for this hour (show muted). */
+  source: 'live' | 'typical';
+  /** Reports in the last 30 minutes (0 when source is 'typical'). */
+  reportCount: number;
+  /** Age of the newest recent report in whole minutes; null when there is none. */
+  newestMinutesAgo: number | null;
+  /** Most common noise among recent reports; null when there is none. */
+  noise: Noise | null;
+}
+
+// ───────────────────────── Campus ─────────────────────────
+
+export type AreaType = 'study' | 'canteen' | 'other';
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+export interface MapRect extends Rect {
+  rotate: number;
+}
+
+/** Decorative campus-map shape (background, roads, lawns). */
+export interface MapShape {
+  kind: 'green' | 'road' | 'lawn';
+  type: 'rect' | 'path';
+  label: string | null;
+  // type 'rect'
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  rx?: number;
+  // type 'path'
+  d?: string;
+  width?: number;
+}
+
+export interface CampusMap {
+  viewBox: [number, number]; // width, height
+  paths: MapShape[];
+}
+
+export interface FloorRef {
+  id: string;
+  label: string; // "1/F", "G/F"
+}
+
+export interface BuildingSummary {
+  id: string;
+  name: string;
+  shortName: string;
+  lat: number;
+  lng: number;
+  mapRect: MapRect;
+  /** Rounded mean of its areas' levels. */
+  level: CrowdLevel;
+  /** true when at least one of its areas has a live reading. */
+  hasLive: boolean;
+  areaCount: number;
+  floors: FloorRef[];
+}
+
+export interface AreaSummary {
+  id: string;
+  name: string;
+  type: AreaType;
+  buildingId: string;
+  buildingName: string;
+  buildingShortName: string;
+  floorId: string;
+  floorLabel: string;
+  quietZone: boolean;
+  powerOutlets: boolean;
+  groupTables: boolean;
+  crowd: CrowdReading;
+}
+
+export interface Fixture {
+  id: string;
+  name: string; // "Lift A", "WC" — not reportable
+  rect: Rect;
+}
+
+export interface AreaOnPlan extends AreaSummary {
+  rect: Rect;
+}
+
+export interface FloorDetail extends FloorRef {
+  planViewBox: [number, number];
+  areas: AreaOnPlan[];
+  fixtures: Fixture[];
+}
+
+export interface BuildingDetail extends BuildingSummary {
+  walkSteps: string[];
+  floorPlans: FloorDetail[];
+}
+
+export interface AreaDetail extends AreaOnPlan {
+  /** Seeded levels for hours 8..22 Hong Kong time (15 values). */
+  typical: CrowdLevel[];
+  typicalStartHour: number; // 8
+  /** Current Hong Kong hour 0–23; highlight this bar when within 8..22. */
+  currentHour: number;
+}
+
+export interface CampusMapResponse {
+  map: CampusMap;
+  buildings: BuildingSummary[];
+}
+export interface AreasResponse {
+  areas: AreaSummary[];
+}
+export interface BuildingDetailResponse {
+  building: BuildingDetail;
+}
+export interface AreaDetailResponse {
+  area: AreaDetail;
+  /** The signed-in user's report eligibility for this area (null for guests). */
+  myReport: {
+    lastReportedAt: string | null;
+    /** null when the user may report now. */
+    nextAllowedAt: string | null;
+  } | null;
+  /** Up to 3 areas of the same type with a lower level, least busy first. */
+  lessBusy: AreaSummary[];
+}
+
+export interface StartingPoint {
+  id: string;
+  name: string;
+  group: 'campus' | 'mtr';
+  lat: number;
+  lng: number;
+  default: boolean;
+}
+
+export interface WalkEstimate {
+  metres: number;
+  minutes: number;
+  /** "~4 min · 300 m" / "~14 min · 1.1 km" */
+  label: string;
+}
+
+export interface RouteResponse {
+  area: AreaSummary;
+  from: StartingPoint;
+  walk: WalkEstimate;
+  /** Building walk steps plus a final "Go to <floor> · <area>" step. */
+  steps: string[];
+}
+
+export interface StartingPointsResponse {
+  startingPoints: StartingPoint[];
+  currentId: string;
+}
+export interface SetStartingPointRequest {
+  startingPointId: string;
+}
+
+// ───────────────────────── Reports and points ─────────────────────────
+
+export interface Report {
+  id: string;
+  areaId: string;
+  level: CrowdLevel;
+  noise: Noise;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface SubmitReportRequest {
+  areaId: string;
+  level: CrowdLevel;
+  noise: Noise;
+  note?: string; // optional, max 140 characters
+}
+
+/** Result of an accepted report; also what the "done" screen shows. */
+export interface ReportResult {
+  report: Report;
+  pointsEarned: number; // 10, or 0 once the daily cap is reached
+  capReached: boolean;
+  pointsFromReportsToday: number;
+  dailyCap: number;
+  balance: number;
+  /** The area with its level recomputed after this report. */
+  area: AreaSummary;
+}
+export type SubmitReportResponse = ReportResult;
+
+export interface LatestReportResponse {
+  /** The user's most recent report for the area, or null. */
+  result: ReportResult | null;
+}
+
+export type LedgerReason = 'welcome' | 'report' | 'redeem' | 'coupon_used';
+
+export interface LedgerEntry {
+  id: string;
+  delta: number; // positive = earned, negative = spent
+  reason: LedgerReason;
+  /** Human-readable line, e.g. "Report · Chi Wah Café", "Redeemed · Café voucher HK$20". */
+  label: string;
+  /** Related id: area id, reward id or wallet item id; null for welcome. */
+  ref: string | null;
+  createdAt: string;
+}
+
+export interface LedgerResponse {
+  balance: number;
+  pointsFromReportsToday: number;
+  dailyCap: number;
+  /** Newest first, at most 50. */
+  entries: LedgerEntry[];
+}
+
+// ───────────────────────── Rewards, offers, wallet ─────────────────────────
+
+export interface Reward {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  terms: string;
+  cost: number;
+  category: 'food-drink' | 'printing' | 'campus-store';
+  categoryLabel: string;
+  kindLabel: string;
+  valueLabel: string;
+  validDays: number;
+}
+
+export interface RewardView extends Reward {
+  /** true when the user is an HKU member, has enough points and is outside the 7-day limit. */
+  canRedeem: boolean;
+  /** Points missing (0 when enough). Drives the disabled "Need N more pts" button. */
+  shortBy: number;
+  /** Set when redeemed in the last 7 days: when it becomes available again. */
+  nextAvailableAt: string | null;
+}
+
+export interface RewardsResponse {
+  balance: number;
+  rewards: RewardView[];
+}
+export interface RewardDetailResponse {
+  balance: number;
+  reward: RewardView;
+}
+export interface RedeemRewardResponse {
+  item: WalletItem;
+  balance: number;
+}
+
+export type WalletItemType = 'voucher' | 'coupon'; // voucher = redeemed reward, coupon = claimed offer
+export type WalletItemStatus = 'active' | 'used' | 'expired';
+
+export interface WalletItem {
+  id: string;
+  type: WalletItemType;
+  /** Reward id (voucher) or offer id (coupon). */
+  sourceId: string;
+  title: string;
+  subtitle: string;
+  /** Coupons only: where it is used. */
+  placeId: string | null;
+  placeName: string | null;
+  code: string; // UNIGO-XXXX-XXXX
+  status: WalletItemStatus;
+  validUntil: string;
+  createdAt: string;
+  usedAt: string | null;
+  /** Points awarded to the holder when staff redeems it (5 for coupons, 0 for vouchers). */
+  bonusPoints: number;
+  terms: string[];
+}
+
+export interface WalletResponse {
+  /** Newest first. The client splits Active vs Used & expired by `status`. */
+  items: WalletItem[];
+}
+export interface WalletItemResponse {
+  item: WalletItem;
+}
+
+export interface Offer {
+  id: string;
+  placeId: string;
+  title: string;
+  chipLabel: string;
+  description: string;
+  terms: string[];
+  validUntil: string; // YYYY-MM-DD (Hong Kong date, inclusive)
+  usableNote: string;
+  bonusPoints: number;
+}
+
+/** available = can claim; in_wallet = claimed, not used; used; ended = past validUntil; locked = guest. */
+export type OfferState = 'available' | 'in_wallet' | 'used' | 'ended' | 'locked';
+
+export interface OfferView extends Offer {
+  placeName: string;
+  placePhoto: string | null;
+  state: OfferState;
+  /** The user's wallet item for this offer when state is in_wallet or used. */
+  walletItemId: string | null;
+}
+
+export interface OffersResponse {
+  offers: OfferView[];
+}
+export interface OfferResponse {
+  offer: OfferView;
+}
+export interface ClaimOfferResponse {
+  item: WalletItem;
+  offer: OfferView;
+}
+
+// ───────────────────────── Beyond Campus ─────────────────────────
+
+export type PlaceKind = 'food' | 'study';
+
+export interface PriceBand {
+  min: number;
+  max: number;
+  label: string; // "HK$51–100", "Free entry"
+}
+
+/** One day's opening periods: [open, close] as "HHMM" strings; [] = closed. */
+export type DayHours = [string, string][];
+
+export interface OpenStatus {
+  isOpen: boolean;
+  /** "Open · closes 10 pm" / "Closed · opens 12 pm" / "Closed · opens Mon 9 am" */
+  label: string;
+}
+
+export interface PlaceSummary {
+  id: string;
+  name: string;
+  kind: PlaceKind;
+  category: string; // "Western · Burgers & pasta"
+  priceBand: PriceBand;
+  address: string;
+  lat: number;
+  lng: number;
+  photo: string | null;
+  hoursText: string;
+  wifi: boolean;
+  powerOutlets: boolean;
+  walk: WalkEstimate; // from the starting point used for the request
+  open: OpenStatus;
+  offer: { id: string; chipLabel: string } | null;
+}
+
+export interface PlaceDetail extends PlaceSummary {
+  description: string;
+  /** Index 0 = Monday … 6 = Sunday. */
+  hours: DayHours[];
+  hoursNote: string | null;
+  tags: string[];
+  openriceUrl: string | null;
+  mapsUrl: string | null;
+  websiteUrl: string | null;
+  offerDetail: OfferView | null;
+}
+
+export type PlacesTab = 'all' | 'food' | 'study';
+
+/** Query string of GET /api/beyond/places. Every field is optional. */
+export interface PlacesQuery {
+  tab?: PlacesTab;
+  q?: string;
+  maxWalk?: 5 | 10 | 15; // minutes
+  budget?: 50 | 100 | 200; // HK$ ceiling: priceBand.max <= budget
+  offer?: boolean;
+  wifi?: boolean;
+  power?: boolean;
+  /** Starting point id; defaults to the user's saved one. */
+  from?: string;
+}
+
+export interface PlacesResponse {
+  /** Sorted nearest first. */
+  places: PlaceSummary[];
+  startingPoint: StartingPoint;
+}
+export interface PlaceDetailResponse {
+  place: PlaceDetail;
+  startingPoint: StartingPoint;
+}
+
+// ───────────────────────── Staff ─────────────────────────
+
+export interface StaffPinRequest {
+  pin: string;
+}
+export interface StaffCodeRequest {
+  pin: string;
+  code: string; // case-insensitive, with or without dashes
+}
+
+export interface StaffItem {
+  code: string;
+  type: WalletItemType;
+  title: string;
+  subtitle: string;
+  placeName: string | null;
+  holderName: string;
+  status: WalletItemStatus;
+  validUntil: string;
+  usedAt: string | null;
+}
+
+export interface StaffLookupResponse {
+  item: StaffItem;
+}
+export interface StaffRedeemResponse {
+  item: StaffItem; // status is 'used'
+  /** true when the item had been redeemed before this call (idempotent repeat). */
+  alreadyUsed: boolean;
+}
+
+// ───────────────────────── Demo tools ─────────────────────────
+
+export interface DemoInfoResponse {
+  staffPin: string;
+  seededAt: string;
+  version: number;
+  counts: { users: number; reports: number; walletItems: number };
+}
+
+export interface DemoCode {
+  email: string;
+  code: string;
+  createdAt: string;
+  expiresAt: string;
+  used: boolean;
+}
+export interface DemoCodesResponse {
+  /** Newest first, at most 10. */
+  codes: DemoCode[];
+}
+
+export interface DemoResetRequest {
+  /** Keep accounts and sessions (their points, reports and wallet are still reset). Default false. */
+  keepAccounts?: boolean;
+}
+export interface DemoResetResponse {
+  ok: true;
+  seededAt: string;
+}
+
+export interface DemoSimulateRequest {
+  /** Area to report on; omit to pick random areas. */
+  areaId?: string;
+  /** Number of simulated reports, 1–20. Default 5. */
+  count?: number;
+  /** Force a level; omit for levels around each area's typical value. */
+  level?: CrowdLevel;
+}
+export interface DemoSimulateResponse {
+  created: number;
+  /** The areas that received reports, with their new readings. */
+  areas: AreaSummary[];
+}

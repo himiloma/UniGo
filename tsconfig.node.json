@@ -1,0 +1,9 @@
+{
+  // Node-side files: build config, unit tests, Playwright specs
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts", "playwright.config.ts", "tests", "src/shared"]
+}

@@ -1,0 +1,1664 @@
+{
+  "map": {
+    "viewBox": [
+      354,
+      430
+    ],
+    "paths": [
+      {
+        "kind": "green",
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 354,
+        "h": 430,
+        "rx": 0,
+        "label": null
+      },
+      {
+        "kind": "road",
+        "type": "path",
+        "d": "M0 24 H354",
+        "width": 10,
+        "label": "Pok Fu Lam Road"
+      },
+      {
+        "kind": "road",
+        "type": "path",
+        "d": "M116 24 V236",
+        "width": 8,
+        "label": null
+      },
+      {
+        "kind": "road",
+        "type": "path",
+        "d": "M116 200 H238 V24",
+        "width": 8,
+        "label": "University Street"
+      },
+      {
+        "kind": "road",
+        "type": "path",
+        "d": "M238 240 H354",
+        "width": 8,
+        "label": null
+      },
+      {
+        "kind": "road",
+        "type": "path",
+        "d": "M124 284 H238 V392 H354",
+        "width": 8,
+        "label": "University Drive"
+      },
+      {
+        "kind": "lawn",
+        "type": "rect",
+        "x": 14,
+        "y": 228,
+        "w": 98,
+        "h": 60,
+        "rx": 12,
+        "label": "Centennial Garden"
+      },
+      {
+        "kind": "lawn",
+        "type": "rect",
+        "x": 14,
+        "y": 306,
+        "w": 110,
+        "h": 100,
+        "rx": 12,
+        "label": "Lung Fu Shan"
+      },
+      {
+        "kind": "lawn",
+        "type": "rect",
+        "x": 252,
+        "y": 340,
+        "w": 90,
+        "h": 44,
+        "rx": 12,
+        "label": "Lily Pond"
+      }
+    ]
+  },
+  "buildings": [
+    {
+      "id": "chi-wah",
+      "name": "Chi Wah Learning Commons",
+      "shortName": "Chi Wah",
+      "lat": 22.28335,
+      "lng": 114.1349,
+      "mapRect": {
+        "x": 124,
+        "y": 96,
+        "w": 106,
+        "h": 92,
+        "rotate": 0
+      },
+      "walkSteps": [
+        "Head to the Centennial Campus podium (HKU MTR Exit C1 lifts bring you up beside it)",
+        "Enter Chi Wah by the main entrance",
+        "Take Lift A or the central stairs to your floor"
+      ],
+      "floors": [
+        {
+          "id": "chi-wah-1f",
+          "label": "1/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "chi-wah-1f-study-room-3",
+              "name": "Study Room 3",
+              "type": "study",
+              "quietZone": true,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 150,
+                "h": 120
+              },
+              "typical": [
+                1,
+                2,
+                3,
+                3,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                3,
+                2,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 3,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 19,
+                  "level": 3,
+                  "noise": "quiet"
+                }
+              ]
+            },
+            {
+              "id": "chi-wah-1f-cafe",
+              "name": "Chi Wah Café",
+              "type": "canteen",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 152,
+                "w": 210,
+                "h": 132
+              },
+              "typical": [
+                2,
+                3,
+                3,
+                3,
+                4,
+                5,
+                4,
+                3,
+                3,
+                3,
+                4,
+                3,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 4,
+                  "level": 4,
+                  "noise": "loud"
+                },
+                {
+                  "minutesAgo": 11,
+                  "level": 4,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 23,
+                  "level": 3,
+                  "noise": "moderate"
+                }
+              ]
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "chi-wah-1f-entrance",
+              "name": "Main entrance",
+              "rect": {
+                "x": 182,
+                "y": 16,
+                "w": 156,
+                "h": 56
+              }
+            },
+            {
+              "id": "chi-wah-1f-lift",
+              "name": "Lift A",
+              "rect": {
+                "x": 242,
+                "y": 152,
+                "w": 96,
+                "h": 58
+              }
+            },
+            {
+              "id": "chi-wah-1f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 242,
+                "y": 226,
+                "w": 96,
+                "h": 58
+              }
+            }
+          ]
+        },
+        {
+          "id": "chi-wah-2f",
+          "label": "2/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "chi-wah-2f-northwest-corner",
+              "name": "Northwest corner",
+              "type": "study",
+              "quietZone": true,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 150,
+                "h": 110
+              },
+              "typical": [
+                1,
+                2,
+                3,
+                3,
+                4,
+                4,
+                5,
+                5,
+                5,
+                4,
+                4,
+                3,
+                3,
+                2,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 3,
+                  "level": 4,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 8,
+                  "level": 5,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 14,
+                  "level": 4,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 22,
+                  "level": 4,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "chi-wah-2f-discussion-rooms",
+              "name": "Discussion rooms",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": true,
+              "rect": {
+                "x": 182,
+                "y": 16,
+                "w": 156,
+                "h": 74
+              },
+              "typical": [
+                1,
+                2,
+                3,
+                3,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                3,
+                2,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 9,
+                  "level": 3,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 21,
+                  "level": 3,
+                  "noise": "loud"
+                }
+              ]
+            },
+            {
+              "id": "chi-wah-2f-open-seating",
+              "name": "Open seating",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 142,
+                "w": 150,
+                "h": 142
+              },
+              "typical": [
+                1,
+                2,
+                2,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                4,
+                3,
+                3,
+                2,
+                2,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 5,
+                  "level": 2,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 17,
+                  "level": 2,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 26,
+                  "level": 3,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "chi-wah-2f-group-tables",
+              "name": "Group tables",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": true,
+              "rect": {
+                "x": 182,
+                "y": 196,
+                "w": 156,
+                "h": 88
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                3,
+                4,
+                3,
+                4,
+                5,
+                5,
+                4,
+                3,
+                3,
+                2,
+                1,
+                1
+              ],
+              "seedReports": []
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "chi-wah-2f-lift",
+              "name": "Lift A",
+              "rect": {
+                "x": 182,
+                "y": 106,
+                "w": 70,
+                "h": 74
+              }
+            },
+            {
+              "id": "chi-wah-2f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 268,
+                "y": 106,
+                "w": 70,
+                "h": 34
+              }
+            },
+            {
+              "id": "chi-wah-2f-printing",
+              "name": "Printing",
+              "rect": {
+                "x": 268,
+                "y": 146,
+                "w": 70,
+                "h": 34
+              }
+            }
+          ]
+        },
+        {
+          "id": "chi-wah-3f",
+          "label": "3/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "chi-wah-3f-quiet-zone",
+              "name": "Quiet zone",
+              "type": "study",
+              "quietZone": true,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 200,
+                "h": 150
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                3,
+                3,
+                3,
+                4,
+                4,
+                4,
+                3,
+                3,
+                3,
+                2,
+                2,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 7,
+                  "level": 2,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 18,
+                  "level": 2,
+                  "noise": "quiet"
+                }
+              ]
+            },
+            {
+              "id": "chi-wah-3f-window-seats",
+              "name": "Window seats",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 182,
+                "w": 322,
+                "h": 102
+              },
+              "typical": [
+                1,
+                2,
+                2,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                4,
+                3,
+                3,
+                2,
+                2,
+                1
+              ],
+              "seedReports": []
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "chi-wah-3f-lift",
+              "name": "Lift A",
+              "rect": {
+                "x": 232,
+                "y": 16,
+                "w": 106,
+                "h": 70
+              }
+            },
+            {
+              "id": "chi-wah-3f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 232,
+                "y": 102,
+                "w": 106,
+                "h": 64
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "main-library",
+      "name": "Main Library",
+      "shortName": "Main Library",
+      "lat": 22.28328,
+      "lng": 114.13778,
+      "mapRect": {
+        "x": 246,
+        "y": 150,
+        "w": 96,
+        "h": 78,
+        "rotate": 0
+      },
+      "walkSteps": [
+        "From University Street, walk east past the Sun Yat-sen Place steps",
+        "Enter the Main Library through the G/F gates (tap your student card)",
+        "Take the central lift or stairs to your floor"
+      ],
+      "floors": [
+        {
+          "id": "main-library-1f",
+          "label": "1/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "main-library-1f-cafe",
+              "name": "Main Library Café",
+              "type": "canteen",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 140,
+                "h": 110
+              },
+              "typical": [
+                2,
+                3,
+                3,
+                3,
+                4,
+                5,
+                4,
+                3,
+                3,
+                3,
+                4,
+                3,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 5,
+                  "level": 3,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 16,
+                  "level": 4,
+                  "noise": "loud"
+                }
+              ]
+            },
+            {
+              "id": "main-library-1f-learning-commons",
+              "name": "Level 1 learning commons",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": true,
+              "rect": {
+                "x": 16,
+                "y": 142,
+                "w": 322,
+                "h": 142
+              },
+              "typical": [
+                1,
+                2,
+                3,
+                3,
+                4,
+                4,
+                5,
+                5,
+                5,
+                4,
+                4,
+                3,
+                3,
+                2,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 2,
+                  "level": 4,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 10,
+                  "level": 4,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 20,
+                  "level": 5,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 27,
+                  "level": 4,
+                  "noise": "quiet"
+                }
+              ]
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "main-library-1f-entrance",
+              "name": "Entrance gates",
+              "rect": {
+                "x": 172,
+                "y": 16,
+                "w": 166,
+                "h": 50
+              }
+            },
+            {
+              "id": "main-library-1f-lift",
+              "name": "Lift",
+              "rect": {
+                "x": 172,
+                "y": 82,
+                "w": 76,
+                "h": 44
+              }
+            },
+            {
+              "id": "main-library-1f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 262,
+                "y": 82,
+                "w": 76,
+                "h": 44
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-library-4f",
+          "label": "4/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "main-library-4f-study-carrels",
+              "name": "Study carrels",
+              "type": "study",
+              "quietZone": true,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 180,
+                "h": 130
+              },
+              "typical": [
+                1,
+                2,
+                3,
+                3,
+                4,
+                4,
+                5,
+                5,
+                5,
+                4,
+                4,
+                3,
+                3,
+                2,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 6,
+                  "level": 3,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 15,
+                  "level": 3,
+                  "noise": "quiet"
+                },
+                {
+                  "minutesAgo": 24,
+                  "level": 4,
+                  "noise": "quiet"
+                }
+              ]
+            },
+            {
+              "id": "main-library-4f-reading-room",
+              "name": "Reading room",
+              "type": "study",
+              "quietZone": true,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 162,
+                "w": 180,
+                "h": 122
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                3,
+                3,
+                3,
+                4,
+                4,
+                4,
+                3,
+                3,
+                3,
+                2,
+                2,
+                1
+              ],
+              "seedReports": []
+            },
+            {
+              "id": "main-library-4f-group-study-rooms",
+              "name": "Group study rooms",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": true,
+              "rect": {
+                "x": 212,
+                "y": 112,
+                "w": 126,
+                "h": 172
+              },
+              "typical": [
+                1,
+                2,
+                3,
+                3,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                3,
+                2,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 12,
+                  "level": 4,
+                  "noise": "moderate"
+                }
+              ]
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "main-library-4f-lift",
+              "name": "Lift",
+              "rect": {
+                "x": 212,
+                "y": 16,
+                "w": 56,
+                "h": 80
+              }
+            },
+            {
+              "id": "main-library-4f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 282,
+                "y": 16,
+                "w": 56,
+                "h": 80
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cpd",
+      "name": "Centennial Campus CPD",
+      "shortName": "CPD",
+      "lat": 22.28312,
+      "lng": 114.13425,
+      "mapRect": {
+        "x": 12,
+        "y": 44,
+        "w": 96,
+        "h": 68,
+        "rotate": 0
+      },
+      "walkSteps": [
+        "Walk to the west end of the Centennial Campus courtyard",
+        "Enter the Jockey Club Tower at the \"CPD\" sign",
+        "Take the lift to 3/F; the lounge is opposite the lift lobby"
+      ],
+      "floors": [
+        {
+          "id": "cpd-3f",
+          "label": "3/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "cpd-3f-lounge",
+              "name": "Lounge",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 190,
+                "h": 150
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3,
+                3,
+                2,
+                2,
+                2,
+                1,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 8,
+                  "level": 3,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 20,
+                  "level": 3,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "cpd-3f-corridor-desks",
+              "name": "Corridor desks",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 182,
+                "w": 322,
+                "h": 102
+              },
+              "typical": [
+                1,
+                2,
+                2,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                4,
+                3,
+                3,
+                2,
+                2,
+                1
+              ],
+              "seedReports": []
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "cpd-3f-lift",
+              "name": "Lift",
+              "rect": {
+                "x": 222,
+                "y": 16,
+                "w": 116,
+                "h": 70
+              }
+            },
+            {
+              "id": "cpd-3f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 222,
+                "y": 102,
+                "w": 116,
+                "h": 64
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "main-building",
+      "name": "Main Building",
+      "shortName": "Main Building",
+      "lat": 22.284,
+      "lng": 114.13785,
+      "mapRect": {
+        "x": 246,
+        "y": 36,
+        "w": 96,
+        "h": 84,
+        "rotate": 0
+      },
+      "walkSteps": [
+        "Follow University Street east to the clock tower",
+        "Enter the Main Building through the front arch",
+        "The courtyards are straight ahead on the ground floor"
+      ],
+      "floors": [
+        {
+          "id": "main-building-1f",
+          "label": "1/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "main-building-1f-courtyard-seating",
+              "name": "Courtyard seating",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 150,
+                "h": 150
+              },
+              "typical": [
+                1,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3,
+                3,
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 9,
+                  "level": 3,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 25,
+                  "level": 2,
+                  "noise": "quiet"
+                }
+              ]
+            },
+            {
+              "id": "main-building-1f-study-corridor",
+              "name": "Study corridor",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 182,
+                "w": 322,
+                "h": 102
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3,
+                3,
+                2,
+                2,
+                2,
+                1,
+                1,
+                1
+              ],
+              "seedReports": []
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "main-building-1f-loke-yew-hall",
+              "name": "Loke Yew Hall",
+              "rect": {
+                "x": 182,
+                "y": 16,
+                "w": 156,
+                "h": 90
+              }
+            },
+            {
+              "id": "main-building-1f-stairs",
+              "name": "Stairs",
+              "rect": {
+                "x": 182,
+                "y": 122,
+                "w": 70,
+                "h": 44
+              }
+            },
+            {
+              "id": "main-building-1f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 268,
+                "y": 122,
+                "w": 70,
+                "h": 44
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knowles",
+      "name": "Knowles Building",
+      "shortName": "Knowles",
+      "lat": 22.283,
+      "lng": 114.13815,
+      "mapRect": {
+        "x": 140,
+        "y": 296,
+        "w": 92,
+        "h": 64,
+        "rotate": 0
+      },
+      "walkSteps": [
+        "Walk past the Main Library towards the Knowles Building entrance",
+        "Enter Knowles on the ground floor",
+        "Take the lift to 2/F; group tables are on your right"
+      ],
+      "floors": [
+        {
+          "id": "knowles-2f",
+          "label": "2/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "knowles-2f-group-tables",
+              "name": "Group tables",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": true,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 200,
+                "h": 150
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                3,
+                4,
+                3,
+                4,
+                5,
+                5,
+                4,
+                3,
+                3,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 13,
+                  "level": 3,
+                  "noise": "loud"
+                }
+              ]
+            },
+            {
+              "id": "knowles-2f-computer-lab",
+              "name": "Computer lab",
+              "type": "study",
+              "quietZone": true,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 182,
+                "w": 322,
+                "h": 102
+              },
+              "typical": [
+                1,
+                2,
+                2,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                4,
+                3,
+                3,
+                2,
+                2,
+                1
+              ],
+              "seedReports": []
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "knowles-2f-lift",
+              "name": "Lift",
+              "rect": {
+                "x": 232,
+                "y": 16,
+                "w": 106,
+                "h": 70
+              }
+            },
+            {
+              "id": "knowles-2f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 232,
+                "y": 102,
+                "w": 106,
+                "h": 64
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kk-leung",
+      "name": "K.K. Leung Building",
+      "shortName": "KKL",
+      "lat": 22.28322,
+      "lng": 114.13905,
+      "mapRect": {
+        "x": 250,
+        "y": 258,
+        "w": 92,
+        "h": 68,
+        "rotate": 0
+      },
+      "walkSteps": [
+        "Continue east along University Drive past the Main Library",
+        "Enter the K.K. Leung Building by the ground-floor lobby",
+        "The study lounge is to the left of the lifts"
+      ],
+      "floors": [
+        {
+          "id": "kk-leung-1f",
+          "label": "1/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "kk-leung-1f-study-lounge",
+              "name": "Study lounge",
+              "type": "study",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 190,
+                "h": 268
+              },
+              "typical": [
+                1,
+                2,
+                3,
+                3,
+                4,
+                4,
+                5,
+                5,
+                5,
+                4,
+                4,
+                3,
+                3,
+                2,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 4,
+                  "level": 4,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 12,
+                  "level": 4,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 21,
+                  "level": 3,
+                  "noise": "quiet"
+                }
+              ]
+            },
+            {
+              "id": "kk-leung-1f-lobby-seats",
+              "name": "Lobby seats",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": false,
+              "rect": {
+                "x": 222,
+                "y": 146,
+                "w": 116,
+                "h": 138
+              },
+              "typical": [
+                1,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3,
+                3,
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 18,
+                  "level": 3,
+                  "noise": "loud"
+                }
+              ]
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "kk-leung-1f-lift",
+              "name": "Lift",
+              "rect": {
+                "x": 222,
+                "y": 16,
+                "w": 116,
+                "h": 50
+              }
+            },
+            {
+              "id": "kk-leung-1f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 222,
+                "y": 82,
+                "w": 116,
+                "h": 48
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-run-shaw-tower",
+      "name": "Run Run Shaw Tower",
+      "shortName": "Run Run Shaw",
+      "lat": 22.28345,
+      "lng": 114.13445,
+      "mapRect": {
+        "x": 12,
+        "y": 140,
+        "w": 96,
+        "h": 68,
+        "rotate": 0
+      },
+      "walkSteps": [
+        "Cross the Centennial Campus courtyard towards the Faculty of Arts sign",
+        "Enter Run Run Shaw Tower from the courtyard level",
+        "Atrium seating is just inside; the study corner is behind the stairs"
+      ],
+      "floors": [
+        {
+          "id": "run-run-shaw-tower-1f",
+          "label": "1/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "run-run-shaw-tower-1f-atrium-seating",
+              "name": "Atrium seating",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 322,
+                "h": 110
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3,
+                3,
+                2,
+                2,
+                2,
+                1,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 10,
+                  "level": 2,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 22,
+                  "level": 2,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "run-run-shaw-tower-1f-study-corner",
+              "name": "Study corner",
+              "type": "study",
+              "quietZone": true,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 16,
+                "y": 142,
+                "w": 190,
+                "h": 142
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                2,
+                3,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                4,
+                3,
+                2,
+                1
+              ],
+              "seedReports": []
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "run-run-shaw-tower-1f-lift",
+              "name": "Lift",
+              "rect": {
+                "x": 222,
+                "y": 142,
+                "w": 116,
+                "h": 64
+              }
+            },
+            {
+              "id": "run-run-shaw-tower-1f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 222,
+                "y": 222,
+                "w": 116,
+                "h": 62
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "global-lounge",
+      "name": "Global Lounge",
+      "shortName": "Global Lounge",
+      "lat": 22.2831,
+      "lng": 114.137,
+      "mapRect": {
+        "x": 128,
+        "y": 212,
+        "w": 92,
+        "h": 60,
+        "rotate": 0
+      },
+      "walkSteps": [
+        "Walk to the Fong Shu Chuen Amenities Centre, downhill from the Main Library",
+        "Enter the Global Lounge on the ground floor",
+        "Order at the counter; seating is to the left"
+      ],
+      "floors": [
+        {
+          "id": "global-lounge-1f",
+          "label": "G/F",
+          "planViewBox": [
+            354,
+            300
+          ],
+          "areas": [
+            {
+              "id": "global-lounge-1f-dining-tables",
+              "name": "Dining tables",
+              "type": "canteen",
+              "quietZone": false,
+              "powerOutlets": false,
+              "groupTables": true,
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "w": 200,
+                "h": 268
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                2,
+                4,
+                5,
+                4,
+                3,
+                3,
+                2,
+                3,
+                3,
+                2,
+                1,
+                1
+              ],
+              "seedReports": [
+                {
+                  "minutesAgo": 7,
+                  "level": 2,
+                  "noise": "moderate"
+                },
+                {
+                  "minutesAgo": 16,
+                  "level": 3,
+                  "noise": "loud"
+                },
+                {
+                  "minutesAgo": 28,
+                  "level": 2,
+                  "noise": "moderate"
+                }
+              ]
+            },
+            {
+              "id": "global-lounge-1f-sofa-corner",
+              "name": "Sofa corner",
+              "type": "other",
+              "quietZone": false,
+              "powerOutlets": true,
+              "groupTables": false,
+              "rect": {
+                "x": 232,
+                "y": 146,
+                "w": 106,
+                "h": 138
+              },
+              "typical": [
+                1,
+                1,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3,
+                3,
+                2,
+                2,
+                2,
+                1,
+                1,
+                1
+              ],
+              "seedReports": []
+            }
+          ],
+          "fixtures": [
+            {
+              "id": "global-lounge-1f-counter",
+              "name": "Counter",
+              "rect": {
+                "x": 232,
+                "y": 16,
+                "w": 106,
+                "h": 50
+              }
+            },
+            {
+              "id": "global-lounge-1f-wc",
+              "name": "WC",
+              "rect": {
+                "x": 232,
+                "y": 82,
+                "w": 106,
+                "h": 48
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

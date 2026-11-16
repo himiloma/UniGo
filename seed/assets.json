@@ -1,0 +1,20 @@
+{
+  "logoSymbol": "/assets/logo-symbol.png",
+  "logoWordmark": "/assets/logo-wordmark.png",
+  "homeHero": "/assets/home-hero.jpg",
+  "appIcon": "/assets/icon-512.png",
+  "favicon": "/assets/favicon.ico",
+  "places": {
+    "foodstation": "/assets/places/foodstation.jpg",
+    "twenty-one-from-eight": "/assets/places/twenty-one-from-eight.jpg",
+    "po-kee": "/assets/places/po-kee.jpg",
+    "tori-mama": "/assets/places/tori-mama.jpg",
+    "noc-roastery": "/assets/places/noc-roastery.jpg",
+    "fineprint": "/assets/places/fineprint.jpg",
+    "south-lane": "/assets/places/south-lane.jpg",
+    "dare-restaurant": "/assets/places/dare-restaurant.jpg",
+    "arabica": "/assets/places/arabica.jpg",
+    "silk": "/assets/places/silk.jpg",
+    "shek-tong-tsui-library": "/assets/places/shek-tong-tsui-library.jpg"
+  }
+}

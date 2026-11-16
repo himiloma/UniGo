@@ -1,0 +1,54 @@
+[
+  {
+    "id": "cafe-voucher-20",
+    "title": "Café voucher HK$20",
+    "subtitle": "Any café on Main Campus",
+    "description": "Use at any café on Main Campus, including Main Library Café and Chi Wah Café.",
+    "terms": "One of this voucher per student every 7 days. Valid for 30 days after redemption. Cannot be exchanged for cash.",
+    "cost": 100,
+    "category": "food-drink",
+    "categoryLabel": "Food & drink",
+    "valueLabel": "HK$20",
+    "kindLabel": "Café voucher",
+    "validDays": 30
+  },
+  {
+    "id": "printing-credit-10",
+    "title": "Printing credit HK$10",
+    "subtitle": "Library printers",
+    "description": "Adds HK$10 of printing credit for use at the Library printers.",
+    "terms": "One of this credit per student every 7 days. Valid for 30 days after redemption. Cannot be exchanged for cash.",
+    "cost": 60,
+    "category": "printing",
+    "categoryLabel": "Printing",
+    "valueLabel": "HK$10",
+    "kindLabel": "Printing credit",
+    "validDays": 30
+  },
+  {
+    "id": "bubble-tea-15-off",
+    "title": "15% off bubble tea",
+    "subtitle": "Partner shop · Kennedy Town",
+    "description": "Take 15% off one drink at our partner bubble tea shop in Kennedy Town.",
+    "terms": "One of this discount per student every 7 days. Valid for 30 days after redemption. One drink per voucher. Cannot be exchanged for cash.",
+    "cost": 50,
+    "category": "food-drink",
+    "categoryLabel": "Food & drink",
+    "valueLabel": "15% off",
+    "kindLabel": "Bubble tea",
+    "validDays": 30
+  },
+  {
+    "id": "bookstore-voucher-50",
+    "title": "Bookstore voucher HK$50",
+    "subtitle": "Campus bookstore",
+    "description": "Use HK$50 towards books and stationery at the campus bookstore.",
+    "terms": "One of this voucher per student every 7 days. Valid for 30 days after redemption. Cannot be exchanged for cash.",
+    "cost": 300,
+    "category": "campus-store",
+    "categoryLabel": "Campus store",
+    "valueLabel": "HK$50",
+    "kindLabel": "Bookstore voucher",
+    "validDays": 30
+  }
+]

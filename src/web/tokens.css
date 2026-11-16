@@ -1,0 +1,53 @@
+/* Design tokens (DECISIONS §9). Use these variables; do not hard-code colours or sizes. */
+:root {
+  /* Colour */
+  --c-brand: #007c70;
+  --c-brand-pressed: #00695f;
+  --c-brand-tint: #e3f0ec;
+  --c-ink: #14221e;
+  --c-text-2: #5e6b66;
+  --c-hairline: #dde4df;
+  --c-border: #cbd4ce; /* input and outlined-button borders */
+  --c-surface: #f2f5f2;
+  --c-page: #ffffff;
+  --c-welcome: #dce9e2;
+  --c-hero: #123b32; /* dark green card on Home */
+  --c-danger: #c0392b;
+  --c-danger-tint: #fbe9e6;
+  --c-warning-tint: #fdf3d7;
+  --c-disabled-bg: #d7dfd9;
+  --c-disabled-text: #66726c;
+  --c-backdrop: rgba(20, 34, 30, 0.45);
+
+  /* Crowd scale: fills; text on a fill is always --c-ink */
+  --c-crowd-1: #bfe3d0;
+  --c-crowd-2: #8fd0ae;
+  --c-crowd-3: #f2d675;
+  --c-crowd-4: #f0a860;
+  --c-crowd-5: #e2705c;
+
+  /* Type */
+  --font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-12: 0.75rem; /* minimum */
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-15: 0.9375rem;
+  --fs-16: 1rem;
+  --fs-17: 1.0625rem;
+  --fs-19: 1.1875rem;
+  --fs-20: 1.25rem;
+  --fs-25: 1.5625rem;
+  --fs-28: 1.75rem;
+  --fs-32: 2rem;
+
+  /* Layout */
+  --gutter: 24px;
+  --radius: 12px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --btn-h: 52px;
+  --tap: 44px;
+  --frame-w: 430px;
+  --shadow-frame: 0 12px 48px rgba(20, 34, 30, 0.14);
+  --shadow-sheet: 0 -8px 32px rgba(20, 34, 30, 0.16);
+}

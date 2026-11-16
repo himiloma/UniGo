@@ -1,0 +1,127 @@
+/* Profile. Class prefix: profile */
+.profile-id {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+.profile-id__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--c-brand-tint);
+  color: var(--c-brand);
+  font-size: var(--fs-28);
+  font-weight: 600;
+}
+.profile-id__text {
+  flex: 1;
+  min-width: 0;
+}
+.profile-id__name {
+  font-size: var(--fs-25);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.profile-id__role {
+  margin-top: 2px;
+  font-size: var(--fs-15);
+  color: var(--c-text-2);
+}
+.profile-id__edit {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+.profile__heading {
+  margin: 32px 0 4px;
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+.profile__check {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c-brand);
+  color: #fff;
+}
+
+.profile-balance {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--c-brand-tint);
+}
+.profile-balance__label {
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.profile-balance__value {
+  font-size: var(--fs-25);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.profile-balance__cap {
+  max-width: 130px;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+  text-align: right;
+}
+.profile-ledger__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--c-hairline);
+}
+.profile-ledger__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.profile-ledger__label {
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
+.profile-ledger__when {
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.profile-ledger__delta {
+  flex: none;
+  font-size: var(--fs-16);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.profile-ledger__delta.is-plus {
+  color: var(--c-brand);
+}
+.profile__signout {
+  margin-top: 32px;
+}
+.profile-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 8px;
+}

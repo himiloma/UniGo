@@ -1,0 +1,10 @@
+{
+  // Cloudflare Worker + Durable Object: src/worker + src/shared + seed JSON
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": ["src/worker", "src/shared", "seed/*.json"],
+  "exclude": ["src/**/*.test.ts"]
+}

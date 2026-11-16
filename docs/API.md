@@ -1,0 +1,287 @@
+# UniGo HTTP API
+
+The contract between `src/web` and `src/worker`. Type names refer to `src/shared/types.ts`; rules and numbers come from `docs/DECISIONS.md` and `src/shared/constants.ts`. The typed client for every endpoint is `src/web/api.ts`.
+
+## Conventions
+
+- Base path `/api`. JSON in, JSON out (`Content-Type: application/json`). Responses are `Cache-Control: no-store`.
+- **Auth** is the httpOnly cookie `unigo_session` (30 days, `SameSite=Lax`), set by `POST /api/auth/verify`. The browser sends it automatically; the client uses `credentials: 'same-origin'`.
+- **Access levels** used below:
+  - `public` — no session needed.
+  - `user` — any signed-in user (HKU or guest). Otherwise `401 UNAUTHENTICATED`.
+  - `hku` — signed-in HKU member. Signed out: `401 UNAUTHENTICATED`; guest: `403 HKU_ONLY`.
+  - `pin` — body carries the staff PIN (demo PIN `2580`). Wrong or missing: `401 INVALID_PIN`. No session needed.
+- **Timestamps** are ISO 8601 UTC strings. "Today" and hours are Hong Kong time (UTC+8).
+- **Live updates**: every write that changes what a client shows bumps a global `version` (`bumpVersion(db)` in the worker). Clients poll `GET /api/live` every 2.5 s and refetch when `version` changes.
+- **Catalogue data** (buildings, areas, rewards, places, offers, starting points) comes from `seed/*.json` via `src/worker/catalog.ts`. Mutable state is in SQLite (`src/worker/db.ts`).
+
+### Errors
+
+Every non-2xx response has the body `ApiErrorBody`:
+
+```json
+{ "error": { "code": "REPORT_TOO_SOON", "message": "You reported this area recently", "details": { "nextAllowedAt": "2026-11-16T03:10:00.000Z" } } }
+```
+
+`message` is written for the user and can be shown as is. `details` is optional and only present where listed below.
+
+| Code | HTTP | Meaning |
+|---|---|---|
+| `BAD_REQUEST` | 400 | Malformed or invalid body / query / params |
+| `INVALID_CODE` | 400 | Wrong sign-in code |
+| `CODE_EXPIRED` | 400 | Sign-in code older than 10 min, or none pending |
+| `UNAUTHENTICATED` | 401 | No valid session |
+| `INVALID_PIN` | 401 | Wrong staff PIN |
+| `HKU_ONLY` | 403 | Guest tried an HKU-member action |
+| `NOT_FOUND` | 404 | Unknown id, code or endpoint |
+| `REPORT_TOO_SOON` | 409 | Same user and area within 30 min. `details.nextAllowedAt` |
+| `INSUFFICIENT_POINTS` | 409 | Balance below reward cost. `details.shortBy` |
+| `REWARD_LIMIT` | 409 | Reward already redeemed in the last 7 days. `details.nextAvailableAt` |
+| `ALREADY_CLAIMED` | 409 | Offer already claimed by this user. `details.walletItemId` |
+| `OFFER_ENDED` | 409 | Offer is past its `validUntil` date |
+| `ITEM_EXPIRED` | 409 | Wallet item is past `validUntil` (staff redeem) |
+| `TOO_MANY_ATTEMPTS` | 429 | 5 wrong sign-in codes; request a new one |
+| `INTERNAL` | 500 | Unexpected server error |
+| `NOT_IMPLEMENTED` | 501 | Route stub not filled in yet |
+
+In worker code: `throw new ApiError(code, message, details?)` from `src/worker/http.ts`.
+
+## Endpoint index
+
+| Method | Path | Access | Response | Module |
+|---|---|---|---|---|
+| POST | `/api/auth/request-code` | public | `RequestCodeResponse` | auth |
+| POST | `/api/auth/verify` | public | `VerifyCodeResponse` | auth |
+| POST | `/api/auth/signout` | public | `OkResponse` | auth |
+| GET | `/api/me` | public | `MeResponse` | auth |
+| PATCH | `/api/me` | user | `UserResponse` | auth |
+| GET | `/api/live` | public | `LiveResponse` | auth |
+| GET | `/api/points/ledger` | user | `LedgerResponse` | auth |
+| GET | `/api/starting-points` | user | `StartingPointsResponse` | auth |
+| PUT | `/api/me/starting-point` | user | `UserResponse` | auth |
+| GET | `/api/campus/map` | user | `CampusMapResponse` | campus |
+| GET | `/api/campus/areas` | user | `AreasResponse` | campus |
+| GET | `/api/campus/buildings/:buildingId` | user | `BuildingDetailResponse` | campus |
+| GET | `/api/campus/areas/:areaId` | user | `AreaDetailResponse` | campus |
+| GET | `/api/campus/areas/:areaId/route` | user | `RouteResponse` | campus |
+| POST | `/api/reports` | hku | `SubmitReportResponse` | reports |
+| GET | `/api/reports/latest` | hku | `LatestReportResponse` | reports |
+| GET | `/api/rewards` | user | `RewardsResponse` | rewards |
+| GET | `/api/rewards/:rewardId` | user | `RewardDetailResponse` | rewards |
+| POST | `/api/rewards/:rewardId/redeem` | hku | `RedeemRewardResponse` | rewards |
+| GET | `/api/wallet` | hku | `WalletResponse` | wallet |
+| GET | `/api/wallet/:itemId` | hku | `WalletItemResponse` | wallet |
+| GET | `/api/beyond/places` | user | `PlacesResponse` | beyond |
+| GET | `/api/beyond/places/:placeId` | user | `PlaceDetailResponse` | beyond |
+| GET | `/api/offers` | user | `OffersResponse` | beyond |
+| GET | `/api/offers/:offerId` | user | `OfferResponse` | beyond |
+| POST | `/api/offers/:offerId/claim` | hku | `ClaimOfferResponse` | beyond |
+| POST | `/api/staff/pin` | pin | `OkResponse` | staff |
+| POST | `/api/staff/lookup` | pin | `StaffLookupResponse` | staff |
+| POST | `/api/staff/redeem` | pin | `StaffRedeemResponse` | staff |
+| GET | `/api/demo/info` | public | `DemoInfoResponse` | demo |
+| GET | `/api/demo/codes` | public | `DemoCodesResponse` | demo |
+| POST | `/api/demo/reset` | public | `DemoResetResponse` | demo |
+| POST | `/api/demo/simulate` | public | `DemoSimulateResponse` | demo |
+
+"Module" is the file `src/worker/routes/<module>.ts`. The auth module is implemented; the others start as 501 stubs.
+
+---
+
+## Auth and account (`routes/auth.ts`, implemented)
+
+### POST `/api/auth/request-code` — public
+Body `RequestCodeRequest` `{ email }`. Email is trimmed and lower-cased.
+Returns `RequestCodeResponse` `{ email, role, expiresAt, demoCode }`. No email is sent: `demoCode` is the 6-digit code, shown on the Verify screen as a "Simulated email". Calling again (resend) replaces the previous unused code. Codes last 10 minutes.
+Errors: `BAD_REQUEST` (invalid email).
+
+### POST `/api/auth/verify` — public
+Body `VerifyCodeRequest` `{ email, code }`.
+Returns `VerifyCodeResponse` `{ user, isNewUser }` and sets the session cookie. First sign-in creates the account: role from the email domain (`@connect.hku.hk` / `@hku.hk` -> `hku`, else `guest`), `displayName: null`, default starting point `hku-mtr-b1`, and for HKU members a +110 `welcome` ledger entry. The client sends users with `displayName === null` to `/setup`.
+Errors: `BAD_REQUEST` (email invalid, code not 6 digits), `INVALID_CODE`, `CODE_EXPIRED`, `TOO_MANY_ATTEMPTS`.
+
+### POST `/api/auth/signout` — public
+No body. Deletes the session, clears the cookie. Returns `OkResponse`.
+
+### GET `/api/me` — public
+Returns `MeResponse` `{ user: User | null }`. Never 401.
+
+### PATCH `/api/me` — user
+Body `UpdateMeRequest` `{ displayName }` (1–30 characters after trimming). Returns `UserResponse`.
+Errors: `UNAUTHENTICATED`, `BAD_REQUEST`.
+
+### GET `/api/live` — public
+Returns `LiveResponse` `{ version, balance, walletActiveCount, userId, serverTime }`. Signed out or guest: `balance` 0, `walletActiveCount` 0. `userId` is the signed-in user's id or null; when it stops matching the client's user (demo reset, expired session) the client re-reads `/api/me` and the router signs the UI out.
+
+### GET `/api/points/ledger` — user
+Returns `LedgerResponse` `{ balance, pointsFromReportsToday, dailyCap, entries }`, newest first, at most 50. Guests get an empty ledger with balance 0.
+Ledger reasons and the label each writer must store (`addLedger` in `db.ts`):
+
+| reason | delta | label | ref | written by |
+|---|---|---|---|---|
+| `welcome` | +110 | `Welcome bonus` | null | auth (done) |
+| `report` | +10 | `Report · <area name>` | area id | reports |
+| `redeem` | −cost | `Redeemed · <reward title>` | wallet item id | rewards |
+| `coupon_used` | +5 | `Coupon used · <offer title>` | wallet item id | staff |
+
+A report made after the daily cap writes no ledger row.
+
+### GET `/api/starting-points` — user
+Returns `StartingPointsResponse` `{ startingPoints, currentId }` (8 presets; groups `campus` and `mtr`).
+
+### PUT `/api/me/starting-point` — user
+Body `SetStartingPointRequest` `{ startingPointId }`. Returns `UserResponse`. Bumps `version`.
+Errors: `UNAUTHENTICATED`, `BAD_REQUEST` (unknown id).
+
+---
+
+## Campus (`routes/campus.ts`)
+
+Use `allAreaSummaries(db, now)`, `areaSummary(db, id, now)` and `buildingSummary(building, areas)` from `src/worker/readings.ts`; they apply the crowd rules of DECISIONS §5 (`src/shared/crowd.ts`). All endpoints: access `user`; error `UNAUTHENTICATED`.
+
+### GET `/api/campus/map`
+Returns `CampusMapResponse` `{ map, buildings: BuildingSummary[] }`. `map` is `campus.json`'s `map` (viewBox + decorative shapes). Building `level` = rounded mean of its areas' levels.
+
+### GET `/api/campus/areas`
+Query (all optional): `buildingId`, `type` (`study` | `canteen` | `other`). Other filtering and sorting (quiet zone, outlets, group tables, level) is done on the client.
+Returns `AreasResponse` `{ areas: AreaSummary[] }` in catalogue order.
+Errors: `BAD_REQUEST` (unknown `type`).
+
+### GET `/api/campus/buildings/:buildingId`
+Returns `BuildingDetailResponse` `{ building: BuildingDetail }` with `floorPlans` (each floor's `planViewBox`, `areas` with `rect` and reading, `fixtures`) and `walkSteps`.
+Errors: `NOT_FOUND`.
+
+### GET `/api/campus/areas/:areaId`
+Returns `AreaDetailResponse`:
+- `area: AreaDetail` — summary + `rect`, `typical` (15 levels for hours 8..22 HKT), `typicalStartHour` 8, `currentHour` (HKT, 0–23).
+- `myReport` — for HKU members `{ lastReportedAt, nextAllowedAt }` (`nextAllowedAt` null when a report is allowed now); `null` for guests.
+- `lessBusy` — up to 3 areas of the same `type` with a strictly lower level, least busy first (ties: same building first).
+
+Errors: `NOT_FOUND`.
+
+### GET `/api/campus/areas/:areaId/route`
+Query: `from` (starting point id; default the user's saved one).
+Returns `RouteResponse` `{ area, from, walk, steps }`. `walk` = `walkEstimate(from, building)` from `src/shared/geo.ts`. `steps` = the building's `walkSteps` plus a last step `Go to <floor label> · <area name>`.
+Errors: `NOT_FOUND` (area), `BAD_REQUEST` (unknown `from`).
+
+---
+
+## Reports (`routes/reports.ts`)
+
+### POST `/api/reports` — hku
+Body `SubmitReportRequest` `{ areaId, level (1–5), noise ('quiet'|'moderate'|'loud'), note? (<= 140 chars) }`.
+Rules: one report per user per area per 30 min. Each accepted report earns +10 until the user has 50 points from reports today (HKT); after that the report still counts with `pointsEarned: 0`, `capReached: true`. Outliers are accepted. Insert with `source = 'user'`, write the ledger row, `bumpVersion`.
+Returns `SubmitReportResponse` (= `ReportResult`) `{ report, pointsEarned, capReached, pointsFromReportsToday, dailyCap, balance, area }` where `area` carries the recomputed reading. `capReached` is true when the user's total for today has reached the cap after this report.
+Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `BAD_REQUEST`, `NOT_FOUND` (area), `REPORT_TOO_SOON` (message "You reported this area recently", `details.nextAllowedAt`).
+
+### GET `/api/reports/latest?areaId=` — hku
+Returns `LatestReportResponse` `{ result: ReportResult | null }`: the user's most recent report for the area, with the current balance and the area's current reading. Used by `/report/:areaId/done` so the result survives a reload.
+Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `BAD_REQUEST` (missing `areaId`), `NOT_FOUND` (area).
+
+---
+
+## Rewards (`routes/rewards.ts`)
+
+### GET `/api/rewards` — user
+Returns `RewardsResponse` `{ balance, rewards: RewardView[] }` in catalogue order. Per reward: `shortBy` = max(0, cost − balance); `nextAvailableAt` set when the user redeemed it in the last 7 days; `canRedeem` = HKU member and `shortBy === 0` and `nextAvailableAt === null`. Guests: balance 0, `canRedeem` false.
+
+### GET `/api/rewards/:rewardId` — user
+Returns `RewardDetailResponse` `{ balance, reward }`. Errors: `NOT_FOUND`.
+
+### POST `/api/rewards/:rewardId/redeem` — hku
+No body. In one transaction: check the 7-day limit and the balance, write a `redeem` ledger row (−cost), create a wallet item (`createWalletItem`, type `voucher`, title = reward title, subtitle = reward subtitle, `validUntil` = now + 30 days, `bonusPoints` 0), `bumpVersion`.
+Returns `RedeemRewardResponse` `{ item, balance }`.
+Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `NOT_FOUND`, `INSUFFICIENT_POINTS` (`details.shortBy`), `REWARD_LIMIT` (`details.nextAvailableAt`).
+
+---
+
+## Wallet (`routes/wallet.ts`)
+
+Rows map to `WalletItem` with `toWalletItem(row, now)` (`src/worker/walletItems.ts`); `status` is `expired` when an unused item is past `validUntil`.
+
+### GET `/api/wallet` — hku
+Returns `WalletResponse` `{ items }`, newest first. The client shows `active` under Active and `used` / `expired` under Used & expired.
+
+### GET `/api/wallet/:itemId` — hku
+Returns `WalletItemResponse` `{ item }`. Only the owner can read it; anyone else gets `NOT_FOUND`. The pass screen builds the QR from `${location.origin}/staff?code=${item.code}` and refetches on every live version change, so it flips to Used when staff redeems.
+Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `NOT_FOUND`.
+
+---
+
+## Beyond Campus (`routes/beyond.ts`)
+
+Walking distance: `walkEstimate(startingPoint, place)` from `src/shared/geo.ts`. Open status is computed from `hours` (index 0 = Monday, `[open, close]` as `"HHMM"`, HKT).
+
+### GET `/api/beyond/places` — user
+Query `PlacesQuery`, all optional:
+
+| Param | Values | Effect |
+|---|---|---|
+| `tab` | `all` (default) \| `food` \| `study` | filter by `kind` |
+| `q` | text | case-insensitive match on name, category or tags |
+| `maxWalk` | `5` \| `10` \| `15` | `walk.minutes <= maxWalk` |
+| `budget` | `50` \| `100` \| `200` | `priceBand.max <= budget` |
+| `offer` | `1` | only places with an offer |
+| `wifi` | `1` | only places with Wi-Fi |
+| `power` | `1` | only places with power outlets |
+| `from` | starting point id | default: the user's saved starting point |
+
+Returns `PlacesResponse` `{ places: PlaceSummary[], startingPoint }`, sorted nearest first. `offer` on a place is `{ id, chipLabel }` or null.
+Errors: `UNAUTHENTICATED`, `BAD_REQUEST` (invalid value, unknown `from`).
+
+### GET `/api/beyond/places/:placeId` — user
+Query: `from` (optional). Returns `PlaceDetailResponse` `{ place: PlaceDetail, startingPoint }`; `place.offerDetail` is the `OfferView` of its offer or null.
+Errors: `UNAUTHENTICATED`, `NOT_FOUND`, `BAD_REQUEST`.
+
+### GET `/api/offers` — user
+Returns `OffersResponse` `{ offers: OfferView[] }`.
+
+### GET `/api/offers/:offerId` — user
+Returns `OfferResponse` `{ offer: OfferView }`. `state` for the caller, in this order: `locked` (guest), `used`, `in_wallet`, `ended` (today HKT is after `validUntil`), else `available`. `walletItemId` is set for `in_wallet` and `used`.
+Errors: `UNAUTHENTICATED`, `NOT_FOUND`.
+
+### POST `/api/offers/:offerId/claim` — hku
+No body. One claim per user per offer, free. Creates a wallet item (`createWalletItem`, type `coupon`, title = offer title, subtitle = place name, `validUntil` = end of the offer's `validUntil` day in HKT, `bonusPoints` = offer `bonusPoints`), `bumpVersion`.
+Returns `ClaimOfferResponse` `{ item, offer }` (offer now `in_wallet`).
+Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `NOT_FOUND`, `ALREADY_CLAIMED` (`details.walletItemId`), `OFFER_ENDED`.
+
+---
+
+## Staff (`routes/staff.ts`)
+
+No session; every body carries the PIN (`DEMO_STAFF_PIN`). Codes are matched with `findWalletRowByCode` (case-insensitive, dashes optional).
+
+### POST `/api/staff/pin` — pin
+Body `StaffPinRequest` `{ pin }`. Returns `OkResponse`. Errors: `INVALID_PIN`.
+
+### POST `/api/staff/lookup` — pin
+Body `StaffCodeRequest` `{ pin, code }`. Returns `StaffLookupResponse` `{ item: StaffItem }` (any status; the page shows used / expired states itself). `holderName` is the owner's display name (or "Student").
+Errors: `INVALID_PIN`, `BAD_REQUEST`, `NOT_FOUND` ("No coupon or voucher with that code").
+
+### POST `/api/staff/redeem` — pin
+Body `StaffCodeRequest`. Idempotent:
+- active -> mark used (`used_at = now`), award `bonus_points` to the holder when > 0 (ledger `coupon_used`), `bumpVersion`; returns `{ item, alreadyUsed: false }`.
+- already used -> 200 `{ item, alreadyUsed: true }`; the page shows "Already used at <item.usedAt>". Nothing changes.
+
+Errors: `INVALID_PIN`, `BAD_REQUEST`, `NOT_FOUND`, `ITEM_EXPIRED`.
+
+---
+
+## Demo tools (`routes/demo.ts`)
+
+Public by design (course demo).
+
+### GET `/api/demo/info`
+Returns `DemoInfoResponse` `{ staffPin, seededAt, version, counts: { users, reports, walletItems } }`.
+
+### GET `/api/demo/codes`
+Returns `DemoCodesResponse` `{ codes: DemoCode[] }`: the 10 most recent sign-in codes (table `login_codes`), newest first, with `used`.
+
+### POST `/api/demo/reset`
+Body `DemoResetRequest` `{ keepAccounts? }` (default false). Calls `resetAll(db, now, keepAccounts)`: wipes reports, wallet, ledger and codes, re-seeds reports relative to now, bumps `version`. Without `keepAccounts` users and sessions are deleted too (every client notices within one live poll, because `/api/live` then returns `userId: null`, and returns to Welcome); with it, HKU accounts get a fresh 110-point welcome entry.
+Returns `DemoResetResponse` `{ ok: true, seededAt }`.
+
+### POST `/api/demo/simulate`
+Body `DemoSimulateRequest` `{ areaId?, count? (1–20, default 5), level? }`. Inserts reports with `user_id NULL`, `source = 'sim'`, created now: on `areaId` when given, otherwise spread over random areas; level = `level` when given, otherwise the area's typical level for this hour ±1. `bumpVersion`.
+Returns `DemoSimulateResponse` `{ created, areas }` (the touched areas with new readings).
+Errors: `BAD_REQUEST`, `NOT_FOUND` (area).
