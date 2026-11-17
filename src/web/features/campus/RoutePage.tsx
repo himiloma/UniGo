@@ -5,6 +5,7 @@ import { api } from '../../api';
 import { useLiveQuery } from '../../live';
 import { useSession } from '../../session';
 import { Button, CrowdBadge, ErrorRetry, Icon, Page, Skeleton, SkeletonGroup, SkeletonList } from '../../ui';
+import { RouteMiniMap } from './CampusMap';
 import { StartingPointBar } from './parts';
 import './campus.css';
 
@@ -13,12 +14,14 @@ export default function RoutePage() {
   const { user } = useSession();
   // The saved starting point is a dep so the route updates at once after "Change".
   const q = useLiveQuery(() => api.campus.route(areaId), [areaId, user?.startingPointId ?? '']);
+  const mapQ = useLiveQuery(() => api.campus.map(), []);
   const back = `/campus/area/${areaId}`;
 
   if (q.loading) {
     return (
       <Page title="Directions" back={back}>
         <SkeletonGroup>
+          <Skeleton height={200} radius={16} />
           <Skeleton height={120} radius={16} />
         </SkeletonGroup>
         <SkeletonList rows={4} />
@@ -47,6 +50,11 @@ export default function RoutePage() {
 
   return (
     <Page title="Directions" back={back} backLabel={`Back to ${area.name}`} footer={<div className="campus-arrive">{footer}</div>}>
+      {mapQ.data ? (
+        <RouteMiniMap map={mapQ.data.map} buildings={mapQ.data.buildings} destinationId={area.buildingId} fromId={from.id} />
+      ) : (
+        mapQ.loading && <div className="campus-mini campus-mini--loading" aria-hidden="true" />
+      )}
       <div className="campus-route">
         <div className="campus-route__dest">
           <p className="campus-route__to">

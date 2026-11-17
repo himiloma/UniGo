@@ -10,6 +10,9 @@ import { OpenLine, PlacePhoto } from './bits';
 import { NO_FILTERS, countFilters, filterParams, readFilters, readTab } from './filters';
 import './beyond.css';
 
+/** Shown under the empty, focused search field (Figma "Search Beyond Campus"). */
+const SUGGESTIONS = ['Coffee', 'Ramen', 'Library', 'Po Kee'];
+
 const TABS: { id: PlacesTab; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'food', label: 'Food & drink' },
@@ -73,6 +76,8 @@ export default function BeyondPage() {
   const applied = countFilters(filters);
 
   const [text, setText] = useState(query);
+  const [searching, setSearching] = useState(false);
+  const suggesting = searching && text === '';
   const [sheet, setSheet] = useState<'start' | 'filters' | null>(null);
 
   const update = (changes: Record<string, string | undefined>) =>
@@ -122,11 +127,40 @@ export default function BeyondPage() {
         <Icon name="chevron" size={20} />
       </button>
 
-      <div className="beyond-searchbox">
+      <div
+        className="beyond-searchbox"
+        onFocus={(e) => e.target instanceof HTMLInputElement && setSearching(true)}
+        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setSearching(false)}
+      >
         <SearchField label="Search places or categories" value={text} onChange={setText} />
+        {suggesting && (
+          <section className="beyond-suggest" aria-labelledby="beyond-suggest-title">
+            <h2 className="beyond-suggest__title" id="beyond-suggest-title">Try a search</h2>
+            <ul>
+              {SUGGESTIONS.map((term) => (
+                <li key={term}>
+                  {/* mousedown is cancelled so the field keeps focus (Safari does not focus a tapped button). */}
+                  <button
+                    type="button"
+                    className="beyond-suggest__item"
+                    aria-label={`Search for ${term}`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setText(term);
+                      update({ q: term });
+                    }}
+                  >
+                    <Icon name="search" size={20} />
+                    {term}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
-      <div className="beyond-bar">
+      <div className="beyond-bar" hidden={suggesting}>
         <Tabs tabs={TABS} value={tab} onChange={(id) => update({ tab: id === 'all' ? undefined : id })} label="Place type" />
         <button
           type="button"
@@ -141,7 +175,7 @@ export default function BeyondPage() {
         </button>
       </div>
 
-      {!data && q.error ? (
+      {suggesting ? null : !data && q.error ? (
         <ErrorRetry error={q.error} onRetry={q.reload} />
       ) : !data ? (
         <ListSkeleton />

@@ -92,6 +92,14 @@
     "wifi": false,
     "powerOutlets": false,
     "photo": "/assets/places/foodstation.jpg",
+    "photos": [
+      "/assets/places/foodstation-1.jpg",
+      "/assets/places/foodstation-2.jpg",
+      "/assets/places/foodstation-3.jpg"
+    ],
+    "menuPhotos": [
+      "/assets/places/foodstation-menu-1.jpg"
+    ],
     "openriceUrl": "https://www.openrice.com/en/hongkong/restaurants?what=%2324%20Foodstation",
     "mapsUrl": "https://www.google.com/maps/search/?api=1&query=%2324%20Foodstation%2C%2024%20Whitty%20Street%2C%20Hong%20Kong",
     "websiteUrl": null,
@@ -169,6 +177,14 @@
     "wifi": true,
     "powerOutlets": true,
     "photo": "/assets/places/twenty-one-from-eight.jpg",
+    "photos": [
+      "/assets/places/twenty-one-from-eight-1.jpg",
+      "/assets/places/twenty-one-from-eight-2.jpg",
+      "/assets/places/twenty-one-from-eight-3.jpg"
+    ],
+    "menuPhotos": [
+      "/assets/places/twenty-one-from-eight-menu-1.jpg"
+    ],
     "openriceUrl": "https://www.openrice.com/en/hongkong/restaurants?what=Twenty%20One%20from%20Eight",
     "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Twenty%20One%20from%20Eight%2C%2093%20Hill%20Road%2C%20Hong%20Kong",
     "websiteUrl": null,
@@ -242,6 +258,14 @@
     "wifi": false,
     "powerOutlets": false,
     "photo": "/assets/places/po-kee.jpg",
+    "photos": [
+      "/assets/places/po-kee-1.jpg",
+      "/assets/places/po-kee-2.jpg",
+      "/assets/places/po-kee-3.jpg"
+    ],
+    "menuPhotos": [
+      "/assets/places/po-kee-menu-1.jpg"
+    ],
     "openriceUrl": "https://www.openrice.com/en/hongkong/restaurants?what=Po%20Kee",
     "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Po%20Kee%2C%20425P%20Queen%27s%20Road%20West%2C%20Hong%20Kong",
     "websiteUrl": null,

@@ -487,6 +487,10 @@ export interface PlaceDetail extends PlaceSummary {
   hours: DayHours[];
   hoursNote: string | null;
   tags: string[];
+  /** Gallery for the place page, first photo first. One entry (`photo`) for most places; [] when there is none. */
+  photos: string[];
+  /** Photos of the menu for the menu preview screen; [] when there are none. */
+  menuPhotos: string[];
   openriceUrl: string | null;
   mapsUrl: string | null;
   websiteUrl: string | null;

@@ -398,10 +398,12 @@ section('beyond places');
 
   const detail = (await alice.get('/beyond/places/foodstation')).body;
   check('place detail', detail.place.id === 'foodstation' && detail.place.hours.length === 7 && detail.place.tags.length > 0
-    && detail.place.description && detail.place.offerDetail?.id === 'foodstation-lunch' && detail.place.offerDetail.state === 'available'
+    && detail.place.description && detail.place.photos.length === 3 && detail.place.menuPhotos.length === 1 && detail.place.offerDetail?.id === 'foodstation-lunch' && detail.place.offerDetail.state === 'available'
     && detail.startingPoint.id === aliceUser.startingPointId && detail.place.walk.label.startsWith('~'), detail);
   const noOffer = places.find((p) => !p.offer);
   check('place without offer', (await alice.get(`/beyond/places/${noOffer.id}`)).body.place.offerDetail === null);
+  const plain = (await alice.get('/beyond/places/tori-mama')).body.place;
+  check('place with one photo and no menu photos', plain.photos.length === 1 && plain.photos[0] === plain.photo && plain.menuPhotos.length === 0, plain);
   check('place detail ?from', (await alice.get('/beyond/places/foodstation?from=chi-wah')).body.startingPoint.id === 'chi-wah');
   expectError('unknown place', await alice.get('/beyond/places/nope'), 404, 'NOT_FOUND');
   expectError('place unknown from', await alice.get('/beyond/places/foodstation?from=nope'), 400, 'BAD_REQUEST');

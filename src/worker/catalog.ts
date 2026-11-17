@@ -60,6 +60,10 @@ export interface SeedPlace {
   wifi: boolean;
   powerOutlets: boolean;
   photo: string | null;
+  /** Gallery photos for the place page; when absent the gallery is just `photo`. */
+  photos?: string[];
+  /** Photos of the menu, shown on /beyond/places/:placeId/menu. */
+  menuPhotos?: string[];
   openriceUrl: string | null;
   mapsUrl: string | null;
   websiteUrl: string | null;

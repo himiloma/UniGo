@@ -1,6 +1,6 @@
 # UniGo — build decisions (source of truth)
 
-UniGo is a phone-sized web app for HKU students: see how busy campus study/eating areas are, report conditions, earn points, redeem rewards, and find off-campus places with student offers. It is a course project that will be demoed live. Every agent building this app follows this file. Where the Figma prototype disagrees with this file, this file wins.
+UniGo is a phone-sized web app for HKU students: see how busy campus study/eating areas are, report conditions, earn points, redeem rewards, and find off-campus places with student offers. It is a course project that will be demoed live. Every agent building this app follows this file. Where the Figma prototype disagrees with this file, this file wins. Since 17 Nov 2026 the Figma file "UniGo (Copy)" holds a "current" set of frames generated from the website, so the two match; the earlier hand-drawn frames are kept there as an archive.
 
 ## 1. Stack and deployment
 
@@ -39,10 +39,10 @@ Home hub + back arrows. NO bottom tab bar. Every feature root has a back arrow t
 | `/setup` | Display name (first sign-in only) |
 | `/home` | Hub: live points balance, wallet count, entries to Campus, Report, Beyond, Rewards, Wallet |
 | `/profile` | Name, role, email, My activity (ledger), sign out, link to About |
-| `/campus` | Campus map (SVG, buildings coloured by crowd level) + list toggle + filters |
+| `/campus` | Campus map (SVG, buildings coloured by crowd level) + search + quick filter chips (shared by map and list) + list toggle |
 | `/campus/b/:buildingId` | Building floor plan with floor tabs, zones coloured by level |
 | `/campus/area/:areaId` | Area detail: level, noise, report count, freshness, typical-day chart; actions Report this area / Directions / See less busy places |
-| `/campus/area/:areaId/route` | Text walking steps from the starting point; "I've arrived" -> report form |
+| `/campus/area/:areaId/route` | Mini campus map with the destination highlighted, then text walking steps from the starting point; "I've arrived" -> report form |
 | `/report` | Pick an area to report (nearest/all list + map); entry from Home "Report & Earn" |
 | `/report/:areaId` | Report form (crowd 1-5, noise, optional note) |
 | `/report/:areaId/done` | Result (accepted, points earned, new level) |
@@ -51,7 +51,8 @@ Home hub + back arrows. NO bottom tab bar. Every feature root has a back arrow t
 | `/wallet` | Active / Used & expired items (coupons and vouchers together) |
 | `/wallet/:itemId` | Pass: QR + code; flips to "Used" live when staff redeems |
 | `/beyond` | Off-campus places list: tabs, search, filters, starting point |
-| `/beyond/places/:placeId` | One data-driven place template |
+| `/beyond/places/:placeId` | One data-driven place template (photo gallery when the place has several photos) |
+| `/beyond/places/:placeId/menu` | Menu preview: menu photo(s) + link to the full menu on OpenRice |
 | `/offers/:offerId` | Offer detail: available / in wallet / used / locked (guest) |
 | `/staff` | Merchant page: PIN, then enter or scan a code to redeem |
 | `/demo` | Demo tools: reset, simulate other students' reports, staff PIN, last sign-in codes |

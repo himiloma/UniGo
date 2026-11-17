@@ -30,6 +30,7 @@ Guards applied by the router (pages do not re-check them):
 | `/wallet/:itemId` | `wallet/WalletItemPage.tsx` | hku | `wallet` | `routes/wallet.ts` | done |
 | `/beyond` | `beyond/BeyondPage.tsx` | user | `beyond` | `routes/beyond.ts` | done |
 | `/beyond/places/:placeId` | `beyond/PlacePage.tsx` | user | `beyond` | `routes/beyond.ts` | done |
+| `/beyond/places/:placeId/menu` | `beyond/MenuPage.tsx` | user | `beyond` | `routes/beyond.ts` | done |
 | `/offers/:offerId` | `beyond/OfferPage.tsx` | user (page shows the locked state for guests itself) | `beyond` | `routes/beyond.ts` | done |
 | `/staff` | `staff/StaffPage.tsx` | public | `staff` | `routes/staff.ts` | done |
 | `/demo` | `demo/DemoPage.tsx` | public | `demo` | `routes/demo.ts` | done |

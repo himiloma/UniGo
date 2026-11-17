@@ -33,6 +33,7 @@ const WalletItemPage = lazy(() => import('./features/wallet/WalletItemPage'));
 // beyond campus
 const BeyondPage = lazy(() => import('./features/beyond/BeyondPage'));
 const PlacePage = lazy(() => import('./features/beyond/PlacePage'));
+const MenuPage = lazy(() => import('./features/beyond/MenuPage'));
 const OfferPage = lazy(() => import('./features/beyond/OfferPage'));
 // staff + demo
 const StaffPage = lazy(() => import('./features/staff/StaffPage'));
@@ -144,6 +145,7 @@ export function App() {
 
                     <Route path="/beyond" element={<BeyondPage />} />
                     <Route path="/beyond/places/:placeId" element={<PlacePage />} />
+                    <Route path="/beyond/places/:placeId/menu" element={<MenuPage />} />
                     <Route path="/offers/:offerId" element={<OfferPage />} />
 
                     <Route element={<HkuOnly title="Report & Earn" />}>

@@ -1,9 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { RewardView } from '../../../shared/types';
 import { api } from '../../api';
 import { formatDayMonth, formatPoints } from '../../format';
 import { useLiveQuery } from '../../live';
-import { EmptyState, ErrorRetry, Icon, Page, Skeleton, SkeletonGroup, SkeletonList } from '../../ui';
+import { Chip, EmptyState, ErrorRetry, Icon, Page, Skeleton, SkeletonGroup, SkeletonList } from '../../ui';
 import './rewards.css';
 
 /** Balance, and progress towards the cheapest reward the user cannot afford yet. */
@@ -56,6 +57,7 @@ function RewardRow({ reward }: { reward: RewardView }) {
 
 export default function RewardsPage() {
   const q = useLiveQuery(() => api.rewards.list(), []);
+  const [category, setCategory] = useState<RewardView['category'] | 'all'>('all');
 
   let body;
   if (q.loading) {
@@ -73,15 +75,27 @@ export default function RewardsPage() {
     body = <ErrorRetry error={q.error} onRetry={q.reload} />;
   } else {
     const { balance, rewards } = q.data;
+    // One chip per category present in the data, in first-seen order.
+    const categories = [...new Map(rewards.map((r) => [r.category, r.categoryLabel])).entries()];
+    const active = categories.some(([id]) => id === category) ? category : 'all';
+    const shown = active === 'all' ? rewards : rewards.filter((r) => r.category === active);
     body = (
       <>
         <BalanceCard balance={balance} rewards={rewards} />
+        {categories.length > 0 && (
+          <div className="rewards-chips" role="group" aria-label="Filter by category">
+            <Chip selected={active === 'all'} onClick={() => setCategory('all')}>All</Chip>
+            {categories.map(([id, label]) => (
+              <Chip key={id} selected={active === id} onClick={() => setCategory(id)}>{label}</Chip>
+            ))}
+          </div>
+        )}
         <h2 className="rewards__heading">Rewards</h2>
         {rewards.length === 0 ? (
           <EmptyState icon="gift" title="No rewards right now" message="Check back soon. Your points stay in your balance." />
         ) : (
           <ul>
-            {rewards.map((reward) => <RewardRow key={reward.id} reward={reward} />)}
+            {shown.map((reward) => <RewardRow key={reward.id} reward={reward} />)}
           </ul>
         )}
         <p className="rewards__note">

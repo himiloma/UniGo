@@ -44,8 +44,27 @@
 .rewards__loading {
   margin-top: 24px;
 }
+/* Category filter: one scrolling row that bleeds to the screen edge. */
+.rewards-chips {
+  display: flex;
+  gap: 8px;
+  margin: 16px calc(-1 * var(--gutter)) 0;
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rewards-chips::-webkit-scrollbar {
+  display: none;
+}
+.rewards-chips .ui-chip {
+  flex: none;
+}
+.rewards-chips .ui-chip:not(.is-selected) {
+  border-color: var(--c-border);
+  background: var(--c-page);
+}
 .rewards__heading {
-  margin: 32px 0 4px;
+  margin: 20px 0 4px;
   font-size: var(--fs-20);
   font-weight: 600;
 }

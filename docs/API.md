@@ -238,7 +238,7 @@ Returns `PlacesResponse` `{ places: PlaceSummary[], startingPoint }`, sorted nea
 Errors: `UNAUTHENTICATED`, `BAD_REQUEST` (invalid value, unknown `from`).
 
 ### GET `/api/beyond/places/:placeId` — user
-Query: `from` (optional). Returns `PlaceDetailResponse` `{ place: PlaceDetail, startingPoint }`; `place.offerDetail` is the `OfferView` of its offer or null.
+Query: `from` (optional). Returns `PlaceDetailResponse` `{ place: PlaceDetail, startingPoint }`; `place.offerDetail` is the `OfferView` of its offer or null. `place.photos: string[]` is the gallery (falls back to the single `photo`); `place.menuPhotos: string[]` feeds the menu preview page (empty when there is none).
 Errors: `UNAUTHENTICATED`, `NOT_FOUND`, `BAD_REQUEST`.
 
 ### GET `/api/offers` — user

@@ -560,3 +560,166 @@
 .beyond-searchbox {
   margin-top: 10px;
 }
+
+/* ── Search suggestions (Figma "Search Beyond Campus") ── */
+.beyond-suggest {
+  margin-top: 22px;
+}
+.beyond-suggest__title {
+  margin-bottom: 4px;
+  font-size: var(--fs-17);
+  font-weight: 600;
+}
+.beyond-suggest li {
+  border-bottom: 1px solid var(--c-hairline);
+}
+.beyond-suggest__item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--c-ink);
+  font-size: var(--fs-15);
+  text-align: left;
+}
+.beyond-suggest__item:active {
+  background: var(--c-surface);
+}
+.beyond-suggest__item > svg {
+  flex: none;
+  color: var(--c-text-2);
+}
+.beyond-bar[hidden] {
+  display: none;
+}
+
+/* ── Photo gallery on the place page ── */
+.beyond-gallery {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-surface);
+}
+.beyond-gallery__strip {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.beyond-gallery__strip::-webkit-scrollbar {
+  display: none;
+}
+.beyond-gallery__strip:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: -2px;
+}
+.beyond-gallery__photo {
+  flex: none;
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+/* 32px white disc inside a 44px tap target */
+.beyond-gallery__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 1; /* own stacking context, so the disc stays above the photo */
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-top: calc(var(--tap) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-ink);
+}
+.beyond-gallery__nav::before {
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--c-page);
+  box-shadow: 0 1px 4px rgba(20, 34, 30, 0.25);
+  content: '';
+}
+.beyond-gallery__nav:active::before {
+  background: var(--c-surface);
+}
+.beyond-gallery__nav--next {
+  right: 6px;
+}
+.beyond-gallery__nav--prev {
+  left: 6px;
+}
+.beyond-gallery__nav--prev svg {
+  transform: rotate(180deg);
+}
+.beyond-gallery__count {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 34, 30, 0.6);
+  color: #fff;
+  font-size: var(--fs-12);
+  font-weight: 500;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+/* "Preview menu ›" row under the opening hours */
+.beyond-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  margin-top: 18px;
+  border-top: 1px solid var(--c-hairline);
+  border-bottom: 1px solid var(--c-hairline);
+  color: var(--c-brand);
+  font-size: var(--fs-15);
+  font-weight: 600;
+}
+.beyond-menu-link:hover {
+  text-decoration: none;
+}
+.beyond-menu-link:active {
+  color: var(--c-brand-pressed);
+}
+
+/* ── Menu preview ── */
+.beyond-menu__name {
+  margin-top: 12px;
+  font-size: var(--fs-25);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.beyond-menu__caption {
+  margin-top: 10px;
+  font-size: var(--fs-15);
+}
+.beyond-menu__photos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 28px;
+}
+.beyond-menu__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.beyond-menu__photo.beyond-photo--empty {
+  display: grid;
+  aspect-ratio: 3 / 4;
+}

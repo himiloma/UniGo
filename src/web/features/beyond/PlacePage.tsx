@@ -4,7 +4,7 @@ import { api } from '../../api';
 import { useLiveQuery } from '../../live';
 import { useSession } from '../../session';
 import { Button, Chip, ErrorRetry, Icon, Page, Skeleton, SkeletonGroup, StatusPill } from '../../ui';
-import { OpenLine, PlacePhoto, useBack } from './bits';
+import { OpenLine, PhotoGallery, useBack } from './bits';
 import './beyond.css';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -52,7 +52,7 @@ function PlaceBody({ place, from }: { place: PlaceDetail; from: string }) {
   const offer = place.offerDetail;
   return (
     <>
-      <PlacePhoto src={place.photo} className="beyond-place__photo" />
+      <PhotoGallery photos={place.photos} label={`Photos of ${place.name}`} className="beyond-place__photo" />
 
       <p className="beyond-place__meta">
         {place.category} <span aria-hidden="true">·</span> {place.priceBand.label}
@@ -117,6 +117,13 @@ function PlaceBody({ place, from }: { place: PlaceDetail; from: string }) {
         </table>
         {place.hoursNote && <p className="beyond-hours__note">{place.hoursNote}</p>}
       </section>
+
+      {place.menuPhotos.length > 0 && (
+        <Link className="beyond-menu-link" to={`/beyond/places/${place.id}/menu`}>
+          Preview menu
+          <Icon name="chevron" size={18} />
+        </Link>
+      )}
     </>
   );
 }

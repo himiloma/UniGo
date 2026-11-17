@@ -676,3 +676,61 @@
   padding-left: 12px;
   font-size: var(--fs-15);
 }
+
+/* ── Search + dimmed buildings (map view) ── */
+.campus-search {
+  padding: 4px 0 8px;
+}
+.campus-map__building.is-dimmed {
+  opacity: 0.32;
+}
+.campus-map__building.is-dimmed:hover,
+.campus-map__building.is-dimmed:focus-visible {
+  opacity: 0.7;
+}
+.campus-map__building {
+  transition: opacity 0.2s;
+}
+
+/* ── Route: mini map (a window onto the campus map, not tappable) ── */
+.campus-mini {
+  position: relative;
+  margin: 0 calc(-1 * var(--gutter)) 16px;
+  overflow: hidden;
+  background: #f1f3ee; /* the map's ground colour */
+}
+.campus-mini--loading {
+  aspect-ratio: 402 / 226;
+}
+.campus-mini__map {
+  position: absolute;
+  overflow: visible;
+}
+.campus-mini__building {
+  opacity: 0.4;
+}
+.campus-mini__building.is-destination {
+  z-index: 2;
+  opacity: 1;
+}
+.campus-mini__building.is-destination .campus-shape__outline {
+  stroke: var(--c-brand);
+  stroke-width: 2.5px;
+  stroke-dasharray: none;
+}
+.campus-mini__line {
+  z-index: 1;
+  overflow: visible;
+}
+.campus-mini__line path {
+  fill: none;
+  stroke: var(--c-brand);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 5 6;
+  vector-effect: non-scaling-stroke;
+}
+.campus-mini .campus-map__here {
+  z-index: 3;
+}

@@ -7,8 +7,8 @@ export default function WelcomePage() {
     <div className="auth-welcome">
       <main className="auth-welcome__main">
         <div className="auth-welcome__logo">
-          <img src="/assets/logo-symbol.png" alt="" width={56} height={56} />
-          <img src="/assets/logo-wordmark.png" alt="UniGo" width={126} height={36} />
+          <img src="/assets/logo-symbol.png" alt="" width={112} height={113} />
+          <img src="/assets/logo-wordmark.png" alt="UniGo" width={144} height={41} />
         </div>
         <h1 className="auth-welcome__headline">
           Find your place

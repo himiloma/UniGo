@@ -99,6 +99,8 @@ export function placeDetail(db: Db, user: User, place: SeedPlace, from: Starting
     hours: place.hours,
     hoursNote: place.hoursNote,
     tags: place.tags,
+    photos: place.photos?.length ? place.photos : place.photo ? [place.photo] : [],
+    menuPhotos: place.menuPhotos ?? [],
     openriceUrl: place.openriceUrl,
     mapsUrl: place.mapsUrl,
     websiteUrl: place.websiteUrl,
