@@ -23,6 +23,7 @@ const AreaPage = lazy(() => import('./features/campus/AreaPage'));
 const RoutePage = lazy(() => import('./features/campus/RoutePage'));
 // report
 const ReportPickPage = lazy(() => import('./features/report/ReportPickPage'));
+const ReportBuildingPage = lazy(() => import('./features/report/ReportBuildingPage'));
 const ReportFormPage = lazy(() => import('./features/report/ReportFormPage'));
 const ReportDonePage = lazy(() => import('./features/report/ReportDonePage'));
 // rewards + wallet
@@ -150,6 +151,7 @@ export function App() {
 
                     <Route element={<HkuOnly title="Report & Earn" />}>
                       <Route path="/report" element={<ReportPickPage />} />
+                      <Route path="/report/b/:buildingId" element={<ReportBuildingPage />} />
                       <Route path="/report/:areaId" element={<ReportFormPage />} />
                       <Route path="/report/:areaId/done" element={<ReportDonePage />} />
                     </Route>

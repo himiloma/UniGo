@@ -459,6 +459,28 @@
   font-weight: 600;
 }
 
+/* ── Floor plan in pick mode (Report & Earn): areas are toggle buttons, the chosen one is outlined ── */
+button.campus-shape {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.campus-photo__zone.is-selected .campus-shape__outline {
+  fill: color-mix(in srgb, var(--crowd) 88%, transparent);
+  stroke: var(--c-brand);
+  stroke-width: 3.5px;
+  stroke-dasharray: none;
+}
+.campus-photo__zone.is-selected .campus-photo__badge {
+  border-color: var(--c-brand);
+  border-style: solid;
+  scale: 1.15;
+}
+button.campus-plan__area.is-selected {
+  border-color: var(--c-brand);
+  box-shadow: 0 0 0 2.5px var(--c-brand);
+}
+
 /* ── Area detail ── */
 .campus-where {
   margin-bottom: 16px;

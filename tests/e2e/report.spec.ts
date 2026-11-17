@@ -19,6 +19,10 @@ test('HKU member reports an area, earns 10 points and cannot report it again str
 
   await expect(page.getByText('Earn +10 points per report · up to 50 a day')).toBeVisible();
   await expect(page.getByText('0 of 50 earned today')).toBeVisible();
+  // The map is the default view; the list keeps the search and the nearest areas.
+  await expect(page.getByRole('heading', { name: 'Tap a building to report' })).toBeVisible();
+  await page.getByRole('tab', { name: 'List' }).click();
+  await expect(page).toHaveURL(/\/report\?view=list$/);
   await expect(page.getByRole('heading', { name: 'Near your starting point' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Main Library' })).toBeVisible();
 
@@ -61,8 +65,67 @@ test('HKU member reports an area, earns 10 points and cannot report it again str
   await expect(page.getByText('You reported this area recently')).toBeVisible();
   await expect(page.getByRole('button', { name: /Submit report/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'Report another area' }).click();
+  await page.getByRole('tab', { name: 'List' }).click();
   await expect(page.getByRole('link', { name: /Study Room 3 · Zone F.*Reported recently/ }).first()).toBeVisible();
   await expect(page.getByText('10 of 50 earned today')).toBeVisible();
+});
+
+test('HKU member picks the area on the campus map and the building floor plan', async ({ page }) => {
+  await signIn(page, `map${unique()}@connect.hku.hk`);
+  await page.goto('/home');
+  await page.getByRole('link', { name: /Report & Earn/ }).click();
+
+  // Map view: buildings link to the report picker, not to the campus building page.
+  await expect(page.getByRole('tab', { name: 'Map' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Tap a building to report' })).toBeVisible();
+  await expect(page.locator('.campus-map__building')).toHaveCount(12);
+  await expect(page.getByRole('heading', { name: 'Nearest to you' })).toBeVisible();
+  await expect(page.locator('.report-nearest__card')).toHaveAttribute('href', /^\/report\/b\//);
+  await page.getByTestId('campus-building-chi-wah').click();
+  await expect(page).toHaveURL(/\/report\/b\/chi-wah$/);
+  await expect(page.getByRole('heading', { name: 'Chi Wah Learning Commons' })).toBeVisible();
+
+  // Nothing selected yet: hint and a disabled button.
+  const status = page.locator('.report-spot');
+  await expect(status).toContainText('Tap a coloured area on the plan');
+  await expect(page.getByRole('button', { name: 'Confirm location' })).toBeDisabled();
+  await expect(page.locator('.campus-photo__zone')).toHaveCount(7);
+
+  // A tap on a corridor is not a reportable area.
+  const canvas = page.locator('.campus-photo__canvas');
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: box.width * 0.37, y: box.height * 0.5 } });
+  await expect(status).toContainText('Not a reportable area');
+  await expect(page.getByRole('button', { name: 'Confirm location' })).toBeDisabled();
+
+  // Tapping an area selects it (no navigation) and unlocks the button; the list shows the same choice.
+  await page.getByRole('button', { name: /^Study Room 3 · Zone F: \d/ }).click();
+  await expect(page).toHaveURL(/\/report\/b\/chi-wah\?floor=chi-wah-1f&area=chi-wah-1f-study-room-3$/);
+  await expect(status).toContainText('Study Room 3 · Zone F');
+  await expect(status).toContainText('Selected');
+  await expect(page.getByRole('radio', { name: /Study Room 3 · Zone F/ })).toBeChecked();
+  await expect(page.getByTestId('campus-area-chi-wah-1f-study-room-3')).toHaveAttribute('aria-pressed', 'true');
+
+  // The list selects too, and another floor (block plan) clears the choice.
+  await page.getByRole('radio', { name: /West Courtyard seating/ }).click(); // controlled by the URL, so not .check()
+  await expect(page.getByRole('radio', { name: /West Courtyard seating/ })).toBeChecked();
+  await expect(page.getByRole('link', { name: 'Report West Courtyard seating' })).toBeVisible();
+  await page.getByRole('tab', { name: '2/F' }).click();
+  await expect(page.getByRole('button', { name: 'Confirm location' })).toBeDisabled();
+  await page.getByRole('button', { name: /^Northwest corner: \d/ }).click();
+  await expect(page.getByRole('link', { name: 'Report Northwest corner' })).toBeVisible();
+  await page.getByRole('tab', { name: '1/F' }).click();
+  await page.getByRole('button', { name: /^Study Room 3 · Zone F: \d/ }).click();
+
+  await page.getByRole('link', { name: 'Report Study Room 3 · Zone F' }).click();
+  await expect(page).toHaveURL(/\/report\/chi-wah-1f-study-room-3$/);
+  await expect(page.getByRole('heading', { name: 'Study Room 3 · Zone F' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Submit report · +10 pts' })).toBeDisabled();
+
+  // Back from the form returns to the picker with the area still selected.
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/report\/b\/chi-wah\?floor=chi-wah-1f&area=chi-wah-1f-study-room-3$/);
+  await expect(page.getByRole('link', { name: 'Report Study Room 3 · Zone F' })).toBeVisible();
 });
 
 test('after 50 points in a day a report still counts but earns 0 points', async ({ page }) => {

@@ -75,12 +75,14 @@ export default function ReportFormPage() {
   const { area, myReport } = q.data;
   const dailyCap = myReport?.dailyCap ?? DAILY_REPORT_POINTS_CAP;
   const capReached = (myReport?.pointsFromReportsToday ?? 0) >= dailyCap;
+  // Back returns to the building picker with this area still selected.
+  const back = `/report/b/${area.buildingId}?floor=${area.floorId}&area=${area.id}`;
 
   if (nextAllowedAt) {
     return (
       <Page
         title="Report"
-        back="/report"
+        back={back}
         footer={
           <>
             <Button to="/report">Report another area</Button>
@@ -124,7 +126,7 @@ export default function ReportFormPage() {
   return (
     <Page
       title="Report"
-      back="/report"
+      back={back}
       footer={
         <>
           {error && <p className="report-form__error" role="alert">{error}</p>}

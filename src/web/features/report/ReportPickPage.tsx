@@ -1,14 +1,25 @@
-// /report — pick an area to report: search, areas near the starting point, then every building.
+// /report — pick where to report. Map view (default): tap a building on the campus map, then an area on its
+// floor plan (/report/b/:buildingId). List view (?view=list): search, areas near the starting point, every building.
 import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { DAILY_REPORT_POINTS_CAP, POINTS_PER_REPORT } from '../../../shared/constants';
 import { walkEstimate } from '../../../shared/geo';
 import type { AreaSummary } from '../../../shared/types';
 import { api } from '../../api';
 import { useLiveQuery } from '../../live';
-import { CrowdBadge, EmptyState, ErrorRetry, Icon, ListRow, Page, SearchField, Skeleton, SkeletonGroup, SkeletonList } from '../../ui';
+import { useSession } from '../../session';
+import { CrowdBadge, EmptyState, ErrorRetry, Icon, ListRow, Page, SearchField, Skeleton, SkeletonGroup, SkeletonList, Tabs } from '../../ui';
+import { CampusMapView } from '../campus/CampusMap';
+import { Legend } from '../campus/parts';
 import './report.css';
 
 const NEAR_COUNT = 3;
+type View = 'map' | 'list';
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'map', label: 'Map' },
+  { id: 'list', label: 'List' },
+];
+const reportBuilding = (buildingId: string) => `/report/b/${buildingId}`;
 
 async function loadPick() {
   const [areas, map, points] = await Promise.all([api.campus.areas(), api.campus.map(), api.startingPoints()]);
@@ -22,7 +33,7 @@ async function loadPick() {
     }))
     .filter((g) => g.areas.length > 0)
     .sort((a, b) => (a.walk?.metres ?? 0) - (b.walk?.metres ?? 0));
-  return { groups, from, mine: areas.myReports };
+  return { groups, from, mine: areas.myReports, map: map.map, buildings: map.buildings };
 }
 
 function AreaRow({ area, withBuilding, reported }: { area: AreaSummary; withBuilding?: boolean; reported?: boolean }) {
@@ -49,6 +60,9 @@ function AreaRow({ area, withBuilding, reported }: { area: AreaSummary; withBuil
 }
 
 export default function ReportPickPage() {
+  const { user } = useSession();
+  const [params, setParams] = useSearchParams();
+  const view: View = params.get('view') === 'list' ? 'list' : 'map';
   const q = useLiveQuery(loadPick, []);
   const [search, setSearch] = useState('');
 
@@ -57,14 +71,43 @@ export default function ReportPickPage() {
     body = (
       <>
         <SkeletonGroup>
-          <Skeleton height={48} radius={12} />
+          {view === 'map' ? <Skeleton height={380} radius={16} /> : <Skeleton height={48} radius={12} />}
           <Skeleton width={190} height={22} />
         </SkeletonGroup>
-        <SkeletonList rows={5} />
+        <SkeletonList rows={view === 'map' ? 1 : 5} />
       </>
     );
   } else if (q.error || !q.data) {
     body = <ErrorRetry error={q.error} onRetry={q.reload} />;
+  } else if (view === 'map') {
+    const { groups, from, map, buildings } = q.data;
+    // `groups` is sorted nearest first; without a starting point there is no "nearest".
+    const nearest = from ? groups[0] : undefined;
+    body = (
+      <>
+        <div className="report-pick__head">
+          <h2 className="report-pick__heading">Tap a building to report</h2>
+          <p className="report-pick__sub">Colours show how busy each building is right now.</p>
+        </div>
+        <div className="report-map">
+          <CampusMapView map={map} buildings={buildings} hereId={user?.startingPointId ?? undefined} buildingTo={reportBuilding} />
+        </div>
+        <Legend />
+        {nearest && (
+          <section className="report-nearest" aria-labelledby="report-nearest">
+            <h2 className="report-nearest__label" id="report-nearest">Nearest to you</h2>
+            <Link className="report-nearest__card" to={reportBuilding(nearest.building.id)}>
+              <span className="report-nearest__text">
+                <span className="report-nearest__name">{nearest.building.name}</span>
+                <span className="report-nearest__sub">{nearest.walk?.label} from {from?.name}</span>
+              </span>
+              <CrowdBadge level={nearest.building.level} typical={!nearest.building.hasLive} size="sm" />
+              <Icon name="chevron" size={20} className="report-nearest__chevron" />
+            </Link>
+          </section>
+        )}
+      </>
+    );
   } else {
     const { groups, from, mine } = q.data;
     const cooldowns = mine?.cooldowns ?? {};
@@ -152,6 +195,12 @@ export default function ReportPickPage() {
           )}
         </p>
       </div>
+      <Tabs
+        tabs={VIEWS}
+        value={view}
+        onChange={(id) => setParams(id === 'list' ? { view: 'list' } : {}, { replace: true })}
+        label="View"
+      />
       {body}
     </Page>
   );

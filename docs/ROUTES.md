@@ -22,6 +22,7 @@ Guards applied by the router (pages do not re-check them):
 | `/campus/area/:areaId` | `campus/AreaPage.tsx` | user | `campus` | `routes/campus.ts` | done |
 | `/campus/area/:areaId/route` | `campus/RoutePage.tsx` | user | `campus` | `routes/campus.ts` | done |
 | `/report` | `report/ReportPickPage.tsx` | hku | `report` | `routes/reports.ts` | done |
+| `/report/b/:buildingId` | `report/ReportBuildingPage.tsx` | hku | `report` (plan drawn by `campus/FloorPlan.tsx`) | `routes/campus.ts` | done |
 | `/report/:areaId` | `report/ReportFormPage.tsx` | hku | `report` | `routes/reports.ts` | done |
 | `/report/:areaId/done` | `report/ReportDonePage.tsx` | hku | `report` | `routes/reports.ts` | done |
 | `/rewards` | `rewards/RewardsPage.tsx` | hku | `rewards` | `routes/rewards.ts` | done |

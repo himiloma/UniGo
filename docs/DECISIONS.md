@@ -43,7 +43,8 @@ Home hub + back arrows. NO bottom tab bar. Every feature root has a back arrow t
 | `/campus/b/:buildingId` | Building floor plan with floor tabs, zones coloured by level |
 | `/campus/area/:areaId` | Area detail: level, noise, report count, freshness, typical-day chart; actions Report this area / Directions / See less busy places |
 | `/campus/area/:areaId/route` | Mini campus map with the destination highlighted, then text walking steps from the starting point; "I've arrived" -> report form |
-| `/report` | Pick an area to report (nearest/all list + map); entry from Home "Report & Earn" |
+| `/report` | Pick where to report: campus map (default) or list; entry from Home "Report & Earn" |
+| `/report/b/:buildingId` | Pick the area on the building's floor plan (tap to select, or the list under it; `?floor=…&area=…`), then "Report <area>" -> report form |
 | `/report/:areaId` | Report form (crowd 1-5, noise, optional note) |
 | `/report/:areaId/done` | Result (accepted, points earned, new level) |
 | `/rewards` | Balance card + reward list |

@@ -2,6 +2,7 @@
 import { CROWD_LABELS } from '../../../shared/constants';
 import type { BuildingSummary, CampusMap, MapShape } from '../../../shared/types';
 import { ShapeLink, crowdVar, placeOnPlan } from './parts';
+import './campus.css';
 
 type Road = Extract<MapShape, { kind: 'road' }>;
 type Pin = NonNullable<BuildingSummary['mapRect']['pin']>;
@@ -45,12 +46,14 @@ function HereMarker({ pin, viewBox: [width, height], place }: { pin: Pin; viewBo
  * The campus map with one tappable block per building.
  * `hereId`: the user's starting point; the dot is drawn only when it is a building on this map.
  * `matchIds`: when given, buildings outside the set are dimmed (search / filters).
+ * `buildingTo`: where a building tap goes; the campus building page unless given (Report & Earn passes its picker).
  */
-export function CampusMapView({ map, buildings, hereId, matchIds }: {
+export function CampusMapView({ map, buildings, hereId, matchIds, buildingTo = (id) => `/campus/b/${id}` }: {
   map: CampusMap;
   buildings: BuildingSummary[];
   hereId?: string;
   matchIds?: Set<string> | null;
+  buildingTo?: (buildingId: string) => string;
 }) {
   const [width, height] = map.viewBox;
   const here = buildings.find((b) => b.id === hereId);
@@ -64,7 +67,7 @@ export function CampusMapView({ map, buildings, hereId, matchIds }: {
           return (
             <li key={b.id}>
               <ShapeLink
-                to={`/campus/b/${b.id}`}
+                to={buildingTo(b.id)}
                 box={b.mapRect}
                 points={b.mapRect.points}
                 viewBox={map.viewBox}

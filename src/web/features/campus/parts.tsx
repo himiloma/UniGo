@@ -27,9 +27,12 @@ export function placeOnPlan(rect: { x: number; y: number; w: number; h: number }
  * A link drawn as a polygon on the campus map or on a floor plan. The link covers the polygon's
  * bounding box (`box`); the outline is an SVG inside it, so CSS can colour it per state.
  * `testId` gives the link a stable handle for tests and for mirroring taps to a paired device.
+ * With `onPress` instead of `to` it is a toggle button (picking an area to report) and `pressed` marks the chosen one.
  */
-export function ShapeLink({ to, box, points, viewBox, className, style, label, testId, children, onActive }: {
-  to: string;
+export function ShapeLink({ to, onPress, pressed, box, points, viewBox, className, style, label, testId, children, onActive }: {
+  to?: string;
+  onPress?: () => void;
+  pressed?: boolean;
   box: Rect;
   points: PlanPoint[];
   viewBox: [number, number];
@@ -41,24 +44,28 @@ export function ShapeLink({ to, box, points, viewBox, className, style, label, t
   /** Called with true while the pointer or keyboard focus is on the link. */
   onActive?: (active: boolean) => void;
 }) {
-  return (
-    <Link
-      to={to}
-      className={`campus-shape ${className}`}
-      style={{ ...placeOnPlan(box, viewBox), ...style }}
-      aria-label={label}
-      data-testid={testId}
-      onPointerEnter={onActive && (() => onActive(true))}
-      onPointerLeave={onActive && (() => onActive(false))}
-      onFocus={onActive && (() => onActive(true))}
-      onBlur={onActive && (() => onActive(false))}
-    >
+  const shared = {
+    className: `campus-shape ${className}`,
+    style: { ...placeOnPlan(box, viewBox), ...style },
+    'aria-label': label,
+    'data-testid': testId,
+    onPointerEnter: onActive && (() => onActive(true)),
+    onPointerLeave: onActive && (() => onActive(false)),
+    onFocus: onActive && (() => onActive(true)),
+    onBlur: onActive && (() => onActive(false)),
+  };
+  const art = (
+    <>
       <svg className="campus-shape__art" viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} preserveAspectRatio="none" aria-hidden="true">
         <polygon className="campus-shape__outline" points={points.map((p) => p.join(',')).join(' ')} />
       </svg>
       {children}
-    </Link>
+    </>
   );
+  if (to === undefined) {
+    return <button type="button" {...shared} aria-pressed={Boolean(pressed)} onClick={onPress}>{art}</button>;
+  }
+  return <Link to={to} {...shared}>{art}</Link>;
 }
 
 /** Number + word on top of a crowd-coloured shape (map buildings, floor-plan areas). */

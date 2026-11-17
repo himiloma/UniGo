@@ -348,3 +348,148 @@
 .report-searchbox {
   margin-top: 16px;
 }
+
+/* ── Pick on the map (/report, Map view) ── */
+.report-pick .ui-tabs {
+  margin-top: 12px;
+}
+.report-pick .ui-tabs + .report-pick__head {
+  margin-top: 20px;
+}
+.report-map {
+  margin: 14px calc(-1 * var(--gutter)) 0;
+}
+.report-nearest {
+  margin-top: 24px;
+}
+.report-nearest__label {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+.report-nearest__card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  margin-top: 8px;
+  padding: 12px 10px 12px 14px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-card);
+  color: var(--c-ink);
+}
+.report-nearest__card:hover {
+  text-decoration: none;
+  background: var(--c-surface);
+}
+.report-nearest__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.report-nearest__name {
+  font-size: var(--fs-16);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.report-nearest__sub {
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-nearest__chevron {
+  flex: none;
+  color: var(--c-text-2);
+}
+
+/* ── Building picker (/report/b/:buildingId) ── */
+.report-building__floor {
+  margin-top: 4px;
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+.report-spot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin-top: 8px;
+  border-bottom: 1px solid var(--c-hairline);
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-spot__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-hairline);
+}
+.report-spot__name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-15);
+  font-weight: 600;
+}
+.report-spot__state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.report-spot.is-selected .report-spot__dot {
+  background: var(--c-brand);
+}
+.report-spot.is-selected .report-spot__name {
+  color: var(--c-ink);
+}
+.report-spot.is-selected .report-spot__state {
+  color: var(--c-brand);
+  font-weight: 600;
+}
+.report-spot.is-missed .report-spot__dot {
+  background: var(--c-crowd-4);
+}
+.report-spot.is-missed .report-spot__name {
+  color: var(--c-ink);
+}
+.report-areas {
+  min-width: 0;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 0;
+}
+.report-areas__legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+.report-arearow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--c-hairline);
+  cursor: pointer;
+}
+.report-arearow:last-child {
+  border-bottom: 0;
+}
+.report-arearow__input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--c-brand);
+}
+.report-arearow__name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-16);
+  font-weight: 500;
+}
+.report-arearow:has(:checked) .report-arearow__name {
+  font-weight: 600;
+}
