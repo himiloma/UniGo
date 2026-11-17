@@ -1,32 +1,15 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { LIVE, LOCKED, STAFF_PIN, balanceOf, signIn, watchErrors } from './helpers';
 
 // The class demo (docs/DEMO-SCRIPT.md) as one test, with separate browser contexts for each person:
 // student A on a phone, observer B (another HKU member), a staff member, and a guest.
 // It starts and ends with a full demo reset, so it wipes the data of the server it runs against.
 const PHONE = { viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true };
-const STAFF_PIN = '2580';
-const AREA = 'chi-wah-3f-window-seats'; // no seeded reports: one "5 Full" report decides its level
-const LIVE = { timeout: 8000 }; // two live polls (2.5 s each) plus a refetch
+const AREA = 'chi-wah-3f-window-seats'; // no seeded reports: one "5" report decides its level
 
 const run = Date.now().toString().slice(-7);
 
-/** Sign a context in through the API (demo mode returns the code). */
-async function signInByApi(context: BrowserContext, email: string, name: string) {
-  const requested = await context.request.post('/api/auth/request-code', { data: { email } });
-  const { demoCode } = (await requested.json()) as { demoCode: string };
-  expect((await context.request.post('/api/auth/verify', { data: { email, code: demoCode } })).ok()).toBeTruthy();
-  expect((await context.request.patch('/api/me', { data: { displayName: name } })).ok()).toBeTruthy();
-}
-
-/** Fail the test on any console error or uncaught exception in this page. */
-function watchErrors(page: Page, who: string, errors: string[]) {
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(`${who}: ${msg.text()}`);
-  });
-  page.on('pageerror', (err) => errors.push(`${who}: ${err.message}`));
-}
-
-test('the class demo: report, live update, redeem, staff, offer, guest lock, reset', async ({ browser, baseURL }) => {
+test('the class demo: enter, report, live update, redeem, staff, offer, guest lock, sign-in, reset', async ({ browser, baseURL }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
   const studentCtx = await browser.newContext({ ...PHONE, baseURL });
@@ -37,81 +20,80 @@ test('the class demo: report, live update, redeem, staff, offer, guest lock, res
   // Start from the seed, as the presenter does before class.
   expect((await studentCtx.request.post('/api/demo/reset', { data: {} })).ok()).toBeTruthy();
 
-  // ── 1. Student A signs in with an HKU email and lands on Home with the welcome points ──
+  // ── 1. Student A opens the site: no sign-in, straight to Home on a fresh HKU account with the welcome points ──
   const a = await studentCtx.newPage();
   watchErrors(a, 'student', errors);
   await a.goto('/');
-  await a.getByRole('link', { name: 'Get started' }).click();
-  await a.getByLabel('HKU email').fill(`amy${run}@connect.hku.hk`);
-  await a.getByRole('button', { name: 'Continue' }).click();
-  await expect(a.getByRole('region', { name: 'Simulated email' })).toBeVisible();
-  await a.getByRole('button', { name: 'Use this code' }).click();
-  await a.getByRole('button', { name: 'Verify email' }).click();
-  await a.getByLabel('Display name').fill('Amy');
-  await a.getByRole('button', { name: 'Start exploring' }).click();
   await expect(a).toHaveURL(/\/home$/);
-  await expect(a.getByRole('link', { name: /Rewards/ })).toContainText('110 pts');
+  await expect(a.getByRole('link', { name: /Campus Explorer/ })).toBeVisible();
+  expect(await balanceOf(a)).toBe(110);
 
-  // ── 2. Observer B has the campus map open, and the area A is about to report ──
-  await signInByApi(observerCtx, `ben${run}@connect.hku.hk`, 'Ben');
+  // ── 2. Observer B has the campus map open, and the floor of the area A is about to report ──
+  await signIn(observerCtx, `ben${run}@connect.hku.hk`, 'Ben');
   const bMap = await observerCtx.newPage();
   watchErrors(bMap, 'observer map', errors);
   await bMap.goto('/campus');
-  const reportsLine = bMap.locator('.campus-reports');
-  await expect(reportsLine).toContainText(/\d+ reports? in the last 30 min/);
+  const reportsLine = bMap.locator('.campusx-legend__reports');
+  await expect(reportsLine).toHaveText(/\d+ student reports? · updated/);
   const reportsBefore = Number(/\d+/.exec(await reportsLine.innerText())?.[0]);
 
   const bFloor = await observerCtx.newPage();
   watchErrors(bFloor, 'observer floor', errors);
   await bFloor.goto('/campus/b/chi-wah?floor=chi-wah-3f');
-  const areaOnPlan = bFloor.getByRole('link', { name: /^Window seats: \d/ }).first();
-  await expect(areaOnPlan).toHaveAccessibleName(/typical for this time/);
-  await expect(areaOnPlan).not.toHaveAccessibleName(/5 Full/);
+  const zone = bFloor.getByTestId(`campus-area-${AREA}`);
+  await expect(zone).toHaveAccessibleName(/^Window seats: \w+ \d+%/);
+  await expect(zone).not.toHaveAccessibleName(/Full 90%/);
 
-  // ── 3. A: Campus -> building -> area -> Report this area -> level 5 ──
+  // ── 3. A looks the area up on the map: Campus -> Chi Wah indoors -> 3/F -> Window seats ──
   await a.getByRole('link', { name: /Campus Explorer/ }).click();
-  await a.getByRole('link', { name: /^Chi Wah Learning Commons: \d/ }).click();
-  await a.getByRole('tab', { name: '3/F' }).click();
-  await a.getByRole('link', { name: /^Window seats: \d/ }).first().click();
+  await a.getByRole('link', { name: 'Open Chi Wah Learning Commons indoor map' }).click();
+  await a.getByRole('group', { name: 'Floor' }).getByRole('link', { name: '3/F' }).click();
+  await a.getByRole('button', { name: /^Window seats: / }).click();
+  await a.getByRole('link', { name: 'See details of Window seats' }).click();
   await expect(a).toHaveURL(new RegExp(`/campus/area/${AREA}$`));
-  await expect(a.getByText('Typical for this time · no recent reports')).toBeVisible();
-  await a.getByRole('link', { name: 'Report this area' }).click();
+  await expect(a.getByRole('heading', { name: 'Window seats · 3/F' })).toBeVisible();
+  await expect(a.locator('.campusx-facts')).toContainText('Last updatedNo recent reports');
+
+  // ── 4. A reports it: Report tab -> Chi Wah pin -> 3/F -> tap the area -> level 5, loud ──
+  await a.getByRole('link', { name: 'Back to Chi Wah' }).click();
+  await a.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Report' }).click();
+  await expect(a.getByRole('heading', { name: 'Tap a building to report' })).toBeVisible();
+  await a.getByTestId('report-pin-chi-wah').click();
+  await a.getByRole('group', { name: 'Floor' }).getByRole('button', { name: '3/F' }).click();
+  await a.getByTestId(`report-area-${AREA}`).click();
+  await expect(a.getByText('Snapped to Window seats')).toBeVisible();
+  await a.getByRole('link', { name: 'Report Window seats' }).click();
   await expect(a).toHaveURL(new RegExp(`/report/${AREA}$`));
-  await a.getByRole('group', { name: 'How crowded is it?' }).getByText('Full', { exact: true }).click();
-  await a.getByRole('group', { name: 'How noisy is it?' }).getByText('Loud', { exact: true }).click();
+  await a.getByRole('radiogroup', { name: 'CROWD LEVEL' }).locator('label').nth(4).click();
+  await expect(a.getByRole('radio', { name: '5 Very busy' })).toBeChecked();
+  await a.getByRole('radiogroup', { name: 'NOISE LEVEL' }).getByText('Loud', { exact: true }).click();
   await a.getByRole('button', { name: 'Submit report · +10 pts' }).click();
 
   await expect(a).toHaveURL(new RegExp(`/report/${AREA}/done$`));
   await expect(a.getByRole('heading', { name: 'Report submitted' })).toBeVisible();
   await expect(a.getByText('+10 points')).toBeVisible();
   await expect(a.locator('.report-points__balance')).toContainText('120 pts');
-  await expect(a.locator('.report-now .ui-crowd')).toHaveText(/5\s*Full/);
 
-  // ── 4. B sees it without reloading: the floor plan turns to 5 Full and the map counts one more report ──
-  await expect(areaOnPlan).toHaveAccessibleName(/^Window seats: 5 Full$/, LIVE);
-  await expect(reportsLine).toContainText(`${reportsBefore + 1} reports in the last 30 min`, LIVE);
+  // ── 5. B sees it without reloading: the zone turns Full and the map counts one more report ──
+  await expect(zone).toHaveAccessibleName(/^Window seats: Full 90%/, LIVE);
+  await expect(reportsLine).toHaveText(new RegExp(`^${reportsBefore + 1} student reports · updated just now$`), LIVE);
 
-  // ── 5. A redeems the café voucher: 120 - 100 = 20 pts, and it is in the Wallet ──
+  // ── 6. A redeems the café voucher: 120 - 100 = 20 pts, and it is in the Wallet ──
   await a.getByRole('link', { name: 'Redeem rewards' }).click();
   await expect(a.getByRole('region', { name: 'Points balance' })).toContainText('120 pts');
   await a.getByRole('link', { name: /Café voucher/ }).click();
-  await a.getByRole('button', { name: 'Redeem for 100 pts' }).click();
+  await a.getByRole('button', { name: 'Confirm redemption · 100 pts' }).click();
   await expect(a.getByRole('heading', { name: 'Reward redeemed' })).toBeVisible();
-  await expect(a.getByText('New balance: 20 pts')).toBeVisible();
+  await expect(a.locator('.report-rows')).toContainText('New balance20 pts');
   const code = (await a.locator('.rewards-voucher__code').innerText()).trim();
   expect(code).toMatch(/^UNIGO-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
 
-  await a.getByRole('link', { name: 'Done' }).click();
-  await expect(a.getByRole('region', { name: 'Points balance' })).toContainText('20 pts');
-  await a.getByRole('button', { name: 'Back' }).click(); // Rewards -> Home
-  await expect(a.getByRole('link', { name: /Wallet/ })).toContainText('1 active');
-  await a.getByRole('link', { name: /Wallet/ }).click();
-  await a.getByRole('link', { name: /Café voucher HK\$20/ }).click();
+  await a.getByRole('main').getByRole('link', { name: 'Wallet' }).click();
   await expect(a.getByRole('heading', { name: 'Show to staff' })).toBeVisible();
   await expect(a.getByRole('img', { name: 'QR code for staff to scan' })).toBeVisible();
   await expect(a.locator('.wallet-pass__code')).toHaveText(code);
 
-  // ── 6. Staff: PIN, type the code, confirm ──
+  // ── 7. Staff: PIN, type the code, confirm ──
   const staff = await staffCtx.newPage();
   watchErrors(staff, 'staff', errors);
   await staff.goto('/staff');
@@ -119,29 +101,33 @@ test('the class demo: report, live update, redeem, staff, offer, guest lock, res
   await staff.getByLabel('Coupon or voucher code').fill(code.toLowerCase());
   await staff.getByRole('button', { name: 'Look up code' }).click();
   await expect(staff.getByRole('heading', { name: 'Café voucher HK$20' })).toBeVisible();
-  await expect(staff.locator('.staff-item')).toContainText('Amy');
+  await expect(staff.locator('.staff-item')).toContainText('Student');
   await staff.getByRole('button', { name: 'Confirm redemption' }).click();
   await expect(staff.locator('.staff-banner--success')).toContainText('Redeemed');
 
-  // ── 7. A's pass flips to Used without a reload ──
-  await expect(a.locator('.wallet-pass__status-title')).toHaveText('Used', LIVE);
+  // ── 8. A's pass flips to the receipt without a reload ──
+  await expect(a.getByRole('heading', { level: 1, name: 'Voucher redeemed' })).toBeVisible(LIVE);
   await expect(a.getByRole('img', { name: 'QR code for staff to scan' })).toHaveCount(0);
 
-  // ── 8. A: Beyond Campus, change the starting point, claim an offer, see it in the Wallet ──
+  // ── 9. A: Beyond Campus, change the starting point, claim an offer, see it in the Wallet ──
   await a.getByRole('link', { name: 'Back to Wallet' }).click();
+  await expect(a.getByRole('heading', { level: 1, name: 'My Wallet' })).toBeVisible();
   await a.getByRole('button', { name: 'Back' }).click(); // Wallet -> Home
   await a.getByRole('link', { name: /Beyond Campus/ }).click();
-  await expect(a.getByRole('button', { name: /Starting point: HKU MTR Exit B1/ })).toBeVisible();
-  const firstWalk = a.locator('.beyond-card__facts span:last-child').first();
-  const walkFromMtr = await firstWalk.innerText();
-  await a.getByRole('button', { name: /Starting point/ }).click();
-  await a.getByRole('dialog', { name: 'Starting point' }).getByRole('button', { name: 'Main Library' }).click();
-  await expect(a.getByRole('button', { name: /Starting point: Main Library/ })).toBeVisible();
-  await expect(firstWalk).not.toHaveText(walkFromMtr);
+  const location = a.getByRole('link', { name: /^Starting point: / });
+  await expect(location).toHaveText(/HKU · Exit B1/);
+  await expect(a.locator('.beyond-item')).toHaveCount(4);
+  const firstWalk = a.locator('.beyond-item__walk').first();
+  const walkFromB1 = await firstWalk.innerText();
+  await location.click();
+  await a.getByRole('link', { name: /^HKU/ }).click();
+  await a.getByRole('button', { name: /^Exit A2/ }).click();
+  await expect(location).toHaveText(/HKU · Exit A2/);
+  await expect(firstWalk).not.toHaveText(walkFromB1);
 
   await a.getByRole('link', { name: 'Student offer: 10% off lunch' }).click();
   await expect(a.getByRole('heading', { name: '10% off weekday lunch' })).toBeVisible();
-  await a.getByRole('button', { name: 'Claim offer · free' }).click();
+  await a.getByRole('button', { name: 'Claim offer' }).click();
   const saved = a.getByRole('dialog', { name: 'Coupon saved to Wallet' });
   await saved.getByRole('link', { name: 'View in Wallet' }).click();
   await expect(a).toHaveURL(/\/wallet\/.+/);
@@ -152,34 +138,51 @@ test('the class demo: report, live update, redeem, staff, offer, guest lock, res
   await expect(walletLists.first()).toContainText('10% off weekday lunch'); // Active
   await expect(walletLists.last()).toContainText('Café voucher HK$20'); // Used & expired
 
-  // ── 9. A guest sees the locked state on Report and Wallet ──
-  await signInByApi(guestCtx, `gus${run}@gmail.com`, 'Gus');
+  // ── 10. A guest (non-HKU email) can browse but sees the locked state on Report and Wallet ──
+  await signIn(guestCtx, `gus${run}@gmail.com`, 'Gus');
   const guest = await guestCtx.newPage();
   watchErrors(guest, 'guest', errors);
   for (const path of ['/report', '/wallet']) {
     await guest.goto(path);
-    await expect(guest.getByRole('heading', { name: 'Verify your HKU email to unlock' })).toBeVisible();
+    await expect(guest.getByRole('heading', { name: LOCKED })).toBeVisible();
   }
-  await guest.goto('/home');
-  await expect(guest.getByRole('link', { name: /Campus Explorer/ })).toBeVisible();
+  await guest.goto('/campus');
+  await expect(guest.locator('.campusx-map__building')).toHaveCount(12);
 
-  // ── 10. /demo: a full reset signs everyone out ──
-  await bMap.goto('/demo');
+  // ── 11. A signs out (Profile) and shows the email + code sign-in on a new account ──
+  await a.getByRole('button', { name: 'Back' }).click(); // Wallet -> Home
+  await a.getByRole('link', { name: 'Open profile' }).click();
+  await a.getByRole('button', { name: 'Sign out' }).click();
+  await a.getByRole('link', { name: 'Get started' }).click();
+  await a.getByLabel('HKU email').fill(`amy${run}@connect.hku.hk`);
+  await a.getByRole('button', { name: 'Continue' }).click();
+  await expect(a.getByRole('region', { name: 'Simulated email' })).toBeVisible();
+  await a.getByRole('button', { name: 'Use this code' }).click();
+  await a.getByRole('button', { name: 'Verify email' }).click();
+  await a.getByLabel('Display name').fill('Amy');
+  await a.getByRole('button', { name: 'Start exploring' }).click();
+  await expect(a).toHaveURL(/\/home$/);
+  expect(await balanceOf(a)).toBe(110);
+  await a.getByRole('link', { name: 'Open profile' }).click();
+  await expect(a.getByRole('heading', { name: 'Amy' })).toBeVisible();
+
+  // ── 12. Profile -> Demo tools: a full reset removes every account; A is back on Welcome ──
+  await bMap.goto('/profile');
+  await bMap.getByRole('link', { name: 'Demo tools' }).click();
   await bMap.getByRole('button', { name: 'Reset demo data' }).click();
   const confirm = bMap.getByRole('dialog', { name: 'Reset demo data?' });
   await confirm.getByRole('checkbox', { name: /Keep accounts signed in/ }).uncheck();
   await confirm.getByRole('button', { name: 'Reset now' }).click();
   await expect(confirm).toHaveCount(0);
 
-  for (const page of [a, bFloor, guest]) {
-    await expect(page.getByRole('link', { name: 'Get started' })).toBeVisible(LIVE);
-    await expect(page).toHaveURL(/\/$/);
-  }
-  const info = (await (await studentCtx.request.get('/api/demo/info')).json()) as { counts: { users: number; walletItems: number } };
-  expect(info.counts).toMatchObject({ users: 0, walletItems: 0 });
+  // A signed out earlier, so this browser shows Welcome instead of entering automatically again.
+  await expect(a.getByRole('link', { name: 'Get started' })).toBeVisible(LIVE);
+  await expect(a).toHaveURL(/\/$/);
+  const info = (await (await studentCtx.request.get('/api/demo/info')).json()) as { counts: { walletItems: number } };
+  expect(info.counts.walletItems).toBe(0);
+  expect(((await (await studentCtx.request.get('/api/me')).json()) as { user: unknown }).user).toBeNull();
 
-  // A 401 from a screen that was refetching at the moment of the reset is expected; nothing else is.
-  expect(errors.filter((e) => !e.includes('401'))).toEqual([]);
+  expect(errors).toEqual([]);
 
   for (const context of [studentCtx, observerCtx, staffCtx, guestCtx]) await context.close();
 });

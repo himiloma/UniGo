@@ -1,0 +1,262 @@
+/* Shared look of the "Vote & Rewards" prototype pages (Figma "UniGo · Components": Button, Chip, List Row, Header).
+   Values are the prototype's own; these pages do not follow the app-wide tokens. */
+.report-page {
+  --vr-text: rgba(0, 0, 0, 0.9);
+  --vr-text-2: rgba(0, 0, 0, 0.5);
+  --vr-border: #e6e6e6;
+  --vr-bg-2: #f5f5f5;
+  --vr-brand: #12b76a;
+  --vr-brand-strong: #067647;
+  --vr-brand-soft: #e7f8ef;
+  --vr-points-soft: #fef0c7;
+  --vr-points-strong: #b54708;
+  --vr-crowd-1: #12b76a;
+  --vr-crowd-2: #84cc16;
+  --vr-crowd-3: #eab308;
+  --vr-crowd-4: #f97316;
+  --vr-crowd-5: #ef4444;
+  --vr-crowd-1-soft: #e7f8ef;
+  --vr-crowd-2-soft: #f1fadc;
+  --vr-crowd-3-soft: #fef7d6;
+  --vr-crowd-4-soft: #ffeddc;
+  --vr-crowd-5-soft: #fee4e2;
+  --vr-crowd-1-strong: #067647;
+  --vr-crowd-2-strong: #3f6212;
+  --vr-crowd-3-strong: #b54708;
+  --vr-crowd-4-strong: #c4320a;
+  --vr-crowd-5-strong: #b42318;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100%;
+  background: #fff;
+  color: var(--vr-text);
+  line-height: normal;
+}
+.report-page a:hover {
+  text-decoration: none;
+}
+.report-page :focus-visible {
+  outline-color: var(--vr-brand-strong);
+}
+
+/* ── Header ── */
+.report-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+  height: 42px;
+  padding-top: env(safe-area-inset-top);
+  background: #fff;
+  box-shadow: 0 0.5px 0 #e6e6e6;
+}
+.report-header__back {
+  position: absolute;
+  bottom: 0;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+.report-header__title {
+  max-width: calc(100% - 120px);
+  overflow: hidden;
+  color: #000;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.34px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-page__body {
+  flex: 1;
+  min-width: 0;
+}
+.report-page__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
+  background: #fff;
+}
+
+/* ── Button ── */
+.report-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: pre;
+  text-decoration: none;
+}
+.report-btn--primary {
+  background: var(--vr-brand);
+  color: #fff;
+  filter: drop-shadow(0 4px 6px rgba(18, 183, 106, 0.28));
+}
+.report-btn--primary:active:not(:disabled) {
+  background: #0fa35e;
+}
+.report-btn--secondary {
+  background: var(--vr-bg-2);
+  color: var(--vr-text);
+}
+.report-btn--secondary:active {
+  background: #ebebeb;
+}
+.report-btn:disabled {
+  opacity: 0.35;
+}
+.report-btn.is-loading {
+  opacity: 0.7;
+}
+
+/* ── Chip ── */
+.report-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border: 1px solid var(--vr-border);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--vr-text);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.report-chip.is-selected {
+  border-color: var(--vr-brand);
+  background: var(--vr-brand);
+  color: #fff;
+}
+
+.report-rowchevron {
+  flex: none;
+  width: 7px;
+  height: 14px;
+}
+
+/* ── Result layout (submitted / not accepted / redeemed / unable to redeem) ── */
+.report-result {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+  padding: 40px 16px 24px;
+}
+.report-result__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 36px;
+}
+.report-result__icon--success {
+  background: var(--vr-brand);
+  box-shadow: 0 8px 20px rgba(18, 183, 106, 0.3);
+}
+.report-result__icon--warning {
+  background: var(--vr-points-soft);
+}
+.report-result__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  text-align: center;
+}
+.report-result__title {
+  font-size: 20px;
+  font-weight: 600;
+}
+.report-result__message {
+  color: var(--vr-text-2);
+  font-size: 14px;
+}
+.report-result__message a {
+  color: inherit;
+}
+
+/* ── Summary card: label/value rows with a divider before the total ── */
+.report-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--vr-border);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+}
+.report-rows--grey {
+  border: 0;
+  background: var(--vr-bg-2);
+}
+.report-rows__row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.report-rows__row dt {
+  color: var(--vr-text-2);
+}
+.report-rows__row dd {
+  margin: 0;
+  text-align: right;
+}
+.report-rows__row--total {
+  padding-top: 12px;
+  border-top: 1px solid var(--vr-border);
+}
+.report-rows--grey .report-rows__row--total {
+  padding-top: 0;
+  border-top: 0;
+}
+.report-rows__row--total dt {
+  color: var(--vr-text);
+  font-weight: 500;
+}
+.report-rows__row--total dd {
+  font-weight: 600;
+}
+.report-rows__good {
+  color: var(--vr-brand-strong);
+}
+.report-rows__short {
+  color: var(--vr-points-strong);
+}
+
+/* Loading and error states inside the shell */
+.report-state {
+  padding: 16px;
+}

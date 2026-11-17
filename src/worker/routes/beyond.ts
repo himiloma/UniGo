@@ -2,12 +2,13 @@
 import { Hono } from 'hono';
 import { haversineMetres } from '../../shared/geo';
 import type {
-  ClaimOfferResponse, OfferResponse, OffersResponse, PlaceDetailResponse, PlacesResponse, PlacesTab, StartingPoint,
+  ClaimOfferResponse, OfferResponse, OffersResponse, PlaceDetailResponse, PlacesResponse, PlacesTab, PlaceType, PriceBand, PriceFilter,
+  StartingPoint,
 } from '../../shared/types';
-import { defaultStartingPoint, findOffer, findPlace, findStartingPoint, offers, places } from '../catalog';
+import { defaultStartingPoint, findOffer, findPlace, findStartingPoint, offers, places as catalogPlaces } from '../catalog';
 import { bumpVersion } from '../db';
 import { ApiError, badRequest, notFound, requireHku, requireUser, type AppEnv, type Ctx } from '../http';
-import { findClaim, offerEndsAt, offerView, placeDetail, placeSummary } from '../places';
+import { findClaim, offerEndsAt, offerView, placeDetail, placeSummary, type SeedPlace } from '../places';
 import { createWalletItem } from '../walletItems';
 
 export const beyond = new Hono<AppEnv>();
@@ -15,6 +16,22 @@ export const beyond = new Hono<AppEnv>();
 const TABS: readonly PlacesTab[] = ['all', 'food', 'study'];
 const MAX_WALKS = [5, 10, 15];
 const BUDGETS = [50, 100, 200];
+const TYPES: readonly PlaceType[] = ['restaurant', 'cafe', 'drinks', 'library'];
+const PRICES: Record<PriceFilter, (band: PriceBand) => boolean> = {
+  free: (band) => band.max === 0,
+  le50: (band) => band.max <= 50,
+  '51-100': (band) => band.min >= 51 && band.max <= 100,
+  '101-200': (band) => band.min >= 101 && band.max <= 200,
+};
+const places = catalogPlaces as SeedPlace[];
+
+/** Optional query param restricted to a fixed set of words. */
+function word<T extends string>(c: Ctx, name: string, allowed: readonly T[]): T | null {
+  const raw = c.req.query(name);
+  if (raw === undefined || raw === '') return null;
+  if (!allowed.includes(raw as T)) throw badRequest(`${name} must be one of ${allowed.join(', ')}`);
+  return raw as T;
+}
 
 /** Optional numeric query param restricted to a fixed set of values. */
 function choice(c: Ctx, name: string, allowed: number[]): number | null {
@@ -53,6 +70,8 @@ beyond.get('/beyond/places', (c) => {
   const offerOnly = flag(c, 'offer');
   const wifi = flag(c, 'wifi');
   const power = flag(c, 'power');
+  const type = word(c, 'type', TYPES);
+  const price = word(c, 'price', Object.keys(PRICES) as PriceFilter[]);
   const from = startingPointFor(c, user.startingPointId);
 
   const matches = places
@@ -62,9 +81,14 @@ beyond.get('/beyond/places', (c) => {
     .filter((p) => !offerOnly || (p.offerId !== null && findOffer(p.offerId) !== undefined))
     .filter((p) => !wifi || p.wifi)
     .filter((p) => !power || p.powerOutlets)
-    .map((p) => ({ metres: haversineMetres(from, p), summary: placeSummary(p, from, c.var.now) }))
+    .filter((p) => price === null || PRICES[price](p.priceBand))
+    .map((p, order) => ({ order, metres: haversineMetres(from, p), summary: placeSummary(p, from, c.var.now) }))
+    .filter((p) => type === null || p.summary.placeType === type)
     .filter((p) => maxWalk === null || p.summary.walk.minutes <= maxWalk)
-    .sort((a, b) => a.metres - b.metres || a.summary.name.localeCompare(b.summary.name));
+    // Promoted places lead in catalogue order; the rest follow nearest first.
+    .sort((a, b) =>
+      Number(b.summary.promoted) - Number(a.summary.promoted)
+      || (a.summary.promoted ? a.order - b.order : a.metres - b.metres || a.summary.name.localeCompare(b.summary.name)));
 
   return c.json<PlacesResponse>({ places: matches.map((m) => m.summary), startingPoint: from });
 });

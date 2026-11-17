@@ -15,19 +15,34 @@ interface Session {
 
 const SessionContext = createContext<Session | null>(null);
 
+/** Set by Sign out (and by tests): show Welcome and the email sign-in instead of entering automatically. */
+const MANUAL_KEY = 'unigo.manualSignIn';
+function manualSignIn(): boolean {
+  try { return localStorage.getItem(MANUAL_KEY) === '1'; } catch { return false; }
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
-    api.me
-      .get()
-      .then((res) => !cancelled && setUser(res.user))
+    // Visitors go straight to Home on a fresh demo account; the sign-in screens are only shown
+    // after an explicit Sign out (which sets MANUAL_KEY), so the email + code flow can still be demoed.
+    const enter = async (): Promise<User | null> => {
+      const me = await api.me.get();
+      if (me.user || manualSignIn()) return me.user;
+      return (await api.auth.demo()).user;
+    };
+    enter()
+      .then((u) => !cancelled && setUser(u))
       .catch(() => undefined) // offline: treated as signed out; Welcome still renders
       .finally(() => !cancelled && setLoading(false));
-    // Any 401 (e.g. after a demo reset deleted the account) signs the UI out.
-    setUnauthenticatedHandler(() => setUser(null));
+    // Any 401 (e.g. after a demo reset deleted the account) starts a new demo account, or signs the UI out.
+    setUnauthenticatedHandler(() => {
+      if (manualSignIn()) return setUser(null);
+      api.auth.demo().then((res) => !cancelled && setUser(res.user)).catch(() => !cancelled && setUser(null));
+    });
     return () => {
       cancelled = true;
       setUnauthenticatedHandler(null);
@@ -35,6 +50,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    try { localStorage.setItem(MANUAL_KEY, '1'); } catch { /* private mode */ }
     await api.auth.signOut().catch(() => undefined);
     setUser(null);
   }, []);

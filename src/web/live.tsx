@@ -38,8 +38,12 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           const seen = userIdRef.current;
           api.me
             .get()
-            .then((me) => {
-              if (userIdRef.current === seen && me.user?.id !== seen) setUser(me.user);
+            .then(async (me) => {
+              if (userIdRef.current !== seen || me.user?.id === seen) return;
+              // After a demo reset an automatic visitor gets a fresh account instead of the Welcome screen.
+              let manual = false;
+              try { manual = localStorage.getItem('unigo.manualSignIn') === '1'; } catch { /* private mode */ }
+              setUser(me.user ?? (manual ? null : (await api.auth.demo()).user));
             })
             .catch(() => undefined);
         }

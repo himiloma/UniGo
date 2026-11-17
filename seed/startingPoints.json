@@ -25,11 +25,27 @@
   },
   {
     "default": false,
+    "id": "hku-mtr-a1",
+    "name": "HKU MTR Exit A1",
+    "group": "mtr",
+    "lat": 22.28405,
+    "lng": 114.1364,
+    "area": "hku",
+    "areaName": "HKU",
+    "exit": "A1",
+    "exitNote": "Pok Fu Lam Road · St. Paul’s College"
+  },
+  {
+    "default": false,
     "id": "hku-mtr-a2",
     "name": "HKU MTR Exit A2",
     "group": "mtr",
     "lat": 22.28372,
-    "lng": 114.1357
+    "lng": 114.1357,
+    "area": "hku",
+    "areaName": "HKU",
+    "exit": "A2",
+    "exitNote": "HKU Main Campus · University Street"
   },
   {
     "default": true,
@@ -37,7 +53,23 @@
     "name": "HKU MTR Exit B1",
     "group": "mtr",
     "lat": 22.286,
-    "lng": 114.13545
+    "lng": 114.13545,
+    "area": "hku",
+    "areaName": "HKU",
+    "exit": "B1",
+    "exitNote": "Shek Tong Tsui Municipal Services Building"
+  },
+  {
+    "default": false,
+    "id": "hku-mtr-b2",
+    "name": "HKU MTR Exit B2",
+    "group": "mtr",
+    "lat": 22.2856,
+    "lng": 114.1348,
+    "area": "hku",
+    "areaName": "HKU",
+    "exit": "B2",
+    "exitNote": "South Lane · JEN Hong Kong"
   },
   {
     "default": false,
@@ -45,7 +77,23 @@
     "name": "HKU MTR Exit C1",
     "group": "mtr",
     "lat": 22.28318,
-    "lng": 114.13372
+    "lng": 114.13372,
+    "area": "hku",
+    "areaName": "HKU",
+    "exit": "C1",
+    "exitNote": "Centennial Campus · Chi Wah Learning Commons"
+  },
+  {
+    "default": false,
+    "id": "hku-mtr-c2",
+    "name": "HKU MTR Exit C2",
+    "group": "mtr",
+    "lat": 22.2853,
+    "lng": 114.1329,
+    "area": "hku",
+    "areaName": "HKU",
+    "exit": "C2",
+    "exitNote": "Belcher’s Street · The Westwood"
   },
   {
     "default": false,
@@ -53,7 +101,11 @@
     "name": "Sai Ying Pun MTR Exit B1",
     "group": "mtr",
     "lat": 22.2864,
-    "lng": 114.1423
+    "lng": 114.1423,
+    "area": "sai-ying-pun",
+    "areaName": "Sai Ying Pun",
+    "exit": "B1",
+    "exitNote": "First Street"
   },
   {
     "default": false,
@@ -61,6 +113,10 @@
     "name": "Kennedy Town MTR Exit A",
     "group": "mtr",
     "lat": 22.2815,
-    "lng": 114.1289
+    "lng": 114.1289,
+    "area": "kennedy-town",
+    "areaName": "Kennedy Town",
+    "exit": "A",
+    "exitNote": "Smithfield · Rock Hill Street"
   }
 ]

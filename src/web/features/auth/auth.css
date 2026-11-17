@@ -1,227 +1,449 @@
-/* Welcome, sign-in, verify, setup. Class prefix: auth */
+/* Welcome, sign-in, verify and profile setup, measured from the prototype frames (402 x 874, minus the 54px status bar). */
 
-/* ── Welcome ── */
-.auth-welcome {
+.auth-screen {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 0 var(--gutter);
-  background: var(--c-welcome);
+  background: #fff;
+  color: #000;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', var(--font);
 }
-.auth-welcome__main {
+.auth-screen--welcome {
+  background: #dce9e2;
+}
+/* One prototype frame: bottom-anchored elements sit where she drew them on an 820px tall screen. */
+.auth-screen__frame {
+  position: relative;
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 16px;
-  padding: 24px 0 32px;
+  min-height: min(100dvh, 820px);
+  padding: 0 28px;
 }
-/* Stacked logo, centred in the space above the headline (prototype L01). */
+
+/* ── Shared pieces ── */
+.auth-back {
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  width: 44px;
+  height: 44px;
+  margin: 28px 0 0 -11px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+}
+
+.auth-title {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 39px;
+  letter-spacing: -0.7px;
+  color: #000;
+}
+.auth-subtitle {
+  font-size: 17px;
+  line-height: 24px;
+  color: #6e7974;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+.auth-label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 19px;
+  color: #000;
+}
+.auth-input {
+  width: 100%;
+  height: 58px;
+  margin-top: 11px;
+  padding: 0 15px;
+  border: 1px solid #cbd4ce;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 16px;
+  line-height: 22px;
+  color: #000;
+  outline: none;
+}
+.auth-input::placeholder {
+  color: #8d9691;
+  opacity: 1;
+}
+.auth-input:focus,
+.auth-input.is-filled {
+  padding: 0 14.6px;
+  border: 1.4px solid #007c6e;
+}
+.auth-input:focus-visible {
+  outline: none;
+}
+.auth-input.has-error {
+  border-color: var(--c-danger);
+}
+.auth-error {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--c-danger);
+}
+
+.auth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #007c6e;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #fff;
+  text-align: center;
+}
+.auth-btn:hover {
+  text-decoration: none;
+}
+.auth-btn:active {
+  background: #00695f;
+}
+.auth-btn:disabled {
+  background: #d7dfd9;
+  color: #79867e;
+}
+
+/* ── 01 Welcome ── */
 .auth-welcome__logo {
   display: flex;
-  flex: 1;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  min-height: 240px;
-  padding-top: 8%;
-}
-.auth-welcome__logo img {
-  display: block;
-  height: auto;
+  gap: 12.4px;
+  margin-top: 180px;
 }
 .auth-welcome__headline {
-  font-size: 2.5rem;
+  margin-top: auto;
+  padding-top: 48px;
+  font-size: 40px;
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  line-height: 45px;
+  letter-spacing: -1.2px;
+  color: #182a24;
 }
-.auth-welcome__lead {
-  max-width: 320px;
-  font-size: var(--fs-17);
-  color: #3f4f49;
-}
-.auth-welcome__footer {
-  padding-bottom: calc(24px + env(safe-area-inset-bottom));
-}
-.auth-welcome__about {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  margin-top: 4px;
-  font-size: var(--fs-14);
-  font-weight: 500;
-}
-.auth-welcome__about a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 12px;
-  color: var(--c-brand-pressed);
+.auth-welcome .auth-btn {
+  margin: 97px 0 48px;
 }
 
-/* ── Sign-in / verify / setup ── */
-.auth .ui-page__body {
+/* ── 02 / 03 Sign in ── */
+.auth-signin__symbol {
+  margin-top: 23px;
+}
+.auth-signin__head {
+  min-height: 120px;
+  margin-top: 35.6px;
+}
+.auth-signin__head .auth-subtitle {
+  margin-top: 15px;
+}
+/* Wraps before "email." as drawn. */
+.auth-signin--other .auth-subtitle {
+  max-width: 318px;
+  margin-top: 13px;
+}
+.auth-signin__continue {
+  margin-top: 29px;
+}
+.auth-signin__hint {
+  min-height: 88px;
+  padding-top: 15px;
+  font-size: 13px;
+  line-height: 19px;
+  color: #6e7974;
+}
+.auth-signin__hint p {
+  max-width: 312px;
+}
+.auth-switch {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6e7974;
 }
-.auth__symbol {
-  margin: 8px 0 28px;
-}
-.auth__title {
-  font-size: var(--fs-32);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-}
-.auth__title--after-mail {
-  margin-top: 28px;
-}
-.auth__title--setup {
-  margin-top: 12px;
-}
-.auth__subtitle {
-  margin-top: 10px;
-  font-size: var(--fs-17);
-  color: var(--c-text-2);
-}
-.auth__email {
-  color: var(--c-ink);
+.auth-switch__btn {
+  width: 190px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid #cbd4ce;
+  border-radius: 21px;
+  background: #fafbf9;
+  font-size: 14px;
   font-weight: 500;
+  line-height: 20px;
+  color: #000;
+}
+.auth-legal {
+  margin-top: auto;
+  padding: 40px 0 56px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #6e7974;
+  text-align: center;
+}
+.auth-legal a {
+  font-weight: 500;
+  color: #000;
+  text-decoration: none;
+}
+
+/* ── 04 / 05 Verify ── */
+/* The notification that "delivers" the simulated code; tapping it types the code. */
+.auth-mail {
+  position: absolute;
+  top: 16px;
+  right: 10px;
+  left: 10px;
+  z-index: 2;
+}
+.auth-mail__use {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 112px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #eef0ee;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.13);
+  color: #000;
+  text-align: left;
+}
+.auth-mail__use > * {
+  position: absolute;
+  white-space: nowrap;
+}
+.auth-mail__app {
+  top: 13px;
+  left: -2px;
+  width: 61px;
+  height: 41px;
+  max-width: none;
+  object-fit: cover;
+}
+.auth-mail__sender {
+  top: 15px;
+  left: 54px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.auth-mail__source {
+  top: 38px;
+  left: 54px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #6e7974;
+}
+.auth-mail__time {
+  top: 18px;
+  right: 18px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #6e7974;
+}
+.auth-mail__subject {
+  top: 63px;
+  left: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.auth-mail__body {
+  top: 83px;
+  left: 14px;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.auth-verify__title {
+  margin-top: 80px;
+  line-height: 40px;
+}
+.auth-verify__sent,
+.auth-verify__email {
+  font-size: 16px;
+  line-height: 22px;
+}
+.auth-verify__sent {
+  margin-top: 15px;
+  color: #6e7974;
+}
+.auth-verify__email {
+  margin-top: 4px;
+  font-weight: 500;
+  color: #000;
   overflow-wrap: anywhere;
 }
-.auth__change {
-  margin-top: 2px;
-  font-size: var(--fs-14);
+.auth-verify__change {
+  margin: 7px 0 27px;
+  font-size: 13px;
   font-weight: 500;
+  line-height: 18px;
 }
-.auth__change a,
-.auth__link-btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
+.auth-verify__change a {
+  color: #007c6e;
 }
-.auth__link-btn {
+
+.auth-code {
+  position: relative;
+}
+.auth-code__boxes {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 8px;
+}
+.auth-code__box {
+  position: relative;
+  height: 58px;
+  padding-top: 14px;
+  border: 1px solid #cbd4ce;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 30px;
+  font-variant-numeric: tabular-nums;
+  color: #000;
+  text-align: center;
+}
+/* The real input covers the boxes; its own text is invisible. */
+.auth-code__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  outline: none;
+}
+.auth-code__input:focus + .auth-code__boxes .is-current {
+  padding-top: 13.5px;
+  border: 1.5px solid #007c6e;
+}
+.auth-code__input:focus + .auth-code__boxes .is-current::after {
+  content: '';
+  position: absolute;
+  top: 15.5px;
+  left: 50%;
+  width: 1.5px;
+  height: 24px;
+  margin-left: -1.5px;
+  background: #007c6e;
+  animation: auth-caret 1.1s steps(1) infinite;
+}
+@keyframes auth-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.auth-code.has-error .auth-code__box {
+  border-color: var(--c-danger);
+}
+
+.auth-resend {
+  display: grid;
+  grid-template-columns: 129px 1fr;
+  margin: 28px 0 41px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6e7974;
+}
+.auth-resend__wait {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.auth-resend__btn {
+  justify-self: start;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--c-brand);
-  font-weight: 600;
-}
-.auth__form {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin-top: 32px;
-}
-.auth__change + .auth__form {
-  margin-top: 12px;
-}
-.auth__resend {
-  margin-top: -12px;
-  font-size: var(--fs-14);
-  color: var(--c-text-2);
-}
-.auth__resend-wait {
-  font-variant-numeric: tabular-nums;
-}
-.auth__switch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin-top: 56px;
-  font-size: var(--fs-15);
-  color: var(--c-text-2);
-}
-.auth__legal {
-  margin-top: auto;
-  padding-top: 40px;
-  font-size: var(--fs-12);
-  color: var(--c-text-2);
-  text-align: center;
-}
-.auth__legal a {
-  display: block;
-  padding: 4px 0 8px;
-  color: var(--c-ink);
   font-weight: 500;
+  line-height: 20px;
+  color: #007c6e;
+}
+.auth-resend__btn:disabled {
+  color: #6e7974;
+}
+.auth-verify .auth-form {
+  padding-bottom: 32px;
 }
 
-/* ── The "Simulated email" banner on Verify ── */
-.auth-mail {
-  padding: 14px 16px 6px;
-  border: 1px solid var(--c-hairline);
-  border-radius: var(--radius-card);
-  background: var(--c-surface);
+/* ── 06 Set up your profile ── */
+.auth-setup__title {
+  margin-top: 18px;
 }
-.auth-mail__head {
+.auth-setup .auth-subtitle {
+  margin-top: 15px;
+}
+.auth-photo {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.auth-mail__tag {
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--c-warning-tint);
-  font-size: var(--fs-12);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-.auth-mail__meta {
-  font-size: var(--fs-12);
-  color: var(--c-text-2);
-}
-.auth-mail__subject {
-  margin-top: 10px;
-  font-size: var(--fs-15);
-  font-weight: 600;
-}
-.auth-mail__body {
-  margin-top: 2px;
-  font-size: var(--fs-15);
-}
-.auth-mail__code {
-  font-size: var(--fs-17);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-}
-.auth-mail__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
-  font-size: var(--fs-12);
-  color: var(--c-text-2);
-}
-.auth-mail__use {
-  min-height: var(--tap);
-  padding: 0 4px;
+  align-self: center;
+  gap: 10px;
+  margin-top: 27px;
+  padding: 0;
   border: 0;
   background: none;
-  color: var(--c-brand);
-  font-size: var(--fs-14);
-  font-weight: 600;
+  cursor: default;
 }
-
-/* ── Setup avatar ── */
-.auth-avatar {
+.auth-photo__avatar {
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
-  margin-top: 28px;
+  width: 88px;
+  height: 88px;
   border-radius: 50%;
-  background: var(--c-brand-tint);
-  color: var(--c-brand);
-  font-size: var(--fs-28);
+  background: #eaf6f2;
+  font-family: Poppins, var(--font);
+  font-size: 28px;
   font-weight: 600;
+  line-height: 36px;
+  color: #087f75;
 }
-.auth-avatar + .auth__form {
-  margin-top: 24px;
+.auth-photo__label {
+  font-size: 12px;
+  line-height: 18px;
+  color: #087f75;
+}
+.auth-setup__form {
+  flex: 1;
+  margin-top: 18px;
+}
+.auth-setup__label {
+  margin-top: 18px;
+}
+.auth-setup__birthday::placeholder {
+  color: #666e6b;
+}
+.auth-setup__gap {
+  flex: 1;
+  min-height: 24px;
+}
+.auth-setup__submit {
+  margin-bottom: 64px;
 }

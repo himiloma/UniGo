@@ -1,0 +1,701 @@
+/* Beyond Campus — frame, Explore, list cards, Set location, Filters, Search.
+   Values are taken from the "Beyond Campus" Figma frames (402px wide). The place screens use
+   beyond-place.css, the offer screen offer.css and the wallet screens wallet/wallet.css. */
+
+/* ── Screen frame ── */
+.beyond-pg {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100%;
+  background: #fff;
+  color: #151a19;
+  line-height: normal;
+}
+.beyond-pg a:hover {
+  text-decoration: none;
+}
+.beyond-pg p,
+.beyond-pg h1,
+.beyond-pg h2,
+.beyond-pg ul {
+  margin: 0;
+}
+.beyond-pg ul {
+  padding: 0;
+  list-style: none;
+}
+.beyond-pg__main {
+  flex: 1;
+}
+.beyond-pg__top {
+  position: relative;
+  flex: none;
+  height: 66px;
+  padding-top: env(safe-area-inset-top);
+}
+.beyond-pg__back {
+  position: absolute;
+  top: 13px;
+  left: 12px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.beyond-pg__back img {
+  width: 48px;
+  height: 48px;
+  max-width: none;
+}
+.beyond-pg__title {
+  position: absolute;
+  top: 26px;
+  left: 65px;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.beyond-pg__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: none;
+  padding: 18px 24px calc(18px + env(safe-area-inset-bottom));
+  background: #fff;
+}
+.beyond-pg__footer--line {
+  border-top: 1px solid #e0e6e2;
+}
+.beyond-pg__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px;
+  padding: 0;
+  background: #007c70;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: pre;
+}
+.beyond-pg__status {
+  padding: 24px;
+}
+.beyond-pg .beyond-photo--empty {
+  display: grid;
+  place-items: center;
+  background: #e7f4ef;
+  color: #007c70;
+}
+.beyond-pg__empty {
+  padding: 40px 24px;
+  text-align: center;
+}
+.beyond-pg__empty-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+.beyond-pg__empty-text {
+  margin-top: 8px !important;
+  color: #56645f;
+  font-size: 14px;
+}
+
+/* ── Explore ── */
+.beyond-explore__top {
+  position: relative;
+  flex: none;
+  height: 71px;
+}
+.beyond-explore__back {
+  position: absolute;
+  top: 20px;
+  left: 8px;
+  width: 44px;
+  height: 45px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.beyond-explore__back img {
+  width: 44px;
+  height: 45px;
+  max-width: none;
+}
+.beyond-explore__title {
+  position: absolute;
+  top: 23px;
+  left: 59px;
+  font-size: 35px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.beyond-explore__location,
+.beyond-explore__search {
+  position: relative;
+  display: block;
+  flex: none;
+  height: 42px;
+  background: #f2f5f3;
+  border-radius: 12px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.beyond-explore__location {
+  margin: 0 25px 0 23px;
+  color: #151a19;
+  font-weight: 600;
+}
+.beyond-explore__location-pin {
+  position: absolute;
+  top: 10.25px;
+  left: 12.25px;
+}
+.beyond-explore__location-text,
+.beyond-explore__search-text {
+  position: absolute;
+  top: 11px;
+  right: 40px;
+  left: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.beyond-explore__location-fwd {
+  position: absolute;
+  top: 14.4px;
+  right: 15.7px;
+}
+.beyond-explore__search {
+  margin: 11px 24px 0;
+  color: #57655e;
+  font-weight: 400;
+}
+.beyond-explore__search-icon {
+  position: absolute;
+  top: 11.15px;
+  left: 12.15px;
+}
+.beyond-explore__bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  height: 46px;
+  margin-top: 13px;
+  padding-left: 23px;
+  border-bottom: 1px solid #e0e6e2;
+}
+.beyond-explore__tab {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  height: 45px;
+  padding: 10px 0 0;
+  background: none;
+  border: 0;
+  color: #151a19;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.beyond-explore__tab-label {
+  position: relative;
+  display: block;
+  height: 30px;
+  line-height: 17px;
+}
+.beyond-explore__tab[aria-selected='true'] .beyond-explore__tab-label::after {
+  position: absolute;
+  top: 27px;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: #007c70;
+  border-radius: 1px;
+  content: '';
+}
+.beyond-explore__filters {
+  position: absolute;
+  top: 1px;
+  right: 25px;
+  width: 74px;
+  height: 38px;
+  padding: 9px 0 0 14px;
+  background: #edf3f0;
+  border-radius: 18px;
+  color: #007c70;
+  font-size: 14px;
+  font-weight: 600;
+}
+.beyond-explore__results.is-stale {
+  opacity: 0.6;
+}
+.beyond-explore__meta {
+  position: relative;
+  display: flex;
+  height: 42px;
+  margin-top: 2px !important;
+  padding: 15px 24px 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.beyond-explore__count {
+  font-weight: 600;
+}
+.beyond-explore__unit {
+  margin-left: 10px;
+  color: #56645f;
+  font-weight: 500;
+}
+.beyond-explore__sort {
+  margin-left: auto;
+  color: #56645f;
+  font-size: 12px;
+}
+
+/* ── List card (Explore, Search) ── */
+.beyond-item {
+  position: relative;
+  height: 153px;
+  white-space: nowrap;
+}
+.beyond-item--offer {
+  height: 154px;
+}
+.beyond-item--promoted.beyond-item--offer {
+  height: 173px;
+}
+.beyond-item::after {
+  position: absolute;
+  right: 24px;
+  bottom: 0;
+  left: 24px;
+  height: 1px;
+  background: #e0e6e2;
+  content: '';
+}
+.beyond-item__photo {
+  position: absolute;
+  top: 15px;
+  left: 24px;
+  width: 99px;
+  height: 109px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.beyond-item > p,
+.beyond-item__name,
+.beyond-item__offer {
+  position: absolute;
+  left: 137px;
+  z-index: 1;
+}
+.beyond-item__promoted {
+  top: 15px;
+  color: #56645f;
+  font-size: 11px;
+  font-weight: 600;
+}
+.beyond-item__name {
+  top: 15px;
+  right: 21px;
+  overflow: hidden;
+  color: #151a19;
+  font-size: 19px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+/* The name link covers the whole card; the texts above it let clicks through. */
+.beyond-item__link {
+  position: absolute;
+  inset: 0;
+}
+.beyond-item > p,
+.beyond-item__photo {
+  pointer-events: none;
+}
+.beyond-item__category {
+  top: 40px;
+  color: #56645f;
+  font-size: 13px;
+}
+.beyond-item__price {
+  top: 60px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.beyond-item > .beyond-item__walk {
+  top: 60px;
+  left: 240px;
+  color: #56645f;
+  font-size: 13px;
+}
+.beyond-item__hours {
+  top: 82px;
+  color: #56645f;
+  font-size: 11px;
+}
+.beyond-item__offer {
+  top: 104px;
+  right: 34px;
+  z-index: 1;
+  height: 37px;
+  padding: 10px 30px 0 11px;
+  overflow: hidden;
+  background: #e7f4ef;
+  border-radius: 8px;
+  color: #007c70;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.beyond-item__offer img {
+  position: absolute;
+  top: 11.4px;
+  right: 13.7px;
+}
+.beyond-item--promoted .beyond-item__name { top: 34px; }
+.beyond-item--promoted .beyond-item__category { top: 59px; }
+.beyond-item--promoted .beyond-item__price,
+.beyond-item--promoted > .beyond-item__walk { top: 79px; }
+.beyond-item--promoted .beyond-item__hours { top: 101px; }
+.beyond-item--promoted .beyond-item__offer { top: 123px; }
+
+/* ── Set location / Choose a station exit ── */
+.beyond-loc__title {
+  margin: 12px 24px 0 !important;
+  font-size: 32px;
+  font-weight: 700;
+}
+.beyond-loc__title--exit {
+  margin-top: 13px !important;
+  font-size: 30px;
+}
+.beyond-loc__lead {
+  margin: 9px 24px 0 !important;
+  color: #56645f;
+  font-size: 16px;
+}
+.beyond-loc__area {
+  margin: 16px 24px 0 !important;
+  color: #007c70;
+  font-size: 17px;
+  font-weight: 500;
+}
+.beyond-loc__note {
+  margin: 16px 24px 0 !important;
+  color: #56645f;
+  font-size: 13px;
+  font-weight: 500;
+}
+.beyond-loc__heading {
+  margin: 49px 24px 0 !important;
+  font-size: 19px;
+  font-weight: 600;
+}
+.beyond-loc__list {
+  margin: 21px 24px 0 !important;
+}
+.beyond-loc__list--current {
+  margin-top: 31px !important;
+}
+.beyond-loc__list--exits {
+  margin-top: 43px !important;
+}
+.beyond-loc__list li + li {
+  margin-top: 4px;
+}
+.beyond-loc__list--exits li + li {
+  margin-top: 5px;
+}
+.beyond-loc__row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  height: 72px;
+  padding: 9px 30px 0 0;
+  background: url('/assets/beyond/fwd-dark.svg') no-repeat right 8.7px top 24.4px;
+  border: 0;
+  border-bottom: 1px solid #e0e6e2;
+  color: #151a19;
+  text-align: left;
+  white-space: nowrap;
+}
+.beyond-loc__row:disabled {
+  opacity: 1;
+}
+.beyond-loc__name {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+.beyond-loc__row--current .beyond-loc__name {
+  color: #007c70;
+}
+.beyond-loc__sub {
+  display: block;
+  margin-top: 5px;
+  overflow: hidden;
+  color: #56645f;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+/* ── Filters ── */
+.beyond-flt__head {
+  position: relative;
+  flex: none;
+  height: 62px;
+}
+.beyond-flt__title {
+  position: absolute;
+  top: 5px;
+  left: 24px;
+  font-size: 32px;
+  font-weight: 700;
+}
+.beyond-flt__clear {
+  position: absolute;
+  top: 3px;
+  right: 21px;
+  width: 78px;
+  height: 45px;
+  padding: 0 0 0 8px;
+  background: none;
+  border: 0;
+  color: #007c70;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.beyond-flt__group {
+  margin: 0 24px;
+  padding: 9px 0 21px;
+  border: 0;
+  border-bottom: 1px solid #e0e6e2;
+}
+.beyond-flt__group + .beyond-flt__group {
+  padding-top: 24px;
+}
+.beyond-flt__group--last {
+  border-bottom: 0;
+}
+.beyond-flt__legend {
+  float: left;
+  width: 100%;
+  height: 22px;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.beyond-flt__hint {
+  clear: both;
+  height: 20px;
+  padding-top: 4px;
+  color: #56645f;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.beyond-flt__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 7px;
+  clear: both;
+  max-width: 354px;
+  padding-top: 14px;
+}
+.beyond-flt__hint + .beyond-flt__chips {
+  padding-top: 22px;
+}
+.beyond-flt__chip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 39px;
+  background: #f2f4f2;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.beyond-flt__chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.beyond-flt__chip:has(input:checked) {
+  background: #e7f4ef;
+  border-color: #007c70;
+  color: #007c70;
+  font-weight: 600;
+}
+.beyond-flt__chip:has(input:focus-visible) {
+  outline: 2px solid #007c70;
+  outline-offset: 2px;
+}
+.beyond-flt__checks {
+  clear: both;
+  padding-top: 12px;
+}
+.beyond-flt__check {
+  position: relative;
+  display: block;
+  height: 52px;
+  padding-top: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.beyond-flt__check + .beyond-flt__check {
+  margin-top: 3px;
+}
+.beyond-flt__check input {
+  position: absolute;
+  top: 10px;
+  right: 2px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  background: #f1f4f2;
+  border: 1px solid #a7b6ae;
+  border-radius: 6px;
+  appearance: none;
+  cursor: pointer;
+}
+.beyond-flt__check input:checked {
+  background: #007c70 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 22px no-repeat;
+  border-color: #007c70;
+}
+.beyond-pg__footer.beyond-flt__footer {
+  padding: 22px 24px calc(22px + env(safe-area-inset-bottom));
+}
+
+/* ── Search ── */
+.beyond-find__top {
+  position: relative;
+  flex: none;
+  height: 89px;
+}
+.beyond-find__back {
+  position: absolute;
+  top: 22px;
+  left: 17px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.beyond-find__back img {
+  width: 46px;
+  height: 46px;
+  max-width: none;
+}
+.beyond-find__title {
+  position: absolute;
+  top: 30px;
+  left: 67px;
+  color: #17201c;
+  font-size: 21px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.beyond-find__field {
+  position: relative;
+  flex: none;
+  height: 48px;
+  margin: 0 24px;
+  background: #f2f5f3 url('/assets/beyond/search.svg') no-repeat 12.15px 13.15px;
+  border-radius: 12px;
+}
+.beyond-find__input {
+  position: absolute;
+  inset: -1px 52px 1px 40px;
+  width: calc(100% - 92px);
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: #17201c;
+  font-size: 16px;
+  font-weight: 500;
+}
+.beyond-find__input::placeholder {
+  color: #57655e;
+  font-size: 15px;
+  font-weight: 400;
+  opacity: 1;
+}
+.beyond-find__clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 48px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.beyond-find__clear span {
+  position: absolute;
+  top: 14px;
+  left: 12px;
+  width: 20px;
+  height: 20px;
+  padding: 0.5px 0 0 0.5px;
+  background: #dce4df;
+  border-radius: 10px;
+  color: #34443c;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+  text-align: center;
+}
+.beyond-find__heading {
+  margin: 43px 24px 0 !important;
+  color: #17201c;
+  font-size: 19px;
+  font-weight: 600;
+}
+.beyond-find__terms {
+  margin: 19px 24px 0 !important;
+}
+.beyond-find__terms li + li {
+  margin-top: 1px;
+}
+.beyond-find__term {
+  display: block;
+  width: 100%;
+  height: 54px;
+  padding: 0 0 1px 40px;
+  background: url('/assets/beyond/search.svg') no-repeat 3.15px 17.15px;
+  border: 0;
+  border-bottom: 1px solid #e2e8e4;
+  color: #17201c;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+}
+.beyond-find__results {
+  margin-top: 8px;
+}

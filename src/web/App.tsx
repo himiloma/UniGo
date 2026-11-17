@@ -33,6 +33,10 @@ const WalletPage = lazy(() => import('./features/wallet/WalletPage'));
 const WalletItemPage = lazy(() => import('./features/wallet/WalletItemPage'));
 // beyond campus
 const BeyondPage = lazy(() => import('./features/beyond/BeyondPage'));
+const BeyondLocationPage = lazy(() => import('./features/beyond/LocationPage'));
+const BeyondStationPage = lazy(() => import('./features/beyond/StationPage'));
+const BeyondFiltersPage = lazy(() => import('./features/beyond/FiltersPage'));
+const BeyondSearchPage = lazy(() => import('./features/beyond/SearchPage'));
 const PlacePage = lazy(() => import('./features/beyond/PlacePage'));
 const MenuPage = lazy(() => import('./features/beyond/MenuPage'));
 const OfferPage = lazy(() => import('./features/beyond/OfferPage'));
@@ -145,6 +149,10 @@ export function App() {
                     <Route path="/campus/area/:areaId/route" element={<RoutePage />} />
 
                     <Route path="/beyond" element={<BeyondPage />} />
+                    <Route path="/beyond/location" element={<BeyondLocationPage />} />
+                    <Route path="/beyond/location/:areaId" element={<BeyondStationPage />} />
+                    <Route path="/beyond/filters" element={<BeyondFiltersPage />} />
+                    <Route path="/beyond/search" element={<BeyondSearchPage />} />
                     <Route path="/beyond/places/:placeId" element={<PlacePage />} />
                     <Route path="/beyond/places/:placeId/menu" element={<MenuPage />} />
                     <Route path="/offers/:offerId" element={<OfferPage />} />

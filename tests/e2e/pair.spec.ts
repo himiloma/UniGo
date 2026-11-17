@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { manualSignIn } from './helpers';
 
 // Pair devices: a phone and a big screen type the same number, then mirror each other.
 // Two browser contexts = two devices with separate cookies and localStorage.
@@ -9,9 +10,12 @@ const FOLLOW = { timeout: 8000 }; // the other device follows within a poll or t
 const unique = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
 const pairCode = () => String(Math.floor(100000 + Math.random() * 900000));
 
-async function devices(browser: Browser) {
+/** `manual`: these devices show Welcome and the email sign-in instead of entering automatically. */
+async function devices(browser: Browser, manual: { phone?: boolean; screen?: boolean } = {}) {
   const phoneCtx = await browser.newContext({ viewport: { width: 402, height: 874 } });
   const screenCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  if (manual.phone) await manualSignIn(phoneCtx);
+  if (manual.screen) await manualSignIn(screenCtx);
   const phone = await phoneCtx.newPage();
   const screen = await screenCtx.newPage();
   const errors: string[] = [];
@@ -60,19 +64,24 @@ async function expectSameRoute(leader: Page, follower: Page, url: RegExp) {
 
 test('phone and big screen pair, share the session and mirror each other', async ({ browser }) => {
   test.setTimeout(120_000);
-  const { phone, screen, errors, close } = await devices(browser);
+  // The phone signs in by email; the big screen is an ordinary visitor (entered automatically as "Student").
+  const { phone, screen, errors, close } = await devices(browser, { phone: true });
   const code = pairCode();
 
-  // ── Phone: sign in and set up. Big screen: signed out on Welcome. ──
   await phone.goto('/signin');
   await signInOn(phone, `pair${unique()}@connect.hku.hk`, 'Presenter');
   await screen.goto('/');
-  await screen.getByRole('link', { name: 'Pair with another device' }).click();
+  await expect(screen).toHaveURL(/\/home$/);
+  expect((await (await screen.request.get('/api/me')).json()).user.displayName).toBe('Student');
+
+  // ── Pair devices is on the Profile page. Same number on both: the phone waits, the big screen joins. ──
+  await screen.getByRole('link', { name: 'Open profile' }).click();
+  await screen.getByRole('link', { name: 'Pair devices' }).click();
   await expect(screen).toHaveURL(/\/pair$/);
   await expect(screen.getByRole('heading', { name: 'Pair devices' })).toBeVisible();
   await shot(screen, 'pair-enter');
 
-  // ── Same number on both: the phone waits, the big screen joins. ──
+  await phone.getByRole('link', { name: 'Open profile' }).click();
   await phone.getByRole('link', { name: 'Pair devices' }).click();
   await expect(phone.getByRole('heading', { name: 'Pair devices' })).toBeVisible();
   await shot(phone, 'pair-enter');
@@ -89,33 +98,58 @@ test('phone and big screen pair, share the session and mirror each other', async
   expect((await (await screen.request.get('/api/me')).json()).user.displayName).toBe('Presenter');
   await expect(pill(phone)).toBeVisible();
   await expect(pill(screen)).toBeVisible();
-  await expect(screen.getByRole('link', { name: /Rewards/ })).toContainText('110 pts');
+  expect(await balance(screen)).toBe(110);
   await shot(phone, 'paired-home');
   await shot(screen, 'paired-home');
 
-  // ── Drive from the phone: Home -> Campus -> building -> floor -> area -> report. ──
+  // ── Drive from the phone: Home -> Campus map -> a building -> Chi Wah indoors -> a zone. ──
   await phone.getByRole('link', { name: /Campus Explorer/ }).click();
   await expectSameRoute(phone, screen, /\/campus$/);
   await shot(phone, 'paired-campus');
-  await phone.getByRole('link', { name: /^Chi Wah Learning Commons: \d/ }).click();
+  await phone.getByRole('button', { name: /^Main Library: / }).click();
+  await expectSameRoute(phone, screen, /\/campus\?b=main-library$/);
+  await expect(screen.getByRole('region', { name: 'Selected building' })).toContainText('Indoor map not available yet');
+  await phone.getByTestId('campus-building-chi-wah').click();
+  await expect(screen.getByRole('region', { name: 'Selected building' }).getByRole('heading', { name: 'Chi Wah' })).toBeVisible(FOLLOW);
+  await phone.getByRole('link', { name: 'Open Chi Wah Learning Commons indoor map' }).click();
   await expectSameRoute(phone, screen, /\/campus\/b\/chi-wah$/);
-  await phone.getByRole('tab', { name: '2/F' }).click();
-  await expect(screen.getByRole('tab', { name: '2/F' })).toHaveAttribute('aria-selected', 'true', FOLLOW);
-  await expect(screen.getByRole('heading', { name: 'Areas on 2/F' })).toBeVisible();
-  await phone.getByRole('link', { name: /^Northwest corner: \d/ }).click();
-  await expectSameRoute(phone, screen, new RegExp(`/campus/area/${AREA}$`));
-  await expect(screen.getByRole('heading', { name: 'Northwest corner' })).toBeVisible();
-  await phone.getByRole('link', { name: 'Report this area' }).click();
+  await phone.getByRole('group', { name: 'Floor' }).getByRole('link', { name: '3/F' }).click();
+  await expectSameRoute(phone, screen, /\/campus\/b\/chi-wah\?floor=chi-wah-3f$/);
+  await phone.getByRole('button', { name: /^Window seats: / }).click();
+  await expect(screen.getByRole('region', { name: 'Selected zone' }).getByRole('heading', { name: 'Window seats · 3/F' })).toBeVisible(FOLLOW);
+  await phone.getByRole('link', { name: 'See details of Window seats' }).click();
+  await expectSameRoute(phone, screen, /\/campus\/area\/chi-wah-3f-window-seats$/);
+  await expect(screen.getByRole('heading', { name: 'Window seats · 3/F' })).toBeVisible();
+
+  // ── Filters sheet (a switch, part of the URL), results, route, "Start walking", arrival -> report form. ──
+  await phone.getByRole('link', { name: 'Back to Chi Wah' }).click();
+  await phone.getByRole('link', { name: 'Back to campus map' }).click();
+  await expectSameRoute(phone, screen, /\/campus$/);
+  await phone.getByRole('group', { name: 'Filters' }).getByRole('link', { name: 'Filters' }).click();
+  const campusSheet = screen.getByRole('dialog', { name: 'Filters' });
+  await expect(campusSheet).toBeVisible(FOLLOW);
+  await phone.getByRole('dialog').getByRole('switch', { name: 'Quiet' }).check();
+  await expect(campusSheet.getByRole('switch', { name: 'Quiet' })).toBeChecked(FOLLOW);
+  await expect(screen).toHaveURL(/quiet=1/);
+  await phone.getByRole('dialog').getByRole('link', { name: /^Show \d+ places$/ }).click();
+  await expectSameRoute(phone, screen, /\/campus\?.*view=list/);
+  await expect(screen.getByRole('heading', { level: 1 })).toHaveText(await phone.getByRole('heading', { level: 1 }).innerText());
+  await phone.getByTestId(`campus-place-${AREA}`).click();
+  await expectSameRoute(phone, screen, new RegExp(`/campus/area/${AREA}/route$`));
+  await phone.getByRole('link', { name: 'Start walking' }).click();
+  await expectSameRoute(phone, screen, new RegExp(`/campus/area/${AREA}/route\\?walking=1$`));
+  await expect(screen.getByText('Walking to 2/F Northwest corner')).toBeVisible();
+  await phone.getByRole('link', { name: /I’ve arrived/ }).click();
   await expectSameRoute(phone, screen, new RegExp(`/report/${AREA}$`));
 
   // Level, noise and the note appear on the big screen as they are chosen on the phone.
-  await phone.getByRole('group', { name: 'How crowded is it?' }).getByText('Busy', { exact: true }).click();
+  await phone.getByRole('radiogroup', { name: 'CROWD LEVEL' }).locator('label').nth(3).click();
   await expect(screen.getByRole('radio', { name: '4 Busy' })).toBeChecked(FOLLOW);
-  await phone.getByRole('group', { name: 'How noisy is it?' }).getByText('Loud', { exact: true }).click();
+  await phone.getByRole('radiogroup', { name: 'NOISE LEVEL' }).getByText('Loud', { exact: true }).click();
   await expect(screen.getByRole('radio', { name: 'Loud' })).toBeChecked(FOLLOW);
   await expect(screen.getByRole('radio', { checked: true })).toHaveCount(2);
-  await phone.getByLabel(/Note/).pressSequentially('Queue at the door', { delay: 15 });
-  await expect(screen.getByLabel(/Note/)).toHaveValue('Queue at the door', FOLLOW);
+  await phone.getByLabel('FACILITY ISSUE (OPTIONAL)').pressSequentially('Queue at the door', { delay: 15 });
+  await expect(screen.getByLabel('FACILITY ISSUE (OPTIONAL)')).toHaveValue('Queue at the door', FOLLOW);
   await expect(screen.getByRole('button', { name: 'Submit report · +10 pts' })).toBeEnabled();
 
   // Submit once on the phone: both reach the result, and the server has exactly one report.
@@ -124,22 +158,40 @@ test('phone and big screen pair, share the session and mirror each other', async
   for (const page of [phone, screen]) {
     await expect(page.getByRole('heading', { name: 'Report submitted' })).toBeVisible();
     await expect(page.getByText('+10 points')).toBeVisible();
-    await expect(page.getByText('120 pts')).toBeVisible();
-    await expect(page.getByText('10 of 50 points from reports today')).toBeVisible();
+    await expect(page.locator('.report-points__balance')).toContainText('120 pts');
     expect(await balance(page)).toBe(120);
   }
   const ledger = (await (await phone.request.get('/api/points/ledger')).json()).entries as Array<{ reason: string; delta: number }>;
   expect(ledger.filter((e) => e.reason === 'report')).toHaveLength(1);
   expect(ledger).toHaveLength(2); // welcome + one report
 
+  // ── Report & Earn's own picker: the pin, a floor chip and a tapped area mirror (the trackpad itself is per device). ──
+  await phone.getByRole('link', { name: 'Back to home' }).click();
+  await expectSameRoute(phone, screen, /\/home$/);
+  await phone.getByRole('link', { name: /Report & Earn/ }).click();
+  await expectSameRoute(phone, screen, /\/report$/);
+  await phone.getByTestId('report-pin-chi-wah').click();
+  await expectSameRoute(phone, screen, /\/report\/b\/chi-wah$/);
+  await phone.getByRole('group', { name: 'Floor' }).getByRole('button', { name: '2/F' }).click();
+  await expectSameRoute(phone, screen, /\/report\/b\/chi-wah\?floor=chi-wah-2f$/);
+  await phone.getByTestId('report-area-chi-wah-2f-open-seating').click();
+  await expectSameRoute(phone, screen, /\/report\/b\/chi-wah\?floor=chi-wah-2f&area=chi-wah-2f-open-seating$/);
+  await expect(screen.getByRole('link', { name: 'Report Open seating' })).toBeVisible();
+  await expect(screen.getByTestId('report-area-chi-wah-2f-open-seating')).toHaveAttribute('aria-pressed', 'true');
+  await phone.getByRole('button', { name: 'Back' }).click();
+  await phone.getByRole('button', { name: 'Back' }).click();
+  await expectSameRoute(phone, screen, /\/home$/);
+
   // ── Drive from the big screen: Rewards -> café voucher -> redeem. The phone follows. ──
-  await screen.getByRole('link', { name: 'Redeem rewards' }).click();
+  await screen.getByRole('link', { name: /Rewards/ }).click();
   await expectSameRoute(screen, phone, /\/rewards$/);
   await expect(phone.getByRole('region', { name: 'Points balance' })).toContainText('120 pts');
+  await screen.getByRole('group', { name: 'Filter by category' }).getByRole('button', { name: 'Food & drink' }).click();
+  await expect(phone.getByRole('button', { name: 'Food & drink' })).toHaveAttribute('aria-pressed', 'true', FOLLOW);
   await screen.getByRole('link', { name: /Café voucher/ }).click();
   await expectSameRoute(screen, phone, /\/rewards\/[\w-]+$/);
-  await expect(phone.getByRole('button', { name: 'Redeem for 100 pts' })).toBeVisible();
-  await screen.getByRole('button', { name: 'Redeem for 100 pts' }).click();
+  await expect(phone.getByRole('button', { name: 'Confirm redemption · 100 pts' })).toBeVisible();
+  await screen.getByRole('button', { name: 'Confirm redemption · 100 pts' }).click();
   await expect(screen.getByRole('heading', { name: 'Reward redeemed' })).toBeVisible();
   await expect(phone.getByRole('heading', { name: 'Reward redeemed' })).toBeVisible(FOLLOW);
   const voucher = (await screen.locator('.rewards-voucher__code').innerText()).trim();
@@ -149,19 +201,21 @@ test('phone and big screen pair, share the session and mirror each other', async
   expect(wallet.map((i) => i.code)).toEqual([voucher]); // one wallet item, not two
 
   // The phone leads again: pass, then back to Home with the app's back buttons.
-  await phone.getByRole('link', { name: 'View in Wallet' }).click();
+  await phone.getByRole('main').getByRole('link', { name: 'Wallet' }).click();
   await expectSameRoute(phone, screen, /\/wallet\/.+/);
   await expect(screen.locator('.wallet-pass__code')).toHaveText(voucher);
-  await phone.getByRole('button', { name: /Back/ }).click();
+  await phone.getByRole('button', { name: 'Back' }).click();
   await expectSameRoute(phone, screen, /\/wallet$/);
   await phone.getByRole('button', { name: 'Back' }).click();
   await expectSameRoute(phone, screen, /\/home$/);
-  await expect(screen.getByRole('link', { name: /Rewards/ })).toContainText('20 pts');
 
-  // ── Beyond Campus: scrolling, typing, a sheet, browser Back. ──
+  // ── Beyond Campus: a place, scrolling, search-as-you-type, the Filters page, browser Back. ──
   await phone.getByRole('link', { name: /Beyond Campus/ }).click();
   await expectSameRoute(phone, screen, /\/beyond$/);
-  await expect(screen.locator('.beyond-list li').first()).toBeVisible();
+  await expect(screen.locator('.beyond-item').first()).toBeVisible();
+  await phone.getByRole('link', { name: '#24 Foodstation', exact: true }).click();
+  await expectSameRoute(phone, screen, /\/beyond\/places\/foodstation$/);
+  await expect(screen.getByRole('heading', { level: 1, name: '#24 Foodstation' })).toBeVisible();
   await phone.mouse.move(200, 500);
   await phone.mouse.wheel(0, 900);
   await expect.poll(() => scrollRatio(phone)).toBeGreaterThan(0.2);
@@ -172,22 +226,31 @@ test('phone and big screen pair, share the session and mirror each other', async
   await expect.poll(() => scrollRatio(phone), FOLLOW).toBe(0);
   await screen.waitForTimeout(600);
   expect(await scrollRatio(screen)).toBe(0);
+  await phone.getByRole('button', { name: 'Back to places' }).click();
+  await expectSameRoute(phone, screen, /\/beyond$/);
 
-  await phone.getByLabel('Search places or categories').pressSequentially('coffee', { delay: 30 });
-  await expect(screen.getByLabel('Search places or categories')).toHaveValue('coffee', FOLLOW);
-  await expectSameRoute(phone, screen, /\/beyond\?q=coffee$/);
-  await expect(screen.locator('.beyond-results__meta strong')).toHaveText(await phone.locator('.beyond-results__meta strong').innerText());
+  await phone.getByRole('link', { name: 'Search places or categories' }).click();
+  await expectSameRoute(phone, screen, /\/beyond\/search$/);
+  await phone.getByRole('textbox', { name: 'Search places or categories' }).pressSequentially('coffee', { delay: 30 });
+  await expect(screen.getByRole('textbox', { name: 'Search places or categories' })).toHaveValue('coffee', FOLLOW);
+  await expectSameRoute(phone, screen, /\/beyond\/search\?q=coffee$/);
+  await expect(screen.locator('.beyond-explore__count')).toHaveText(await phone.locator('.beyond-explore__count').innerText());
+  await phone.getByRole('button', { name: 'Back' }).click();
+  await expectSameRoute(phone, screen, /\/beyond$/);
 
-  await phone.getByRole('button', { name: 'Filters' }).click();
-  const sheet = screen.getByRole('dialog', { name: 'Filters' });
-  await expect(sheet).toBeVisible(FOLLOW);
-  await phone.getByRole('dialog').getByRole('button', { name: 'Wi-Fi' }).click();
-  await expect(sheet.getByRole('button', { name: 'Wi-Fi' })).toHaveAttribute('aria-pressed', 'true', FOLLOW);
-  await phone.keyboard.press('Escape');
-  await expect(sheet).toBeHidden(FOLLOW);
+  await phone.getByRole('link', { name: 'Filters', exact: true }).click();
+  await expectSameRoute(phone, screen, /\/beyond\/filters$/);
+  await phone.getByRole('checkbox', { name: 'Wi-Fi available' }).check();
+  await expect(screen.getByRole('checkbox', { name: 'Wi-Fi available' })).toBeChecked(FOLLOW);
+  await phone.getByRole('group', { name: 'Place type' }).getByText('Café', { exact: true }).click();
+  await expect(screen.getByRole('radio', { name: 'Café' })).toBeChecked(FOLLOW);
+  await expectSameRoute(phone, screen, /\/beyond\/filters\?type=cafe&wifi=1$/);
+  await phone.getByRole('link', { name: /^Show results/ }).click();
+  await expectSameRoute(phone, screen, /\/beyond\?type=cafe&wifi=1$/);
+  await expect(screen.getByRole('link', { name: 'Filters, 2 applied' })).toBeVisible();
 
   await phone.goBack();
-  await expectSameRoute(phone, screen, /\/home$/);
+  await expectSameRoute(phone, screen, /\/beyond$/);
 
   // ── Unpair from the big screen: both pills go, and the devices stop following each other. ──
   await pill(screen).click();
@@ -202,10 +265,10 @@ test('phone and big screen pair, share the session and mirror each other', async
   await screen.getByRole('button', { name: 'Unpair' }).click();
   await expect(pill(screen)).toHaveCount(0);
   await expect(pill(phone)).toHaveCount(0, FOLLOW);
-  await phone.getByRole('link', { name: /Campus Explorer/ }).click();
-  await expect(phone).toHaveURL(/\/campus$/);
+  await phone.getByRole('button', { name: 'Back' }).click();
+  await expect(phone).toHaveURL(/\/home$/);
   await screen.waitForTimeout(1200);
-  await expect(screen).toHaveURL(/\/home$/);
+  await expect(screen).toHaveURL(/\/beyond$/);
 
   expect(errors).toEqual([]);
   await close();
@@ -213,7 +276,8 @@ test('phone and big screen pair, share the session and mirror each other', async
 
 test('pairing while signed out: a sign-in or sign-out on one device happens on both', async ({ browser }) => {
   test.setTimeout(90_000);
-  const { phone, screen, errors, close } = await devices(browser);
+  // Both devices have signed out before, so they show Welcome instead of entering automatically.
+  const { phone, screen, errors, close } = await devices(browser, { phone: true, screen: true });
   const code = pairCode();
 
   // The big screen opens the room first this time; a third device cannot use the number.
@@ -255,12 +319,14 @@ test('pairing while signed out: a sign-in or sign-out on one device happens on b
   await phone.getByRole('button', { name: 'Verify email' }).click();
   await expectSameRoute(phone, screen, /\/setup$/);
   await phone.getByLabel('Display name').pressSequentially('Duo', { delay: 10 });
+  await phone.getByLabel('Birthday (Optional)').pressSequentially('0512', { delay: 10 });
+  await expect(screen.getByLabel('Birthday (Optional)')).toHaveValue('05 / 12', FOLLOW);
   await phone.getByRole('button', { name: 'Start exploring' }).click();
   await expectSameRoute(phone, screen, /\/home$/);
   const users = await Promise.all([phone, screen].map(async (page) => (await (await page.request.get('/api/me')).json()).user));
   expect(users[0].email).toBe(email);
   expect(users[1]).toEqual(users[0]);
-  await expect(screen.getByRole('link', { name: /Rewards/ })).toContainText('110 pts'); // one account, one welcome bonus
+  expect(await balance(screen)).toBe(110); // one account, one welcome bonus
 
   // Pairing survives a reload of the follower, which then catches up with where the phone is.
   await phone.getByRole('link', { name: /Report & Earn/ }).click();
@@ -273,14 +339,18 @@ test('pairing while signed out: a sign-in or sign-out on one device happens on b
   await screen.getByRole('button', { name: 'Back' }).click();
   await screen.getByRole('link', { name: 'Open profile' }).click();
   await expectSameRoute(screen, phone, /\/profile$/);
+  await expect(phone.getByText('5 December')).toBeVisible(); // the birthday typed on the phone
   await screen.getByRole('button', { name: /Sign out/ }).click();
   await expect(screen.getByRole('link', { name: 'Get started' })).toBeVisible();
   await expect(phone.getByRole('link', { name: 'Get started' })).toBeVisible(FOLLOW);
   expect((await (await phone.request.get('/api/me')).json()).user).toBeNull();
   await expect(pill(phone)).toBeVisible(); // still paired
 
-  // The Pair screen shows the pairing while it lasts.
-  await phone.getByRole('link', { name: 'Pair with another device' }).click();
+  // The Pair screen shows the pairing while it lasts. Welcome has no link to it, so the phone
+  // (the device used last) opens it by address and the big screen follows.
+  await phone.getByRole('link', { name: 'Get started' }).click();
+  await expectSameRoute(phone, screen, /\/signin$/);
+  await phone.goto('/pair');
   await expectSameRoute(phone, screen, /\/pair$/);
   for (const page of [phone, screen]) await expect(page.getByRole('heading', { name: 'Devices paired' })).toBeVisible();
   await shot(phone, 'pair-paired');
@@ -295,6 +365,7 @@ test('pairing while signed out: a sign-in or sign-out on one device happens on b
 
 test('the demo tools and the staff page mirror too: select, checkbox, one simulated batch, PIN', async ({ browser }) => {
   test.setTimeout(60_000);
+  // Two ordinary visitors (each entered automatically on its own account); pairing puts both on the first one's.
   const { phone, screen, errors, close } = await devices(browser);
   const code = pairCode();
   await screen.goto('/pair');
@@ -303,6 +374,9 @@ test('the demo tools and the staff page mirror too: select, checkbox, one simula
   await enterPairCode(phone, code);
   await expect(pill(screen)).toBeVisible();
   await expect(pill(phone)).toBeVisible();
+  await expectSameRoute(phone, screen, /\/home$/);
+  const [first, second] = await Promise.all([screen, phone].map(async (page) => (await (await page.request.get('/api/me')).json()).user));
+  expect(second.id).toBe(first.id);
 
   // The phone opens /demo by address; the big screen jumps there with the phone's first action.
   await phone.goto('/demo');

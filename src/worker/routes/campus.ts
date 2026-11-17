@@ -6,7 +6,7 @@ import { walkEstimate } from '../../shared/geo';
 import type {
   AreaDetailResponse, AreaType, AreasResponse, BuildingDetailResponse, CampusMapResponse, RouteResponse,
 } from '../../shared/types';
-import { buildings, campusMap, findArea, findBuilding, findStartingPoint } from '../catalog';
+import { buildings, campusMap, defaultStartingPoint, findArea, findBuilding, findStartingPoint } from '../catalog';
 import { pointsFromReportsToday } from '../db';
 import { badRequest, iso, notFound, requireUser, type AppEnv } from '../http';
 import { allAreaSummaries, buildingSummary } from '../readings';
@@ -16,12 +16,14 @@ export const campus = new Hono<AppEnv>();
 
 const AREA_TYPES: readonly AreaType[] = ['study', 'canteen', 'other'];
 const COOLDOWN_MS = REPORT_COOLDOWN_MINUTES * 60_000;
+/** "N quieter places within a 10-minute walk" (the list's default walking limit). */
+const QUIETER_WALK_MINUTES = 10;
 
 // GET /api/campus/map -> CampusMapResponse
 campus.get('/campus/map', (c) => {
-  requireUser(c);
+  const from = findStartingPoint(requireUser(c).startingPointId);
   const areas = allAreaSummaries(c.var.db, c.var.now);
-  return c.json<CampusMapResponse>({ map: campusMap, buildings: buildings.map((b) => buildingSummary(b, areas)) });
+  return c.json<CampusMapResponse>({ map: campusMap, buildings: buildings.map((b) => buildingSummary(b, areas, from)) });
 });
 
 // GET /api/campus/areas -> AreasResponse  (?buildingId=&type=)
@@ -46,14 +48,14 @@ campus.get('/campus/areas', (c) => {
 
 // GET /api/campus/buildings/:buildingId -> BuildingDetailResponse
 campus.get('/campus/buildings/:buildingId', (c) => {
-  requireUser(c);
+  const from = findStartingPoint(requireUser(c).startingPointId);
   const building = findBuilding(c.req.param('buildingId'));
   if (!building) throw notFound('Building');
   const areas = allAreaSummaries(c.var.db, c.var.now);
   const byId = new Map(areas.map((a) => [a.id, a]));
   return c.json<BuildingDetailResponse>({
     building: {
-      ...buildingSummary(building, areas),
+      ...buildingSummary(building, areas, from),
       walkSteps: building.walkSteps,
       floorPlans: building.floors.map((floor) => ({
         id: floor.id,
@@ -96,6 +98,11 @@ campus.get('/campus/areas/:areaId', (c) => {
     .sort((a, b) => a.crowd.level - b.crowd.level || sameBuildingFirst(a.buildingId) - sameBuildingFirst(b.buildingId))
     .slice(0, 3);
 
+  const from = findStartingPoint(user.startingPointId) ?? defaultStartingPoint;
+  // First hour after which the seeded day never rises above Light again.
+  const lastBusy = entry.area.typical.reduce((last, level, i) => (level >= 3 ? i : last), -1);
+  const emptiesAfterHour = lastBusy < 0 ? null : Math.min(23, TYPICAL_START_HOUR + lastBusy + 1);
+
   return c.json<AreaDetailResponse>({
     area: {
       ...summary,
@@ -105,9 +112,14 @@ campus.get('/campus/areas/:areaId', (c) => {
       typical: entry.area.typical,
       typicalStartHour: TYPICAL_START_HOUR,
       currentHour: hkHour(now),
+      emptiesAfterHour,
     },
     myReport,
     lessBusy,
+    from,
+    walk: walkEstimate(from, entry.building),
+    quieterCount: areas.filter((a) => a.indoor && a.id !== summary.id && a.crowd.percent < summary.crowd.percent
+      && walkEstimate(from, findBuilding(a.buildingId)!).minutes <= QUIETER_WALK_MINUTES).length,
   });
 });
 
@@ -119,10 +131,12 @@ campus.get('/campus/areas/:areaId/route', (c) => {
   const from = findStartingPoint(c.req.query('from') || user.startingPointId);
   if (!from) throw badRequest('Unknown starting point');
   const area = allAreaSummaries(c.var.db, c.var.now).find((a) => a.id === entry.area.id)!;
+  const walk = walkEstimate(from, entry.building);
   return c.json<RouteResponse>({
     area,
     from,
-    walk: walkEstimate(from, entry.building),
+    walk,
     steps: [...entry.building.walkSteps, `Go to ${entry.floor.label} · ${entry.area.name}`],
+    arrivesAt: iso(c.var.now + walk.minutes * 60_000),
   });
 });

@@ -61,7 +61,9 @@ export function LockedState({ message = 'Reports, points, rewards and student of
   const navigate = useNavigate();
   const signInAgain = async () => {
     await signOut();
-    navigate('/signin');
+    // Let the router leave the signed-in screens (it redirects to Welcome) before opening sign-in;
+    // navigating in the same tick is overridden by that redirect.
+    setTimeout(() => navigate('/signin'), 0);
   };
   return (
     <div className="ui-state">

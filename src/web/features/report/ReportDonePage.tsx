@@ -1,11 +1,11 @@
-// /report/:areaId/done — result of a report: points earned, new balance, the area's new level.
+// /report/:areaId/done — "Report submitted" (prototype P2-5): points earned, balance, rewards within reach.
 import { Navigate, useLocation, useParams } from 'react-router-dom';
-import { describeReports } from '../../../shared/crowd';
 import type { ReportResult } from '../../../shared/types';
 import { api } from '../../api';
 import { formatPoints } from '../../format';
 import { useLiveQuery } from '../../live';
-import { Button, CrowdBadge, ErrorRetry, Page, ResultScreen, Skeleton, SkeletonGroup } from '../../ui';
+import { ErrorRetry, Skeleton, SkeletonGroup } from '../../ui';
+import { VoteButton, VotePage, VoteResult } from './kit';
 import './report.css';
 
 export default function ReportDonePage() {
@@ -14,77 +14,76 @@ export default function ReportDonePage() {
   // makes it survive a reload.
   const passed = useLocation().state as ReportResult | null;
   const q = useLiveQuery(() => api.reports.latest(areaId), [areaId]);
+  const rewards = useLiveQuery(() => api.rewards.list(), []);
   const result = q.data ? q.data.result : passed?.report?.areaId === areaId ? passed : null;
 
   if (!result) {
     if (q.loading) {
       return (
-        <Page noBar>
-          <SkeletonGroup>
-            <span className="report-done__skeleton">
-              <Skeleton width={80} height={80} radius={40} />
-              <Skeleton width={220} height={32} />
-              <Skeleton height={96} radius={16} />
-              <Skeleton height={76} radius={16} />
-            </span>
-          </SkeletonGroup>
-        </Page>
+        <VotePage title="Report" back="/report">
+          <div className="report-state">
+            <SkeletonGroup>
+              <span className="report-done__skeleton">
+                <Skeleton width={72} height={72} radius={36} />
+                <Skeleton width={200} height={26} />
+                <Skeleton height={104} radius={12} />
+              </span>
+            </SkeletonGroup>
+          </div>
+        </VotePage>
       );
     }
     if (q.error) {
       return (
-        <Page title="Report" back="/report">
-          <ErrorRetry error={q.error} onRetry={q.reload} />
-        </Page>
+        <VotePage title="Report" back="/report">
+          <div className="report-state"><ErrorRetry error={q.error} onRetry={q.reload} /></div>
+        </VotePage>
       );
     }
     return <Navigate to={`/report/${areaId}`} replace />; // nothing reported here yet
   }
 
-  const { area, pointsEarned, balance, pointsFromReportsToday, dailyCap } = result;
+  const { pointsEarned, balance, dailyCap } = result;
   const earned = pointsEarned > 0;
-  const today = Math.min(pointsFromReportsToday, dailyCap);
+  const redeemable = rewards.data ? rewards.data.rewards.filter((r) => r.canRedeem).length : null;
 
   return (
-    <ResultScreen
-      title="Report submitted"
-      message="Thanks for helping other students find a good spot."
-      actions={
+    <VotePage
+      title="Report"
+      back="/report"
+      footer={
         <>
-          <Button to="/rewards" replace>Redeem rewards</Button>
-          <Button variant="secondary" to={`/campus/area/${area.id}`} replace>Back to area</Button>
+          <VoteButton to="/rewards" replace>Redeem rewards</VoteButton>
+          <VoteButton variant="secondary" to="/home" replace>Back to home</VoteButton>
         </>
       }
     >
-      <div className={`report-points${earned ? '' : ' report-points--none'}`}>
-        <div className="report-points__row">
-          <p className="report-points__earned">
-            <strong>+{pointsEarned} points</strong>
-            <span>{earned ? 'Earned for this report' : 'Daily limit reached'}</span>
-          </p>
-          <p className="report-points__balance">
-            <span>New balance</span>
-            <strong>{formatPoints(balance)}</strong>
-          </p>
+      <VoteResult
+        tone="success"
+        title="Report submitted"
+        message="Thanks for helping other students find a good spot. Area conditions have been updated."
+      >
+        <div className="report-points">
+          <div className="report-points__row">
+            <p className="report-points__earned">
+              <strong>+{pointsEarned} points</strong>
+              <span>{earned ? 'Earned for this report' : `Daily limit of ${dailyCap} points reached`}</span>
+            </p>
+            <p className="report-points__balance">
+              <span>Balance</span>
+              <strong>{formatPoints(balance)}</strong>
+            </p>
+          </div>
+          {redeemable !== null && (
+            <p className="report-points__unlock">
+              <span className="report-points__dot" aria-hidden="true" />
+              {redeemable === 0
+                ? 'No rewards to redeem yet'
+                : `You can redeem ${redeemable} reward${redeemable === 1 ? '' : 's'} now`}
+            </p>
+          )}
         </div>
-        <p className="report-points__today">
-          {earned
-            ? `${today} of ${dailyCap} points from reports today`
-            : `You’ve already earned today’s ${dailyCap} points from reports. This report still counts towards the crowd level.`}
-        </p>
-      </div>
-
-      <div className="report-now">
-        <div className="report-now__text">
-          <p className="report-now__name">{area.name}</p>
-          <p className="report-now__meta">{area.buildingShortName} · {area.floorLabel}</p>
-          {area.crowd.source === 'live' && <p className="report-now__meta">{describeReports(area.crowd)}</p>}
-        </div>
-        <div className="report-now__level">
-          <span>Now</span>
-          <CrowdBadge level={area.crowd.level} typical={area.crowd.source === 'typical'} />
-        </div>
-      </div>
-    </ResultScreen>
+      </VoteResult>
+    </VotePage>
   );
 }

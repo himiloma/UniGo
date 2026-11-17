@@ -1,272 +1,215 @@
-/* Rewards list, reward detail and the redeemed result. Class prefix: rewards */
+/* Rewards — prototype pages P2-6 … P2-9. Shell, buttons, chips, result layout and summary rows are in ../report/kit.css. */
+.rewards-state {
+  padding: 16px;
+}
 
-/* Balance card: the same dark green as the Home hero */
+/* ───────── P2-6 Rewards ───────── */
+.rewards-balancewrap {
+  padding: 16px 16px 8px;
+}
 .rewards-balance {
-  margin-top: 8px;
-  padding: 18px 18px 20px;
-  border-radius: var(--radius-card);
-  background: var(--c-hero);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(to right, #12b76a, #0e9384);
+  box-shadow: 0 8px 20px rgba(14, 147, 132, 0.25);
   color: #fff;
 }
 .rewards-balance__label {
-  font-size: var(--fs-14);
-  color: color-mix(in srgb, #fff 82%, var(--c-hero));
+  font-size: 14px;
+  font-weight: 500;
 }
 .rewards-balance__value {
-  margin-top: 2px;
-  font-size: var(--fs-32);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  font-size: 32px;
+  font-weight: 600;
+}
+.rewards-balance__today {
+  font-size: 12px;
+  opacity: 0.85;
 }
 .rewards-balance__bar {
   height: 8px;
-  margin-top: 16px;
   overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, #fff 22%, var(--c-hero));
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.3);
 }
 .rewards-balance__bar span {
   display: block;
   height: 100%;
-  min-width: 8px;
-  border-radius: var(--radius-pill);
+  border-radius: 4px;
   background: #fff;
-  transition: width 0.3s ease;
 }
 .rewards-balance__caption {
-  margin-top: 10px;
-  font-size: var(--fs-13);
-  color: color-mix(in srgb, #fff 88%, var(--c-hero));
+  font-size: 12px;
+  font-weight: 500;
 }
 
-.rewards__loading {
-  margin-top: 24px;
-}
-/* Category filter: one scrolling row that bleeds to the screen edge. */
 .rewards-chips {
   display: flex;
   gap: 8px;
-  margin: 16px calc(-1 * var(--gutter)) 0;
-  padding: 0 var(--gutter);
+  padding: 8px 16px;
   overflow-x: auto;
   scrollbar-width: none;
 }
 .rewards-chips::-webkit-scrollbar {
   display: none;
 }
-.rewards-chips .ui-chip {
-  flex: none;
-}
-.rewards-chips .ui-chip:not(.is-selected) {
-  border-color: var(--c-border);
-  background: var(--c-page);
-}
-.rewards__heading {
-  margin: 20px 0 4px;
-  font-size: var(--fs-20);
-  font-weight: 600;
-}
-.rewards__note {
-  margin-top: 20px;
-  font-size: var(--fs-13);
-  color: var(--c-text-2);
-}
-.rewards__note a {
-  font-weight: 600;
+.rewards-label {
+  padding: 12px 16px 4px;
+  font-size: 12px;
+  font-weight: 500;
 }
 
-/* Reward rows */
 .rewards-row {
   display: flex;
+  gap: 12px;
   align-items: center;
-  gap: 14px;
-  min-height: 80px;
-  color: var(--c-ink);
+  padding: 12px 16px;
+  background: #fff;
+  color: var(--vr-text);
 }
-.rewards-row:hover {
-  text-decoration: none;
+.rewards-row:active {
+  background: var(--vr-bg-2);
+}
+.rewards-row.is-blocked {
+  opacity: 0.5;
 }
 .rewards-row__tile {
   display: grid;
-  place-items: center;
   flex: none;
-  width: 52px;
-  height: 52px;
-  padding: 0 4px;
-  border-radius: var(--radius);
-  background: var(--c-brand-tint);
-  color: var(--c-brand-pressed);
-  font-size: var(--fs-13);
-  font-weight: 700;
-  line-height: 1.15;
-  text-align: center;
-}
-.rewards-row__main {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  align-self: stretch;
-  gap: 8px;
-  min-width: 0;
-  border-bottom: 1px solid var(--c-hairline);
-}
-.rewards-row:active .rewards-row__main {
-  opacity: 0.6;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--vr-brand-soft);
+  color: var(--vr-brand-strong);
+  font-size: 14px;
+  font-weight: 600;
 }
 .rewards-row__text {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
-  padding: 12px 0;
 }
 .rewards-row__title {
-  font-size: var(--fs-16);
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: 16px;
+  font-weight: 500;
 }
 .rewards-row__subtitle {
-  font-size: var(--fs-13);
-  color: var(--c-text-2);
+  color: var(--vr-text-2);
+  font-size: 14px;
 }
 .rewards-row__cost {
   flex: none;
-  color: var(--c-brand);
-  font-size: var(--fs-15);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.rewards-row__chevron {
-  flex: none;
-  color: var(--c-text-2);
-}
-.rewards-row.is-blocked .rewards-row__tile {
-  background: var(--c-surface);
-  color: var(--c-text-2);
-}
-.rewards-row.is-blocked .rewards-row__cost {
-  color: var(--c-text-2);
-}
-.rewards-row.is-blocked .rewards-row__subtitle {
+  color: var(--vr-points-strong);
+  font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-/* Detail */
+/* ───────── P2-7 Reward details ───────── */
+.rewards-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px 16px 24px;
+}
 .rewards-hero {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  margin-top: 8px;
-  padding: 20px;
-  border-radius: var(--radius-card);
-  background: var(--c-brand-tint);
-}
-.rewards-hero__tag {
-  color: var(--c-brand-pressed);
-  font-size: var(--fs-12);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  height: 160px;
+  border-radius: 12px;
+  background: var(--vr-points-soft);
+  color: var(--vr-points-strong);
+  white-space: nowrap;
 }
 .rewards-hero__value {
-  margin-top: 10px;
-  color: var(--c-brand-pressed);
-  font-size: var(--fs-32);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-.rewards-hero__title {
-  margin-top: 6px;
-  font-size: var(--fs-20);
+  font-size: 36px;
   font-weight: 600;
-  line-height: 1.25;
 }
-.rewards-hero__subtitle {
-  margin-top: 2px;
-  font-size: var(--fs-14);
-  color: var(--c-text-2);
+.rewards-hero__kind {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.rewards-detail__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rewards-detail__title {
+  font-size: 20px;
+  font-weight: 600;
 }
 .rewards-detail__description {
-  margin-top: 20px;
+  color: var(--vr-text-2);
+  font-size: 14px;
 }
 .rewards-detail__terms {
-  font-size: var(--fs-14);
-  color: var(--c-text-2);
+  color: var(--vr-text-2);
+  font-size: 12px;
 }
 .rewards-detail__error {
-  font-size: var(--fs-14);
-  color: var(--c-danger);
-  text-align: center;
-}
-.rewards-detail__hint {
-  font-size: var(--fs-13);
-  color: var(--c-text-2);
+  color: #b42318;
+  font-size: 14px;
   text-align: center;
 }
 
-.rewards-summary {
-  margin: 20px 0 0;
-  padding: 4px 16px;
-  border-radius: var(--radius-card);
-  background: var(--c-surface);
-}
-.rewards-summary__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-}
-.rewards-summary__row dt {
-  color: var(--c-text-2);
-  font-size: var(--fs-15);
-}
-.rewards-summary__row dd {
-  margin: 0;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-.rewards-summary__row--total {
-  border-top: 1px solid var(--c-hairline);
-}
-.rewards-summary__row--total dt {
-  color: var(--c-ink);
-  font-weight: 600;
+/* ───────── P2-8 Unable to redeem ───────── */
+.rewards-tip {
+  width: 100%;
+  color: var(--vr-text-2);
+  font-size: 12px;
+  text-align: center;
 }
 
-/* Redeemed result */
+/* ───────── P2-9 Reward redeemed ───────── */
 .rewards-voucher {
-  padding: 18px 16px;
-  border: 1px dashed var(--c-border);
-  border-radius: var(--radius-card);
-  background: var(--c-surface);
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  position: relative;
+  padding: 21.5px 17.5px;
+  border-radius: 12px;
+  background: var(--vr-brand-soft);
+  white-space: nowrap;
 }
-.rewards-voucher__label {
-  font-size: var(--fs-13);
-  color: var(--c-text-2);
+.rewards-voucher__edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+.rewards-voucher__edge rect {
+  width: calc(100% - 1.5px);
+  height: calc(100% - 1.5px);
+  fill: none;
+  stroke: var(--vr-brand);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.rewards-voucher__title {
+  font-size: 14px;
+  font-weight: 500;
 }
 .rewards-voucher__code {
-  margin-top: 4px;
-  font-size: var(--fs-25);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  color: var(--vr-brand-strong);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 2px;
 }
 .rewards-voucher__meta {
-  margin-top: 6px;
-  font-size: var(--fs-14);
-  color: var(--c-text-2);
-}
-.rewards-voucher__balance {
-  margin-top: 16px;
-  font-size: var(--fs-14);
-  color: var(--c-text-2);
-  text-align: center;
+  color: var(--vr-text-2);
+  font-size: 12px;
 }

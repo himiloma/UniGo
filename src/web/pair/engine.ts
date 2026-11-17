@@ -438,6 +438,10 @@ export class MirrorEngine implements WriteMirror {
     }
     const el = event.target ? await this.locate(event.target, event.path) : document.body;
     if (!el) return; // could not replay; the next nav event or heartbeat keeps the routes together
+    // A <select> can be on screen before its options have loaded; setting its value then does nothing.
+    if (event.t === 'input' && el instanceof HTMLSelectElement && el.value !== event.value) {
+      await waitUntil(() => this.stopped || [...el.options].some((o) => o.value === event.value), FIND_MS);
+    }
     this.markRemote();
     this.lastReplayAt = now();
     this.replaying = true;

@@ -85,6 +85,7 @@
   "buildings": [
     {
       "id": "chi-wah",
+      "indoor": true,
       "name": "Chi Wah Learning Commons",
       "shortName": "Chi Wah",
       "lat": 22.28335,
@@ -274,6 +275,8 @@
               "quietZone": true,
               "powerOutlets": true,
               "groupTables": false,
+              "outletsTotal": 24,
+              "outletsFree": 9,
               "rect": {
                 "x": 446,
                 "y": 89,
@@ -356,6 +359,8 @@
               "quietZone": false,
               "powerOutlets": true,
               "groupTables": true,
+              "outletsTotal": 16,
+              "outletsFree": 5,
               "rect": {
                 "x": 398,
                 "y": 565,
@@ -430,6 +435,8 @@
               "quietZone": false,
               "powerOutlets": true,
               "groupTables": true,
+              "outletsTotal": 8,
+              "outletsFree": 3,
               "rect": {
                 "x": 58,
                 "y": 200,
@@ -499,6 +506,8 @@
               "quietZone": false,
               "powerOutlets": true,
               "groupTables": true,
+              "outletsTotal": 8,
+              "outletsFree": 2,
               "rect": {
                 "x": 110,
                 "y": 567,
@@ -568,6 +577,8 @@
               "quietZone": true,
               "powerOutlets": true,
               "groupTables": false,
+              "outletsTotal": 4,
+              "outletsFree": 1,
               "rect": {
                 "x": 540,
                 "y": 257,
@@ -655,6 +666,8 @@
               "quietZone": true,
               "powerOutlets": true,
               "groupTables": false,
+              "outletsTotal": 14,
+              "outletsFree": 6,
               "rect": {
                 "x": 16,
                 "y": 16,
@@ -708,6 +721,8 @@
               "quietZone": false,
               "powerOutlets": true,
               "groupTables": true,
+              "outletsTotal": 12,
+              "outletsFree": 5,
               "rect": {
                 "x": 182,
                 "y": 16,
@@ -751,6 +766,8 @@
               "quietZone": false,
               "powerOutlets": true,
               "groupTables": false,
+              "outletsTotal": 20,
+              "outletsFree": 11,
               "rect": {
                 "x": 16,
                 "y": 142,
@@ -799,6 +816,8 @@
               "quietZone": false,
               "powerOutlets": true,
               "groupTables": true,
+              "outletsTotal": 10,
+              "outletsFree": 4,
               "rect": {
                 "x": 182,
                 "y": 196,
@@ -884,6 +903,8 @@
               "quietZone": true,
               "powerOutlets": true,
               "groupTables": false,
+              "outletsTotal": 18,
+              "outletsFree": 12,
               "rect": {
                 "x": 16,
                 "y": 16,
@@ -927,6 +948,8 @@
               "quietZone": false,
               "powerOutlets": true,
               "groupTables": false,
+              "outletsTotal": 16,
+              "outletsFree": 7,
               "rect": {
                 "x": 16,
                 "y": 182,

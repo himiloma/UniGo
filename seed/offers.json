@@ -12,7 +12,7 @@
     ],
     "validUntil": "2026-12-31",
     "usableNote": "Mon–Fri, noon–4 pm",
-    "bonusPoints": 5
+    "bonusPoints": 20
   },
   {
     "id": "twenty-one-coffee",
@@ -27,7 +27,7 @@
     ],
     "validUntil": "2026-12-31",
     "usableNote": "Mon–Fri, 9 am–3 pm",
-    "bonusPoints": 5
+    "bonusPoints": 20
   },
   {
     "id": "tori-mama-side",
@@ -42,6 +42,6 @@
     ],
     "validUntil": "2026-12-31",
     "usableNote": "Mon–Sat, during lunch service",
-    "bonusPoints": 5
+    "bonusPoints": 20
   }
 ]

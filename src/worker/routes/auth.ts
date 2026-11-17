@@ -87,6 +87,28 @@ auth.post('/auth/verify', async (c) => {
   return c.json<VerifyCodeResponse>({ user: toUser(userRow), isNewUser });
 });
 
+// POST /api/auth/demo — one-tap entry for the class demo: a fresh HKU student account, no email or code.
+auth.post('/auth/demo', (c) => {
+  const { db, now } = c.var;
+  if (c.var.user) return c.json<VerifyCodeResponse>({ user: c.var.user, isNewUser: false });
+  const userRow: UserRow = {
+    id: crypto.randomUUID(),
+    email: `demo-${crypto.randomUUID().slice(0, 8)}@connect.hku.hk`,
+    role: 'hku',
+    display_name: 'Student',
+    starting_point_id: defaultStartingPoint.id,
+    created_at: now,
+  };
+  db.run(
+    'INSERT INTO users (id, email, role, display_name, starting_point_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    userRow.id, userRow.email, userRow.role, userRow.display_name, userRow.starting_point_id, userRow.created_at,
+  );
+  grantWelcome(db, userRow.id, now);
+  startSession(c, userRow.id);
+  bumpVersion(db);
+  return c.json<VerifyCodeResponse>({ user: toUser(userRow), isNewUser: true });
+});
+
 // POST /api/auth/signout
 auth.post('/auth/signout', (c) => {
   endSession(c);

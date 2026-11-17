@@ -69,7 +69,7 @@ export function setWriteMirror(mirror: WriteMirror | null): void {
 
 // Writes each device always sends itself: the pair channel, sign-out (it clears this browser's own
 // cookie) and the staff PIN / code look-ups, which change nothing and may run again after a reload.
-const NEVER_MIRRORED = /^\/api\/(pair\/|auth\/signout$|staff\/(pin|lookup)$)/;
+const NEVER_MIRRORED = /^\/api\/(pair\/|auth\/(signout|demo)$|staff\/(pin|lookup)$)/;
 
 async function send(call: WriteCall): Promise<WriteOutcome> {
   try {
@@ -129,6 +129,8 @@ export const api = {
     requestCode: (email: string) => post<RequestCodeResponse>('/auth/request-code', { email }),
     verify: (email: string, code: string) => post<VerifyCodeResponse>('/auth/verify', { email, code }),
     signOut: () => post<OkResponse>('/auth/signout'),
+    /** One-tap demo entry: creates a fresh HKU student account and signs in. */
+    demo: () => post<VerifyCodeResponse>('/auth/demo'),
   },
   me: {
     get: () => get<MeResponse>('/me'),

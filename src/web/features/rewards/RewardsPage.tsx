@@ -1,14 +1,25 @@
+// /rewards — points balance and the reward catalogue (prototype P2-6).
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { RewardView } from '../../../shared/types';
 import { api } from '../../api';
 import { formatDayMonth, formatPoints } from '../../format';
 import { useLiveQuery } from '../../live';
-import { Chip, EmptyState, ErrorRetry, Icon, Page, Skeleton, SkeletonGroup, SkeletonList } from '../../ui';
+import { EmptyState, ErrorRetry, Skeleton, SkeletonGroup, SkeletonList } from '../../ui';
+import { RowChevron, VoteChip, VotePage } from '../report/kit';
 import './rewards.css';
 
-/** Balance, and progress towards the cheapest reward the user cannot afford yet. */
-function BalanceCard({ balance, rewards }: { balance: number; rewards: RewardView[] }) {
+/** Two letters on a reward's tile, as drawn in the prototype. */
+const TILE: Record<string, string> = {
+  'cafe-voucher-20': 'CF',
+  'printing-credit-10': 'PR',
+  'bubble-tea-15-off': 'BT',
+  'bookstore-voucher-50': 'BK',
+};
+const tileOf = (reward: RewardView) => TILE[reward.id] ?? reward.kindLabel.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+
+/** Balance, points earned today, and progress towards the cheapest reward the user cannot afford yet. */
+function BalanceCard({ balance, today, rewards }: { balance: number; today: number | null; rewards: RewardView[] }) {
   const next = rewards.filter((r) => r.cost > balance).sort((a, b) => a.cost - b.cost)[0];
   const percent = next ? Math.round((balance / next.cost) * 100) : 100;
   const caption = next ? `${formatPoints(next.cost - balance)} to ${next.title}` : 'You have enough points for every reward';
@@ -16,6 +27,7 @@ function BalanceCard({ balance, rewards }: { balance: number; rewards: RewardVie
     <section className="rewards-balance" aria-label="Points balance">
       <p className="rewards-balance__label">Points balance</p>
       <p className="rewards-balance__value">{formatPoints(balance)}</p>
+      <p className="rewards-balance__today">{today === null ? ' ' : `+${today} today`}</p>
       <div
         className="rewards-balance__bar"
         role="progressbar"
@@ -41,15 +53,13 @@ function RewardRow({ reward }: { reward: RewardView }) {
   return (
     <li>
       <Link className={`rewards-row${blocked ? ' is-blocked' : ''}`} to={`/rewards/${reward.id}`}>
-        <span className="rewards-row__tile" aria-hidden="true">{reward.valueLabel}</span>
-        <span className="rewards-row__main">
-          <span className="rewards-row__text">
-            <span className="rewards-row__title">{reward.title}</span>
-            <span className="rewards-row__subtitle">{blocked ?? reward.subtitle}</span>
-          </span>
-          <span className="rewards-row__cost">{formatPoints(reward.cost)}</span>
-          <Icon name="chevron" size={20} className="rewards-row__chevron" />
+        <span className="rewards-row__tile" aria-hidden="true">{tileOf(reward)}</span>
+        <span className="rewards-row__text">
+          <span className="rewards-row__title">{reward.title}</span>
+          <span className="rewards-row__subtitle">{blocked ?? reward.subtitle}</span>
         </span>
+        <span className="rewards-row__cost">{formatPoints(reward.cost)}</span>
+        <RowChevron />
       </Link>
     </li>
   );
@@ -57,22 +67,21 @@ function RewardRow({ reward }: { reward: RewardView }) {
 
 export default function RewardsPage() {
   const q = useLiveQuery(() => api.rewards.list(), []);
+  const ledger = useLiveQuery(() => api.points.ledger(), []);
   const [category, setCategory] = useState<RewardView['category'] | 'all'>('all');
 
   let body;
   if (q.loading) {
     body = (
-      <>
+      <div className="rewards-state">
         <SkeletonGroup>
-          <Skeleton height={148} radius={16} />
+          <Skeleton height={137} radius={12} />
         </SkeletonGroup>
-        <div className="rewards__loading">
-          <SkeletonList rows={4} />
-        </div>
-      </>
+        <SkeletonList rows={4} />
+      </div>
     );
   } else if (q.error || !q.data) {
-    body = <ErrorRetry error={q.error} onRetry={q.reload} />;
+    body = <div className="rewards-state"><ErrorRetry error={q.error} onRetry={q.reload} /></div>;
   } else {
     const { balance, rewards } = q.data;
     // One chip per category present in the data, in first-seen order.
@@ -81,16 +90,18 @@ export default function RewardsPage() {
     const shown = active === 'all' ? rewards : rewards.filter((r) => r.category === active);
     body = (
       <>
-        <BalanceCard balance={balance} rewards={rewards} />
+        <div className="rewards-balancewrap">
+          <BalanceCard balance={balance} today={ledger.data ? ledger.data.pointsFromReportsToday : null} rewards={rewards} />
+        </div>
         {categories.length > 0 && (
           <div className="rewards-chips" role="group" aria-label="Filter by category">
-            <Chip selected={active === 'all'} onClick={() => setCategory('all')}>All</Chip>
+            <VoteChip selected={active === 'all'} onClick={() => setCategory('all')}>All</VoteChip>
             {categories.map(([id, label]) => (
-              <Chip key={id} selected={active === id} onClick={() => setCategory(id)}>{label}</Chip>
+              <VoteChip key={id} selected={active === id} onClick={() => setCategory(id)}>{label}</VoteChip>
             ))}
           </div>
         )}
-        <h2 className="rewards__heading">Rewards</h2>
+        <h2 className="rewards-label">AVAILABLE REWARDS</h2>
         {rewards.length === 0 ? (
           <EmptyState icon="gift" title="No rewards right now" message="Check back soon. Your points stay in your balance." />
         ) : (
@@ -98,12 +109,9 @@ export default function RewardsPage() {
             {shown.map((reward) => <RewardRow key={reward.id} reward={reward} />)}
           </ul>
         )}
-        <p className="rewards__note">
-          Earn 10 points for every crowd report. <Link to="/report">Report an area</Link>
-        </p>
       </>
     );
   }
 
-  return <Page title="Rewards" back="/home">{body}</Page>;
+  return <VotePage title="Rewards" back="/home">{body}</VotePage>;
 }
