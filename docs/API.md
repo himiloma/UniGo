@@ -5,7 +5,7 @@ The contract between `src/web` and `src/worker`. Type names refer to `src/shared
 ## Conventions
 
 - Base path `/api`. JSON in, JSON out (`Content-Type: application/json`). Responses are `Cache-Control: no-store`.
-- **Auth** is the httpOnly cookie `unigo_session` (30 days, `SameSite=Lax`), set by `POST /api/auth/verify` or `POST /api/auth/demo`. The browser sends it automatically; the client uses `credentials: 'same-origin'`.
+- **Auth** is the httpOnly cookie `unigo_session` (30 days, `SameSite=Lax`), set by `POST /api/auth/verify`. The browser sends it automatically; the client uses `credentials: 'same-origin'`.
 - **Access levels** used below:
   - `public` — no session needed.
   - `user` — any signed-in user (HKU or guest). Otherwise `401 UNAUTHENTICATED`.
@@ -55,7 +55,6 @@ In worker code: `throw new ApiError(code, message, details?)` from `src/worker/h
 |---|---|---|---|---|
 | POST | `/api/auth/request-code` | public | `RequestCodeResponse` | auth |
 | POST | `/api/auth/verify` | public | `VerifyCodeResponse` | auth |
-| POST | `/api/auth/demo` | public | `VerifyCodeResponse` | auth |
 | POST | `/api/auth/signout` | public | `OkResponse` | auth |
 | GET | `/api/me` | public | `MeResponse` | auth |
 | PATCH | `/api/me` | user | `UserResponse` | auth |
@@ -109,13 +108,6 @@ Body `VerifyCodeRequest` `{ email, code }`.
 Returns `VerifyCodeResponse` `{ user, isNewUser }` and sets the session cookie. First sign-in creates the account: role from the email domain (`@connect.hku.hk` / `@hku.hk` -> `hku`, else `guest`), `displayName: null`, default starting point `hku-mtr-b1`, and for HKU members a +110 `welcome` ledger entry. The client sends users with `displayName === null` to `/setup`.
 Errors: `BAD_REQUEST` (email invalid, code not 6 digits), `INVALID_CODE`, `CODE_EXPIRED`, `TOO_MANY_ATTEMPTS`.
 
-### POST `/api/auth/demo` — public
-No body. The one-tap entry the web app uses for every visitor who is not signed in (`src/web/session.tsx`; skipped once the browser has signed out, see `docs/ROUTES.md` "Entry").
-- Not signed in: creates a new HKU account with email `demo-<8 hex>@connect.hku.hk`, `displayName: "Student"`, the default starting point `hku-mtr-b1` and the +110 `welcome` ledger entry, sets the session cookie, bumps `version`. Returns `VerifyCodeResponse` `{ user, isNewUser: true }`. No sign-in code is created.
-- Already signed in: changes nothing and returns `{ user, isNewUser: false }` for the current user.
-
-No errors. Every call from a signed-out browser makes another account; `/api/demo/reset` (without `keepAccounts`) removes them.
-
 ### POST `/api/auth/signout` — public
 No body. Deletes the session, clears the cookie. Returns `OkResponse`.
 
@@ -138,12 +130,12 @@ Ledger reasons and the label each writer must store (`addLedger` in `db.ts`):
 | `welcome` | +110 | `Welcome bonus` | null | auth (done) |
 | `report` | +10 | `Report · <area name>` | area id | reports |
 | `redeem` | −cost | `Redeemed · <reward title>` | wallet item id | rewards |
-| `coupon_used` | +20 (`COUPON_USE_BONUS`) | `Coupon used · <offer title>` | wallet item id | staff |
+| `coupon_used` | +5 | `Coupon used · <offer title>` | wallet item id | staff |
 
 A report made after the daily cap writes no ledger row.
 
 ### GET `/api/starting-points` — user
-Returns `StartingPointsResponse` `{ startingPoints, currentId }` (11 presets; groups `campus` and `mtr`). An MTR exit also carries `area` (`hku` \| `sai-ying-pun` \| `kennedy-town`), `areaName` ("HKU"), `exit` ("B1") and `exitNote` (what is at the exit); Beyond Campus "Set location" lists the exits of one `area` (`/beyond/location/:areaId`). Campus presets have none of these.
+Returns `StartingPointsResponse` `{ startingPoints, currentId }` (8 presets; groups `campus` and `mtr`).
 
 ### PUT `/api/me/starting-point` — user
 Body `SetStartingPointRequest` `{ startingPointId }`. Returns `UserResponse`. Bumps `version`.
@@ -155,37 +147,29 @@ Errors: `UNAUTHENTICATED`, `BAD_REQUEST` (unknown id).
 
 Use `allAreaSummaries(db, now)`, `areaSummary(db, id, now)` and `buildingSummary(building, areas)` from `src/worker/readings.ts`; they apply the crowd rules of DECISIONS §5 (`src/shared/crowd.ts`). All endpoints: access `user`; error `UNAUTHENTICATED`.
 
-Fields the redesigned In Campus screens use:
-- `crowd` on every area is an `AreaCrowd`: the reading (`level`, `source`, `reportCount`, `newestMinutesAgo`, `noise`) plus `percent`, the same weighted mean on a 10–90 scale: `round(((mean − 1) / 4) × 80 + 10)`, so level 1 = 10 %, 3 = 50 %, 5 = 90 %. A typical reading gives the percent of its typical level. The screens show the word of the percent's band and the number, e.g. "Busy 70%".
-- `indoor` (on `BuildingSummary` and `AreaSummary`): true only for Chi Wah Learning Commons and its areas. The web app opens the indoor plan, area and route screens only when it is true, and the results list shows only such areas. The API itself still answers for every building and area.
-- `outletsTotal` / `outletsFree` on an area: illustrative static counts seeded for Chi Wah areas that have power outlets; `null` everywhere else.
-
 ### GET `/api/campus/map`
-Returns `CampusMapResponse` `{ map, buildings: BuildingSummary[] }`. `map` is `campus.json`'s `map`: `viewBox` plus the decorative `paths` copied from the Figma campus map (`ground` rect, `green`/`water` ellipses, `road` paths with `width` and `casing`). Each building's `mapRect` is its outline on that map: `points` (polygon), the bounding box `x/y/w/h`, and `pin` (where the "you are here" dot goes when the building is the user's starting point, or null). Building `level` = rounded mean of its areas' levels; `percent` = rounded mean of its areas' `crowd.percent`; `indoor` as above; `walk` = `WalkEstimate` from the user's saved starting point to the building (`{ metres, minutes, label }`).
+Returns `CampusMapResponse` `{ map, buildings: BuildingSummary[] }`. `map` is `campus.json`'s `map`: `viewBox` plus the decorative `paths` copied from the Figma campus map (`ground` rect, `green`/`water` ellipses, `road` paths with `width` and `casing`). Each building's `mapRect` is its outline on that map: `points` (polygon), the bounding box `x/y/w/h`, and `pin` (where the "you are here" dot goes when the building is the user's starting point, or null). Building `level` = rounded mean of its areas' levels.
 
 ### GET `/api/campus/areas`
-Query (all optional): `buildingId`, `type` (`study` | `canteen` | `other`). Other filtering and sorting (quiet zone, outlets, group tables, walking time, crowd) is done on the client (`src/web/features/campus/filters.ts`).
-Returns `AreasResponse` `{ areas: AreaSummary[], myReports }` in catalogue order. `myReports` is null for guests; for HKU members it is `{ pointsFromReportsToday, dailyCap, cooldowns }`, where `cooldowns` maps the id of every area the user reported in the last 30 minutes to the time they may report it again (no screen shows it at the moment).
+Query (all optional): `buildingId`, `type` (`study` | `canteen` | `other`). Other filtering and sorting (quiet zone, outlets, group tables, level) is done on the client.
+Returns `AreasResponse` `{ areas: AreaSummary[], myReports }` in catalogue order. `myReports` is null for guests; for HKU members it is `{ pointsFromReportsToday, dailyCap, cooldowns }`, where `cooldowns` maps the id of every area the user reported in the last 30 minutes to the time they may report it again (used by the "Reported recently" marker on `/report`).
 Errors: `BAD_REQUEST` (unknown `type`).
 
 ### GET `/api/campus/buildings/:buildingId`
 Returns `BuildingDetailResponse` `{ building: BuildingDetail }` with `floorPlans` (each floor's `planViewBox`, `planImage`, `planNote`, `areas` with `rect`, `points`, `badge` and reading, `fixtures`) and `walkSteps`. A floor with a `planImage` (Chi Wah 1/F: `/assets/campus/chi-wah-floor.jpg`) is drawn as that picture with each area's `points` polygon (image coordinates = `planViewBox`) on top; `rect` is then the polygon's bounding box. Other floors have `planImage: null`, `points: null` and are drawn as blocks from `rect`.
-The `/campus/b/chi-wah` screen lays the `rect`s out as blocks on every floor; the Report "Pinpoint location" screen uses the picture and polygons.
 Errors: `NOT_FOUND`.
 
 ### GET `/api/campus/areas/:areaId`
 Returns `AreaDetailResponse`:
-- `area: AreaDetail` — summary + `rect`, `typical` (15 levels for hours 8..22 HKT), `typicalStartHour` 8, `currentHour` (HKT, 0–23), `emptiesAfterHour` (the Hong Kong hour after which the typical day stays at Light or below, shown as "Usually empties after 6pm"; `null` when it never gets busier than that).
-- `from`, `walk` — the user's saved starting point and the walk from it to the area's building.
-- `quieterCount` — how many other `indoor` areas at most a 10-minute walk away currently have a lower `crowd.percent` ("See N quieter places").
+- `area: AreaDetail` — summary + `rect`, `typical` (15 levels for hours 8..22 HKT), `typicalStartHour` 8, `currentHour` (HKT, 0–23).
 - `myReport` — for HKU members `{ lastReportedAt, nextAllowedAt, pointsFromReportsToday, dailyCap }` (`nextAllowedAt` null when a report is allowed now; at `pointsFromReportsToday >= dailyCap` the next report earns 0 points); `null` for guests.
-- `lessBusy` — up to 3 areas of the same `type` with a strictly lower level, least busy first (ties: same building first). Not shown by the current screens.
+- `lessBusy` — up to 3 areas of the same `type` with a strictly lower level, least busy first (ties: same building first).
 
 Errors: `NOT_FOUND`.
 
 ### GET `/api/campus/areas/:areaId/route`
 Query: `from` (starting point id; default the user's saved one).
-Returns `RouteResponse` `{ area, from, walk, steps, arrivesAt }`. `walk` = `walkEstimate(from, building)` from `src/shared/geo.ts`. `steps` = the building's `walkSteps` plus a last step `Go to <floor label> · <area name>`. `arrivesAt` = server time + `walk.minutes` (ISO), shown as "ARRIVES 9:43".
+Returns `RouteResponse` `{ area, from, walk, steps }`. `walk` = `walkEstimate(from, building)` from `src/shared/geo.ts`. `steps` = the building's `walkSteps` plus a last step `Go to <floor label> · <area name>`.
 Errors: `NOT_FOUND` (area), `BAD_REQUEST` (unknown `from`).
 
 ---
@@ -196,7 +180,7 @@ Errors: `NOT_FOUND` (area), `BAD_REQUEST` (unknown `from`).
 Body `SubmitReportRequest` `{ areaId, level (1–5), noise ('quiet'|'moderate'|'loud'), note? (<= 140 chars) }`.
 Rules: one report per user per area per 30 min. Each accepted report earns +10 until the user has 50 points from reports today (HKT); after that the report still counts with `pointsEarned: 0`, `capReached: true`. Outliers are accepted. Insert with `source = 'user'`, write the ledger row, `bumpVersion`.
 Returns `SubmitReportResponse` (= `ReportResult`) `{ report, pointsEarned, capReached, pointsFromReportsToday, dailyCap, balance, area }` where `area` carries the recomputed reading. `capReached` is true when the user's total for today has reached the cap after this report.
-Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `BAD_REQUEST`, `NOT_FOUND` (area), `REPORT_TOO_SOON` (message "You reported this area recently", `details.nextAllowedAt`). The form does not check the cooldown beforehand: on `REPORT_TOO_SOON` it shows the "Report not accepted" screen (`/report/:areaId?rejected=1`) with the time from `details.nextAllowedAt`.
+Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `BAD_REQUEST`, `NOT_FOUND` (area), `REPORT_TOO_SOON` (message "You reported this area recently", `details.nextAllowedAt`).
 
 ### GET `/api/reports/latest?areaId=` — hku
 Returns `LatestReportResponse` `{ result: ReportResult | null }`: the user's most recent report for the area, with the current balance and the area's current reading. Used by `/report/:areaId/done` so the result survives a reload. `pointsEarned` is what that report earned; `capReached`, `pointsFromReportsToday` and `balance` describe the user now, not at the time of the report. `report.id` is the row id as a string.
@@ -207,7 +191,7 @@ Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `BAD_REQUEST` (missing `areaId`), `NOT_FO
 ## Rewards (`routes/rewards.ts`)
 
 ### GET `/api/rewards` — user
-Returns `RewardsResponse` `{ balance, rewards: RewardView[] }` in catalogue order. Per reward: `shortBy` = max(0, cost − balance); `nextAvailableAt` set when the user redeemed it in the last 7 days; `canRedeem` = HKU member and `shortBy === 0` and `nextAvailableAt === null`. Guests: balance 0, `canRedeem` false. A reward can be both inside the 7-day limit and unaffordable: both fields are set, and the client shows the limit first (more points would not unlock it); the redeem endpoint also checks the limit first. Each reward also has `category` / `categoryLabel` (the chips on `/rewards`), `valueLabel` and `kindLabel` (the tile on the detail screen).
+Returns `RewardsResponse` `{ balance, rewards: RewardView[] }` in catalogue order. Per reward: `shortBy` = max(0, cost − balance); `nextAvailableAt` set when the user redeemed it in the last 7 days; `canRedeem` = HKU member and `shortBy === 0` and `nextAvailableAt === null`. Guests: balance 0, `canRedeem` false. A reward can be both inside the 7-day limit and unaffordable: both fields are set, and the client shows the limit first (more points would not unlock it); the redeem endpoint also checks the limit first.
 
 ### GET `/api/rewards/:rewardId` — user
 Returns `RewardDetailResponse` `{ balance, reward }`. Errors: `NOT_FOUND`.
@@ -215,7 +199,7 @@ Returns `RewardDetailResponse` `{ balance, reward }`. Errors: `NOT_FOUND`.
 ### POST `/api/rewards/:rewardId/redeem` — hku
 No body. In one transaction: check the 7-day limit and the balance, write a `redeem` ledger row (−cost), create a wallet item (`createWalletItem`, type `voucher`, title = reward title, subtitle = reward subtitle, `validUntil` = now + 30 days, `bonusPoints` 0), `bumpVersion`.
 Returns `RedeemRewardResponse` `{ item, balance }`.
-Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `NOT_FOUND`, `INSUFFICIENT_POINTS` (`details.shortBy`), `REWARD_LIMIT` (`details.nextAvailableAt`). The "Confirm redemption" button is always enabled; the web app turns these two refusals into the "Unable to redeem" screen (`/rewards/:rewardId?failed=points` or `?failed=limit`).
+Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `NOT_FOUND`, `INSUFFICIENT_POINTS` (`details.shortBy`), `REWARD_LIMIT` (`details.nextAvailableAt`).
 
 ---
 
@@ -227,7 +211,7 @@ Rows map to `WalletItem` with `toWalletItem(row, now)` (`src/worker/walletItems.
 Returns `WalletResponse` `{ items }`, newest first. The client shows `active` under Active and `used` / `expired` under Used & expired.
 
 ### GET `/api/wallet/:itemId` — hku
-Returns `WalletItemResponse` `{ item }`. Only the owner can read it; anyone else gets `NOT_FOUND`. The pass screen builds the QR from `${location.origin}/staff?code=${item.code}` and refetches on every live version change, so it flips to the "Coupon redeemed" / "Voucher redeemed" receipt when staff redeems. "Simulate staff scan" on the pass opens the same `/staff?code=` URL in a new tab.
+Returns `WalletItemResponse` `{ item }`. Only the owner can read it; anyone else gets `NOT_FOUND`. The pass screen builds the QR from `${location.origin}/staff?code=${item.code}` and refetches on every live version change, so it flips to Used when staff redeems.
 Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `NOT_FOUND`.
 
 ---
@@ -244,19 +228,17 @@ Query `PlacesQuery`, all optional:
 | `tab` | `all` (default) \| `food` \| `study` | filter by `kind` |
 | `q` | text | case-insensitive match on name, category or tags |
 | `maxWalk` | `5` \| `10` \| `15` | `walk.minutes <= maxWalk` |
-| `type` | `restaurant` \| `cafe` \| `drinks` \| `library` | `placeType` equals it |
-| `price` | `free` \| `le50` \| `51-100` \| `101-200` | the place's price band: `free` = `max` 0; `le50` = `max <= 50` (includes free); `51-100` and `101-200` = the band lies inside that range |
-| `budget` | `50` \| `100` \| `200` | `priceBand.max <= budget` (older ceiling filter; the Filters page sends `price`) |
+| `budget` | `50` \| `100` \| `200` | `priceBand.max <= budget` |
 | `offer` | `1` | only places with an offer |
 | `wifi` | `1` | only places with Wi-Fi |
-| `power` | `1` | only places with power outlets (not on the Filters page) |
+| `power` | `1` | only places with power outlets |
 | `from` | starting point id | default: the user's saved starting point |
 
-Returns `PlacesResponse` `{ places: PlaceSummary[], startingPoint }`: promoted places first in catalogue order (`promoted: true`, labelled "Promoted"), then the rest nearest first. The catalogue has four places (`foodstation`, `twenty-one-from-eight`, `tori-mama`, `po-kee`), all `kind: "food"`, so `tab=study` is empty. Each place also has `placeType` and `hoursText` (one line for the list card). `offer` on a place is `{ id, chipLabel }` or null. `startingPoint` carries the MTR-exit fields (`areaName`, `exit`) the location row shows as "HKU · Exit B1".
+Returns `PlacesResponse` `{ places: PlaceSummary[], startingPoint }`, sorted nearest first. `offer` on a place is `{ id, chipLabel }` or null.
 Errors: `UNAUTHENTICATED`, `BAD_REQUEST` (invalid value, unknown `from`).
 
 ### GET `/api/beyond/places/:placeId` — user
-Query: `from` (optional). Returns `PlaceDetailResponse` `{ place: PlaceDetail, startingPoint }`; `place.offerDetail` is the `OfferView` of its offer or null. `place.photos: string[]` is the gallery (falls back to the single `photo`); `place.menuPhotos: string[]` feeds the menu preview page (empty when there is none). Display fields of the detail screen: `detailLayout` (`venue`: photos, hours table, location sketch; `place`: compact "Visit" section), `detailCategory`, `detailShowPrice`, `hoursRows` (`[{ label: "Monday–Saturday", value: "12–4:30 pm, 6–10 pm" }]`), `streetName` (on the sketch, or null), `shortAddress` (no district), `openriceUrl`, `openriceMenuUrl` ("Full menu on OpenRice", or null), `mapsUrl`, and `directionsUrl` (Google Maps walking directions from the request's starting point; the "Get directions" button).
+Query: `from` (optional). Returns `PlaceDetailResponse` `{ place: PlaceDetail, startingPoint }`; `place.offerDetail` is the `OfferView` of its offer or null. `place.photos: string[]` is the gallery (falls back to the single `photo`); `place.menuPhotos: string[]` feeds the menu preview page (empty when there is none).
 Errors: `UNAUTHENTICATED`, `NOT_FOUND`, `BAD_REQUEST`.
 
 ### GET `/api/offers` — user
@@ -267,7 +249,7 @@ Returns `OfferResponse` `{ offer: OfferView }`. `state` for the caller, in this 
 Errors: `UNAUTHENTICATED`, `NOT_FOUND`.
 
 ### POST `/api/offers/:offerId/claim` — hku
-No body. One claim per user per offer, free. Creates a wallet item (`createWalletItem`, type `coupon`, title = offer title, subtitle = place name, `validUntil` = end of the offer's `validUntil` day in HKT, `bonusPoints` = offer `bonusPoints`, 20 for every seeded offer), `bumpVersion`.
+No body. One claim per user per offer, free. Creates a wallet item (`createWalletItem`, type `coupon`, title = offer title, subtitle = place name, `validUntil` = end of the offer's `validUntil` day in HKT, `bonusPoints` = offer `bonusPoints`), `bumpVersion`.
 Returns `ClaimOfferResponse` `{ item, offer }` (offer now `in_wallet`).
 Errors: `UNAUTHENTICATED`, `HKU_ONLY`, `NOT_FOUND`, `ALREADY_CLAIMED` (`details.walletItemId`), `OFFER_ENDED`. `ALREADY_CLAIMED` is checked first, so it is also the answer for a claimed coupon whose offer has since ended.
 
@@ -281,7 +263,7 @@ No session; every body carries the PIN (`DEMO_STAFF_PIN`). Codes are matched wit
 Body `StaffPinRequest` `{ pin }`. Returns `OkResponse`. Errors: `INVALID_PIN`.
 
 ### POST `/api/staff/lookup` — pin
-Body `StaffCodeRequest` `{ pin, code }`. Returns `StaffLookupResponse` `{ item: StaffItem }` (any status; the page shows used / expired states itself). `holderName` is the owner's display name (or "Student"); `bonusPoints` is what the holder earns when it is redeemed (20 for coupons, 0 for vouchers).
+Body `StaffCodeRequest` `{ pin, code }`. Returns `StaffLookupResponse` `{ item: StaffItem }` (any status; the page shows used / expired states itself). `holderName` is the owner's display name (or "Student"); `bonusPoints` is what the holder earns when it is redeemed (5 for coupons, 0 for vouchers).
 Errors: `INVALID_PIN`, `BAD_REQUEST` (code missing or blank), `NOT_FOUND` ("No coupon or voucher with that code"; also for a code in the wrong format).
 
 ### POST `/api/staff/redeem` — pin
@@ -304,7 +286,7 @@ Returns `DemoInfoResponse` `{ staffPin, seededAt, version, counts: { users, repo
 Returns `DemoCodesResponse` `{ codes: DemoCode[] }`: the 10 most recent sign-in codes (table `login_codes`), newest first, with `used`.
 
 ### POST `/api/demo/reset`
-Body `DemoResetRequest` `{ keepAccounts? }` (default false). Calls `resetAll(db, now, keepAccounts)`: wipes reports, wallet, ledger and codes, re-seeds reports relative to now, bumps `version`. Without `keepAccounts` users and sessions are deleted too (every client notices within one live poll, because `/api/live` then returns `userId: null`; a browser that has signed out before returns to Welcome, any other one gets a new demo account from `POST /api/auth/demo` with its next refused request or reload); with it, HKU accounts get a fresh 110-point welcome entry.
+Body `DemoResetRequest` `{ keepAccounts? }` (default false). Calls `resetAll(db, now, keepAccounts)`: wipes reports, wallet, ledger and codes, re-seeds reports relative to now, bumps `version`. Without `keepAccounts` users and sessions are deleted too (every client notices within one live poll, because `/api/live` then returns `userId: null`, and returns to Welcome); with it, HKU accounts get a fresh 110-point welcome entry.
 Returns `DemoResetResponse` `{ ok: true, seededAt }`.
 
 ### POST `/api/demo/simulate`

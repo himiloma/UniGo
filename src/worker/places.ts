@@ -1,22 +1,9 @@
 // Beyond Campus helpers: open-now status from structured hours, place and offer views.
 import { walkEstimate } from '../shared/geo';
-import type { DayHours, OfferState, OfferView, OpenStatus, PlaceDetail, PlaceSummary, PlaceType, StartingPoint, User } from '../shared/types';
-import { findOffer, findPlace, type SeedPlace as CatalogPlace } from './catalog';
+import type { DayHours, OfferState, OfferView, OpenStatus, PlaceDetail, PlaceSummary, StartingPoint, User } from '../shared/types';
+import { findOffer, findPlace, type SeedPlace } from './catalog';
 import type { Db } from './db';
 import { walletStatus, type WalletRow } from './walletItems';
-
-/** Fields of seed/places.json used only by Beyond Campus (the catalogue type lists the shared ones). */
-export type SeedPlace = CatalogPlace & {
-  promoted?: boolean;
-  placeType?: PlaceType;
-  detailLayout?: 'venue' | 'place';
-  detailCategory?: string | null;
-  detailShowPrice?: boolean;
-  hoursRows?: { label: string; value: string }[];
-  streetName?: string | null;
-  shortAddress?: string;
-  openriceMenuUrl?: string | null;
-};
 
 const HK_OFFSET_MS = 8 * 3600_000;
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -102,8 +89,6 @@ export function placeSummary(place: SeedPlace, from: StartingPoint, now: number)
     walk: walkEstimate(from, place),
     open: openStatus(place.hours, now),
     offer: offer ? { id: offer.id, chipLabel: offer.chipLabel } : null,
-    promoted: place.promoted === true,
-    placeType: place.placeType ?? (place.kind === 'study' ? 'library' : 'restaurant'),
   };
 }
 
@@ -120,20 +105,5 @@ export function placeDetail(db: Db, user: User, place: SeedPlace, from: Starting
     mapsUrl: place.mapsUrl,
     websiteUrl: place.websiteUrl,
     offerDetail: (place.offerId ? offerView(db, user, place.offerId, now) : undefined) ?? null,
-    detailLayout: place.detailLayout ?? 'venue',
-    detailCategory: place.detailCategory ?? place.category,
-    detailShowPrice: place.detailShowPrice ?? true,
-    hoursRows: place.hoursRows ?? [],
-    streetName: place.streetName ?? null,
-    shortAddress: place.shortAddress ?? place.address,
-    openriceMenuUrl: place.openriceMenuUrl ?? null,
-    directionsUrl: directionsUrl(place, from),
   };
-}
-
-/** Google Maps walking directions from the starting point's coordinates to the place (by name and street). */
-export function directionsUrl(place: SeedPlace, from: StartingPoint): string {
-  const destination = `${place.name}, ${place.shortAddress ?? place.address}, Hong Kong`;
-  const query = new URLSearchParams({ api: '1', travelmode: 'walking', destination, origin: `${from.lat},${from.lng}` });
-  return `https://www.google.com/maps/dir/?${query}`;
 }

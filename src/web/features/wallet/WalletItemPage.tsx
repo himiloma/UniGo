@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import type { WalletItem } from '../../../shared/types';
 import { api } from '../../api';
+import { formatDate, formatDateTime } from '../../format';
 import { useLiveQuery } from '../../live';
-import { ErrorRetry, Skeleton, SkeletonGroup } from '../../ui';
-import { BackIcon } from './WalletPage';
-import { coversNote, dateTime, itemNoun, itemSource, longDate, shortDate, staffUrl } from './walletItem';
+import { Button, ErrorRetry, Icon, Page, Skeleton, SkeletonGroup } from '../../ui';
+import { TYPE_LABELS, itemSource, staffUrl } from './walletItem';
 import './wallet.css';
 
 function PassQr({ code }: { code: string }) {
@@ -14,7 +14,7 @@ function PassQr({ code }: { code: string }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    QRCode.toDataURL(staffUrl(code), { width: 675, margin: 0, errorCorrectionLevel: 'M', color: { dark: '#151a19', light: '#ffffff' } }).then(
+    QRCode.toDataURL(staffUrl(code), { width: 480, margin: 0, errorCorrectionLevel: 'M' }).then(
       (url) => !cancelled && setSrc(url),
       () => !cancelled && setFailed(true),
     );
@@ -25,104 +25,31 @@ function PassQr({ code }: { code: string }) {
   if (failed) return <p className="wallet-pass__qr-failed">The QR code could not be drawn. Staff can type the code below.</p>;
   return (
     <div className="wallet-pass__qr">
-      {src && <img src={src} alt="QR code for staff to scan" width={225} height={225} />}
+      {src && <img src={src} alt="QR code for staff to scan" width={220} height={220} />}
     </div>
   );
 }
 
-/** Second line under the divider: when and for what the item can be used. */
-function UsageLine({ item }: { item: WalletItem }) {
-  // The offer carries "When to use"; a coupon whose offer cannot be read shows only what it covers.
-  const offerId = item.type === 'coupon' ? item.sourceId : '';
-  const q = useLiveQuery(() => (offerId ? api.offers.get(offerId) : Promise.resolve(null)), [offerId]);
-  if (item.type !== 'coupon') return item.terms[0] ? <p>{item.terms[0]}</p> : null;
-  if (q.loading) return <p>&nbsp;</p>;
-  const parts = [q.data?.offer.usableNote, coversNote(item.terms)].filter(Boolean);
-  return parts.length > 0 ? <p>{parts.join(' · ')}</p> : null;
-}
-
-/** Active item: the pass staff scan. */
-function ActivePass({ item }: { item: WalletItem }) {
-  const navigate = useNavigate();
-  return (
-    <div className="wallet-page">
-      <header className="wallet-header">
-        <button type="button" className="wallet-header__back" onClick={() => navigate('/wallet')} aria-label="Back">
-          <BackIcon />
-        </button>
-        <h1 className="wallet-header__title">Show to staff</h1>
-      </header>
-      <main className="wallet-pass-body">
-        <article className="wallet-pass">
-          <p className="wallet-pass__source">{itemSource(item)}</p>
-          <h2 className="wallet-pass__title">{item.title}</h2>
-          <PassQr code={item.code} />
-          <p className="wallet-pass__code" aria-label={`Code ${item.code}`}>{item.code}</p>
-          <div className="wallet-pass__details">
-            <p>Valid until {longDate(item.validUntil)}</p>
-            <UsageLine item={item} />
-          </div>
-        </article>
-        <p className="wallet-pass__help">
-          Ask staff to scan this code at checkout. Each {itemNoun(item).toLowerCase()} can be used once.
-        </p>
-        {/* Opens the real staff page for this code; redeeming there still needs the staff PIN. */}
-        <a className="wallet-btn wallet-btn--outline wallet-pass__simulate" href={staffUrl(item.code)} target="_blank" rel="noreferrer">
-          Simulate staff scan
-        </a>
-      </main>
-    </div>
-  );
-}
-
-/** Used or expired item: the receipt. */
-function PastPass({ item }: { item: WalletItem }) {
+/** Replaces the QR once the item can no longer be used. */
+function PastStatus({ item }: { item: WalletItem }) {
   const used = item.status === 'used';
   return (
-    <div className="wallet-page">
-      <main className={`wallet-done${used ? '' : ' is-expired'}`} aria-live="polite">
-        <span className="wallet-done__circle" aria-hidden="true">
-          {used ? (
-            <svg width="46.0203" height="41.2779" viewBox="0 0 46.0203 41.2779" fill="none">
-              <path d="M3.25 23.0103L18.2676 38.0279L42.77 3.25027" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
-            </svg>
-          ) : (
-            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-              <circle cx="22" cy="22" r="18.75" stroke="#56645f" strokeWidth="4.5" />
-              <path d="M22 11.5V22L29 26.5" stroke="#56645f" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
-        </span>
-        <h1 className="wallet-done__title">{itemNoun(item)} {used ? 'redeemed' : 'expired'}</h1>
-        <p className="wallet-done__subtitle">{item.title} · {itemSource(item)}</p>
-
-        <dl className="wallet-receipt">
-          <div>
-            <dt>{used ? 'Redeemed' : 'Expired'}</dt>
-            <dd>{used && item.usedAt ? dateTime(item.usedAt) : shortDate(item.validUntil)}</dd>
-          </div>
-          <div>
-            <dt>Code</dt>
-            <dd>{item.code}</dd>
-          </div>
-          {used && item.bonusPoints > 0 && (
-            <div>
-              <dt>Points earned</dt>
-              <dd className="wallet-receipt__points">+{item.bonusPoints}</dd>
-            </div>
-          )}
-        </dl>
-
-        <Link className="wallet-btn wallet-done__back" to="/wallet" replace>Back to Wallet</Link>
-      </main>
+    <div className={`wallet-pass__status${used ? ' is-used' : ''}`}>
+      <span className="wallet-pass__status-icon"><Icon name={used ? 'check' : 'clock'} size={36} /></span>
+      <p className="wallet-pass__status-title">{used ? 'Used' : 'Expired'}</p>
+      <p className="wallet-pass__status-when">
+        {used && item.usedAt ? `Used ${formatDateTime(item.usedAt)}` : `Expired ${formatDate(item.validUntil)}`}
+      </p>
+      {used && item.bonusPoints > 0 && (
+        <p className="wallet-pass__bonus">+{item.bonusPoints} pts added to your balance</p>
+      )}
     </div>
   );
 }
 
 export default function WalletItemPage() {
   const { itemId = '' } = useParams();
-  const navigate = useNavigate();
-  // Refetches on every live version change, so the pass flips to the receipt when staff redeems it.
+  // Refetches on every live version change, so the pass flips to Used when staff redeems it.
   const q = useLiveQuery(() => api.wallet.get(itemId), [itemId]);
 
   // Expiry changes nothing on the server, so no live update arrives: reload when validUntil passes.
@@ -136,27 +63,65 @@ export default function WalletItemPage() {
     return () => clearTimeout(timer);
   }, [validUntil, reload]);
 
-  if (q.loading || q.error || !q.data) {
+  if (q.loading) {
     return (
-      <div className="wallet-page">
-        <header className="wallet-header">
-          <button type="button" className="wallet-header__back" onClick={() => navigate('/wallet')} aria-label="Back">
-            <BackIcon />
-          </button>
-        </header>
-        <main className="wallet-pass-body">
-          {q.loading ? (
-            <SkeletonGroup>
-              <Skeleton height={560} radius={20} />
-            </SkeletonGroup>
-          ) : (
-            <ErrorRetry error={q.error} onRetry={q.reload} />
-          )}
-        </main>
-      </div>
+      <Page title="Pass" back="/wallet">
+        <SkeletonGroup>
+          <Skeleton height={440} radius={16} />
+          <Skeleton width="70%" />
+        </SkeletonGroup>
+      </Page>
+    );
+  }
+  if (q.error || !q.data) {
+    return (
+      <Page title="Pass" back="/wallet">
+        <ErrorRetry error={q.error} onRetry={q.reload} />
+      </Page>
     );
   }
 
   const { item } = q.data;
-  return item.status === 'active' ? <ActivePass item={item} /> : <PastPass item={item} />;
+  const active = item.status === 'active';
+
+  return (
+    <Page title={active ? 'Show to staff' : 'Pass'} back="/wallet">
+      <article className={`wallet-pass${active ? '' : ' is-past'}`} aria-live="polite">
+        <p className="wallet-pass__source">{TYPE_LABELS[item.type]} · {itemSource(item)}</p>
+        <h2 className="wallet-pass__title">{item.title}</h2>
+
+        {active ? <PassQr code={item.code} /> : <PastStatus item={item} />}
+
+        <p className="wallet-pass__code-label">Code</p>
+        <p className="wallet-pass__code">{item.code}</p>
+
+        <div className="wallet-pass__details">
+          {active && <p className="wallet-pass__valid">Valid until {formatDate(item.validUntil)}</p>}
+          {item.terms.length > 0 && (
+            <ul className="wallet-pass__terms">
+              {item.terms.map((term) => <li key={term}>{term}</li>)}
+            </ul>
+          )}
+        </div>
+      </article>
+
+      {active ? (
+        <>
+          <p className="wallet-pass__help">
+            Show this to staff when you pay. They scan the QR or type the code. It can be used once.
+            {item.bonusPoints > 0 && <> You earn <strong>+{item.bonusPoints} pts</strong> when it is used.</>}
+          </p>
+          <p className="wallet-pass__demo">
+            <a href={staffUrl(item.code)} target="_blank" rel="noreferrer">
+              Demo: open the staff page <Icon name="external" size={16} />
+            </a>
+          </p>
+        </>
+      ) : (
+        <div className="wallet-pass__back">
+          <Button variant="secondary" to="/wallet">Back to Wallet</Button>
+        </div>
+      )}
+    </Page>
+  );
 }

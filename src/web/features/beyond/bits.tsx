@@ -1,7 +1,7 @@
 // Small pieces shared by the Beyond Campus screens.
-import { useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import type { PlaceSummary, StartingPoint } from '../../../shared/types';
+import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import type { OpenStatus } from '../../../shared/types';
 import { Icon } from '../../ui';
 
 /** Photo cropped to its box (object-fit: cover); a tinted tile when there is none or it fails to load. */
@@ -17,6 +17,17 @@ export function PlacePhoto({ src, className, eager, alt = '' }: { src: string | 
   return <img className={`${className} beyond-photo`} src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />;
 }
 
+/** "Open · closes 10 pm": the first word carries the state (and colour), the rest is detail. */
+export function OpenLine({ open }: { open: OpenStatus }) {
+  const [state, ...rest] = open.label.split(' · ');
+  return (
+    <span className="beyond-open">
+      <span className={open.isOpen ? 'beyond-open__state is-open' : 'beyond-open__state'}>{state}</span>
+      {rest.length > 0 && ` · ${rest.join(' · ')}`}
+    </span>
+  );
+}
+
 /** Back handler: the previous screen when there is one (keeps list filters), else the parent route. */
 export function useBack(fallback: string): () => void {
   const navigate = useNavigate();
@@ -26,53 +37,44 @@ export function useBack(fallback: string): () => void {
   };
 }
 
-/** "HKU · Exit B1" for an MTR exit, the plain name for any other starting point. */
-export function startLabel(point: StartingPoint): string {
-  return point.areaName && point.exit ? `${point.areaName} · Exit ${point.exit}` : point.name;
-}
+/**
+ * Photos side by side in a scroll-snap strip: swipe, or use the previous / next buttons.
+ * One photo renders as a plain picture with no controls.
+ */
+export function PhotoGallery({ photos, label, className }: { photos: string[]; label: string; className: string }) {
+  const strip = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  if (photos.length <= 1) return <PlacePhoto src={photos[0] ?? null} className={className} />;
 
-/** Screen frame of the Beyond Campus pages: white column, optional sticky footer. */
-export function Screen({ children, footer, footerLine, className }: { children: ReactNode; footer?: ReactNode; footerLine?: boolean; className?: string }) {
-  return (
-    <div className={`beyond-pg${className ? ` ${className}` : ''}`}>
-      {children}
-      {footer && <div className={`beyond-pg__footer${footerLine ? ' beyond-pg__footer--line' : ''}`}>{footer}</div>}
-    </div>
-  );
-}
+  const go = (to: number) => {
+    const el = strip.current;
+    if (!el) return;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ left: to * el.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+  };
+  const onScroll = () => {
+    const el = strip.current;
+    if (el && el.clientWidth > 0) setIndex(Math.min(photos.length - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth))));
+  };
 
-/** 48px back arrow at the top left, with an optional small title beside it. */
-export function TopBar({ onBack, backLabel = 'Back', title, titleAs: Title = 'p' }: { onBack: () => void; backLabel?: string; title?: string; titleAs?: 'h1' | 'p' }) {
   return (
-    <header className="beyond-pg__top">
-      <button type="button" className="beyond-pg__back" onClick={onBack} aria-label={backLabel}>
-        <img src="/assets/beyond/back.svg" alt="" width={48} height={48} />
-      </button>
-      {title && <Title className="beyond-pg__title">{title}</Title>}
-    </header>
-  );
-}
-
-/** List card of Explore and Search. The name link covers the whole card; the offer chip sits above it. */
-export function PlaceCard({ place }: { place: PlaceSummary }) {
-  const classes = ['beyond-item', place.promoted ? 'beyond-item--promoted' : '', place.offer ? 'beyond-item--offer' : ''].filter(Boolean).join(' ');
-  return (
-    <li className={classes}>
-      <PlacePhoto src={place.photo} className="beyond-item__photo" />
-      {place.promoted && <p className="beyond-item__promoted">Promoted</p>}
-      <Link className="beyond-item__link" to={`/beyond/places/${place.id}`}>
-        <span className="beyond-item__name">{place.name}</span>
-      </Link>
-      <p className="beyond-item__category">{place.category}</p>
-      <p className="beyond-item__price">{place.priceBand.label}</p>
-      <p className="beyond-item__walk">{place.walk.label}</p>
-      <p className="beyond-item__hours">{place.hoursText}</p>
-      {place.offer && (
-        <Link className="beyond-item__offer" to={`/offers/${place.offer.id}`} aria-label={`Student offer: ${place.offer.chipLabel}`}>
-          {place.offer.chipLabel}
-          <img src="/assets/beyond/fwd-green.svg" alt="" />
-        </Link>
+    <div className={`${className} beyond-gallery`} role="group" aria-roledescription="carousel" aria-label={label}>
+      <div className="beyond-gallery__strip" ref={strip} onScroll={onScroll} tabIndex={0} aria-label={`${label}, photo ${index + 1} of ${photos.length}`}>
+        {photos.map((src, i) => (
+          <PlacePhoto key={src} src={src} className="beyond-gallery__photo" eager={i === 0} />
+        ))}
+      </div>
+      {index > 0 && (
+        <button type="button" className="beyond-gallery__nav beyond-gallery__nav--prev" onClick={() => go(index - 1)} aria-label="Previous photo">
+          <Icon name="chevron" size={20} />
+        </button>
       )}
-    </li>
+      {index < photos.length - 1 && (
+        <button type="button" className="beyond-gallery__nav beyond-gallery__nav--next" onClick={() => go(index + 1)} aria-label="Next photo">
+          <Icon name="chevron" size={20} />
+        </button>
+      )}
+      <span className="beyond-gallery__count" aria-hidden="true">{index + 1} / {photos.length}</span>
+    </div>
   );
 }

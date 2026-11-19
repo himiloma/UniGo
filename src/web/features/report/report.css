@@ -1,713 +1,495 @@
-/* Report & Earn — prototype pages P2-1 … P2-5. Shell, buttons and chips are in kit.css. */
+/* Report & Earn — pick an area, the form and the result. Class prefix: report */
 
-/* ───────── P2-1 Campus map ───────── */
-.report-pick .report-page__body {
+/* ── Earn note (pick screen) ── */
+.report-earn {
   display: flex;
-  flex-direction: column;
-}
-.report-pick__stage {
-  position: relative;
-  flex: none;
-  padding-top: 13px;
-}
-.report-pick__map {
-  position: relative;
-  aspect-ratio: 375 / 440;
-  overflow: hidden;
-}
-.report-pick__img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  user-select: none;
-}
-.report-pick__fade {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 150px;
-  background: linear-gradient(to bottom, #fff, rgba(255, 255, 255, 0.85) 55%, rgba(255, 255, 255, 0));
-  pointer-events: none;
-}
-
-.report-search {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  left: 16px;
-  z-index: 3;
-}
-.report-search__field {
-  display: flex;
-  gap: 8px;
   align-items: center;
-  padding: 12px 16px;
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 4px 16px rgba(15, 23, 41, 0.12);
+  gap: 12px;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--c-brand-tint);
 }
-.report-search__field img {
+.report-earn__icon {
   flex: none;
+  color: var(--c-brand);
 }
-.report-search__input {
-  flex: 1;
-  min-width: 0;
-  height: 17px;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  font-size: 14px;
-  appearance: none;
-}
-.report-search__input::placeholder {
-  color: var(--vr-text-2);
-  opacity: 1;
-}
-.report-search__input::-webkit-search-cancel-button {
-  appearance: none;
-}
-.report-search__field:focus-within {
-  box-shadow: 0 4px 16px rgba(15, 23, 41, 0.12), 0 0 0 2px var(--vr-brand);
-}
-.report-search__results {
-  margin-top: 8px;
-  overflow: hidden;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 4px 16px rgba(15, 23, 41, 0.12);
-}
-.report-search__result {
+.report-earn__text {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 12px 16px;
-  color: var(--vr-text);
-}
-.report-search__name {
-  font-size: 16px;
-  font-weight: 500;
-}
-.report-search__sub,
-.report-search__none {
-  color: var(--vr-text-2);
-  font-size: 14px;
-}
-.report-search__none {
-  padding: 12px 16px;
-}
-
-.report-pin {
-  position: absolute;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  padding: 6px 10px 6px 8px;
-  border-radius: 16px;
-  background: #fff;
-  color: var(--vr-text);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  filter: drop-shadow(0 4px 6px rgba(15, 23, 41, 0.16));
-}
-.report-pin--link {
-  z-index: 1;
-  background: var(--vr-brand);
-  color: #fff;
-}
-.report-pin__dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--dot);
-}
-.report-pin--link .report-pin__dot {
-  border: 1.5px solid #fff;
-}
-
-.report-sheet {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  align-items: center;
-  margin-top: -37px;
-  padding: 10px 20px 24px;
-  border-radius: 20px 20px 0 0;
-  background: #fff;
-  box-shadow: 0 -4px 20px rgba(15, 23, 41, 0.12);
-}
-.report-sheet__handle {
-  flex: none;
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--vr-border);
-}
-.report-sheet__copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-}
-.report-sheet__title {
-  font-size: 18px;
-  font-weight: 600;
-}
-.report-sheet__sub {
-  color: var(--vr-text-2);
-  font-size: 14px;
-}
-.report-scale {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  width: 100%;
-  color: var(--vr-text-2);
-  font-size: 12px;
-}
-.report-scale__bar {
-  width: 28px;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--dot);
-}
-.report-nearby {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  padding: 12px 0;
-  color: var(--vr-text);
-}
-.report-nearby__avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--vr-brand-soft);
-  color: var(--vr-brand-strong);
-  font-size: 14px;
-  font-weight: 600;
-}
-.report-nearby__text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
   min-width: 0;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
 }
-.report-nearby__name {
-  font-size: 16px;
-  font-weight: 500;
-}
-.report-nearby__sub,
-.report-nearby__dist {
-  color: var(--vr-text-2);
-  font-size: 14px;
-}
-.report-nearby__dist {
-  flex: none;
-  white-space: nowrap;
-}
-.report-earnpill {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  align-self: flex-start;
-  padding: 6px 10px;
-  border-radius: 20px;
-  background: var(--vr-points-soft);
-  color: var(--vr-points-strong);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.report-earnpill__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #f79009;
+.report-earn__text strong {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--c-ink);
 }
 
-/* ───────── P2-2 Pinpoint location ───────── */
-.report-floors {
+/* ── Search ── */
+
+/* ── Pick list ── */
+.report-pick .ui-skeleton-group {
+  margin-top: 16px;
+}
+.report-pick__head {
+  margin: 28px 0 4px;
+}
+.report-pick__heading {
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+.report-pick__sub {
+  margin-top: 2px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-group {
+  margin-top: 16px;
+}
+.report-group__title {
   display: flex;
-  gap: 8px;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  padding: 10px 16px 15px;
-}
-.report-floors__chips {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.report-floors__caption {
-  color: var(--vr-text-2);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.report-plan {
-  position: relative;
-  width: 100%;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.report-plan__img,
-.report-plan__blocks,
-.report-plan__marks {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-}
-.report-plan__blocks {
-  background: #f2f4f7;
-}
-.report-plan__floor {
-  position: absolute;
-  border: 1px solid #d0d5dd;
+  gap: 12px;
+  padding: 8px 12px;
   border-radius: 8px;
-  background: #fff;
-}
-.report-plan__block {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  padding: 2px 4px;
-  border-radius: 6px;
-  font-size: 11px;
-  line-height: 1.2;
-  text-align: center;
-}
-.report-plan__block--area {
-  border: 1.5px solid var(--crowd);
-  background: var(--crowd-soft);
-  color: #101828;
+  background: var(--c-surface);
+  font-size: var(--fs-14);
   font-weight: 600;
 }
-.report-plan__block--fixture {
-  background: #e4e7ec;
-  color: #667085;
+.report-group__name {
+  min-width: 0;
 }
-.report-plan__marks {
-  pointer-events: none;
+.report-group__walk {
+  flex: none;
+  font-size: var(--fs-13);
+  font-weight: 400;
+  color: var(--c-text-2);
 }
-.report-plan__target {
-  fill: rgba(18, 183, 106, 0.25);
-  stroke: #12b76a;
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+.report-group li:last-child .ui-row__main {
+  border-bottom: 0;
 }
-.report-plan__hover {
-  fill: rgba(18, 183, 106, 0.14);
-  stroke: #12b76a;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+.report-row__done svg {
+  flex: none;
+  margin-top: 1px;
 }
-.report-plan__area {
-  position: absolute;
+.report-row__done {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--c-brand);
+  font-weight: 500;
+}
+
+/* ── Location card (form) ── */
+.report-area {
+  margin-top: 4px;
+}
+.report-area__name {
+  font-size: var(--fs-19);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.report-area__place {
+  margin-top: 2px;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+.report-area__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+
+/* ── Form ── */
+.report-form__group {
+  min-width: 0;
+  margin: 28px 0 0;
   padding: 0;
   border: 0;
-  background: transparent;
-  outline: 0;
 }
-.report-plan__pointer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  max-width: none;
-  pointer-events: none;
-}
-.report-plan__pointer.is-resting {
-  transition: transform 0.16s ease-out;
-}
-.report-loupe {
-  position: absolute;
-  z-index: 2;
-  width: 96px;
-  height: 96px;
-  overflow: hidden;
-  border: 3px solid #fff;
-  border-radius: 48px;
-  background: #fff;
-  box-shadow: 0 6px 16px rgba(15, 23, 41, 0.28);
-  pointer-events: none;
-}
-.report-loupe__zoom {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: 0 0;
-}
-.report-loupe__cross {
-  position: absolute;
-  top: -3px;
-  left: -3px;
-  max-width: none;
-}
-.report-snap {
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  z-index: 3;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  padding: 6px 12px;
-  border-radius: 16px;
-  background: rgba(16, 24, 40, 0.85);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.report-readout {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--vr-border);
-  background: #fff;
-}
-.report-readout__dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #d0d5dd;
-}
-.report-readout--moving .report-readout__dot {
-  background: #eab308;
-}
-.report-readout--selected .report-readout__dot {
-  background: #12b76a;
-}
-.report-readout__name {
-  min-width: 0;
-  overflow: hidden;
-  color: #101828;
-  font-size: 14px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.report-readout__note {
-  flex: none;
-  margin-left: auto;
-  color: #667085;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.report-readout--selected .report-readout__note {
-  color: #067647;
+.report-form__legend {
+  display: block;
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: var(--fs-17);
   font-weight: 600;
 }
-
-.report-pad {
-  position: relative;
-  height: 196px;
-  margin: 17px 16px 20px;
-  overflow: hidden;
-  border: 1px solid #e4e7ec;
-  border-radius: 20px;
-  background: #f2f4f7;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+.report-form__optional {
+  font-weight: 400;
+  color: var(--c-text-2);
 }
-.report-pad.is-active {
-  border-color: #12b76a;
-  background: #e7f8ef;
-  box-shadow: inset 0 0 0 1px #12b76a;
-  cursor: grabbing;
-}
-.report-pad__hint {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: center;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-.report-pad.is-active .report-pad__hint {
-  opacity: 0;
-}
-.report-pad.is-done .report-pad__hint {
-  opacity: 0.35;
-}
-.report-pad__title {
-  color: #101828;
-  font-size: 14px;
-  font-weight: 500;
-}
-.report-pad__sub {
-  color: #667085;
-  font-size: 12px;
-}
-.report-pad__trail {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  pointer-events: none;
-}
-.report-pad__path {
-  fill: none;
-  stroke: #12b76a;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1 7.5;
-}
-.report-pad__finger {
-  fill: rgba(18, 183, 106, 0.2);
-  stroke: #12b76a;
-  stroke-width: 2;
-}
-.report-pad__lift {
-  fill: rgba(18, 183, 106, 0.22);
-  stroke: #12b76a;
-  stroke-width: 2;
+.report-form__error {
+  font-size: var(--fs-14);
+  color: var(--c-danger);
 }
 
-/* ───────── P2-3 Report form ───────── */
-.report-form {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 16px 16px 24px;
-}
-.report-place {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--vr-bg-2);
-}
-.report-place__name {
-  font-size: 16px;
-  font-weight: 600;
-}
-.report-place__where {
-  color: var(--vr-text-2);
-  font-size: 14px;
-}
-.report-form__group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.report-form__label {
-  font-size: 12px;
-  font-weight: 500;
-}
-.report-levels,
-.report-noises {
-  display: flex;
-  gap: 8px;
+/* Crowd level: five large chips, always number + word + colour */
+.report-levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
 }
 .report-level,
 .report-noise {
   position: relative;
-  flex: 1 0 0;
-  min-width: 0;
+  display: block;
   cursor: pointer;
 }
-.report-level__face,
-.report-noise__face {
+.report-level__face {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 10px 14px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
+  gap: 8px;
+  min-height: 88px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--crowd) 38%, var(--c-page));
+  color: var(--c-ink);
 }
-.report-level__face {
-  background: var(--crowd-soft);
+.report-level__num {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: var(--fs-17);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.report-level__word {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 .report-level input:checked + .report-level__face {
   background: var(--crowd);
-  color: #1a1a1a;
+  box-shadow: inset 0 0 0 2px var(--c-ink);
 }
-.report-noise__face {
-  border: 1px solid var(--vr-border);
+.report-level input:checked + .report-level__face .report-level__num {
   background: #fff;
 }
+
+/* Noise: three equal segments */
+.report-noises {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.report-noise__face {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
 .report-noise input:checked + .report-noise__face {
-  border-color: var(--vr-brand);
-  background: var(--vr-brand);
+  border-color: var(--c-brand);
+  background: var(--c-brand);
   color: #fff;
+  font-weight: 600;
 }
 .report-level input:focus-visible + .report-level__face,
 .report-noise input:focus-visible + .report-noise__face {
-  outline: 2px solid var(--vr-brand-strong);
+  outline: 2px solid var(--c-brand);
   outline-offset: 2px;
 }
-.report-levels__ends {
-  display: flex;
-  justify-content: space-between;
-  color: var(--vr-text-2);
-  font-size: 12px;
-}
-.report-levelpill {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  align-self: flex-start;
-  padding: 6px 10px;
-  border-radius: 20px;
-  background: var(--crowd-soft);
-  color: var(--crowd-strong);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.report-levelpill__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--crowd);
-}
+
 .report-note {
   display: block;
   width: 100%;
-  height: 88px;
-  padding: 12px 16px;
-  border: 1px solid var(--vr-border);
-  border-radius: 8px;
-  background: #fff;
-  font-size: 14px;
-  line-height: normal;
+  min-height: 96px;
+  padding: 14px 16px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-page);
+  font-size: var(--fs-16);
+  line-height: 1.4;
   resize: none;
 }
 .report-note::placeholder {
-  color: var(--vr-text-2);
-  opacity: 1;
+  color: #7d8882;
 }
-.report-note:focus-visible {
-  border-color: var(--vr-brand);
-  outline: 1px solid var(--vr-brand);
+.report-note:focus {
+  border-color: var(--c-brand);
+  outline: 1px solid var(--c-brand);
   outline-offset: 0;
 }
-.report-form__sep {
-  padding: 0 4px;
-}
-.report-form__error {
-  color: #b42318;
-  font-size: 14px;
-  text-align: center;
-}
-.report-form__cap {
-  color: var(--vr-text-2);
-  font-size: 12px;
-  text-align: center;
+.report-note__count {
+  margin-top: 6px;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ───────── P2-4 Report not accepted ───────── */
-.report-reason {
+/* Cooldown / daily-cap notice */
+.report-notice {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--c-warning-tint);
+  font-size: var(--fs-14);
+}
+.report-notice__icon {
+  flex: none;
+}
+.report-notice__title {
+  margin-bottom: 2px;
+  font-size: var(--fs-15);
+  font-weight: 600;
+}
+
+/* ── Result ── */
+.report-done__skeleton {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--vr-bg-2);
+  align-items: center;
+  gap: 20px;
+  padding-top: 72px;
 }
-.report-reason__label {
-  font-size: 12px;
-  font-weight: 500;
-}
-.report-reason__text {
-  font-size: 14px;
-}
-
-/* ───────── P2-5 Report submitted ───────── */
 .report-points {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--vr-points-soft);
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  background: var(--c-brand-tint);
+}
+.report-points--none {
+  background: var(--c-warning-tint);
 }
 .report-points__row {
   display: flex;
-  gap: 12px;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
 }
 .report-points__earned,
 .report-points__balance {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-points__earned strong {
+  font-size: var(--fs-25);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--c-brand);
+}
+.report-points--none .report-points__earned strong {
+  color: var(--c-ink);
 }
 .report-points__balance {
   flex: none;
-  align-items: flex-end;
-}
-.report-points__earned span,
-.report-points__balance span {
-  color: var(--vr-text-2);
-  font-size: 12px;
-}
-.report-points__earned strong {
-  color: var(--vr-points-strong);
-  font-size: 24px;
-  font-weight: 600;
+  flex-direction: column-reverse;
+  padding-top: 4px;
+  text-align: right;
 }
 .report-points__balance strong {
-  font-size: 16px;
+  font-size: var(--fs-17);
+  font-weight: 700;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+}
+.report-points__today {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 34, 30, 0.1);
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-card);
+}
+.report-now__text {
+  flex: 1;
+  min-width: 0;
+}
+.report-now__name {
+  font-size: var(--fs-17);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.report-now__meta {
+  margin-top: 2px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-now__level {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+}
+
+.report-searchbox {
+  margin-top: 16px;
+}
+
+/* ── Pick on the map (/report, Map view) ── */
+.report-pick .ui-tabs {
+  margin-top: 12px;
+}
+.report-pick .ui-tabs + .report-pick__head {
+  margin-top: 20px;
+}
+.report-map {
+  margin: 14px calc(-1 * var(--gutter)) 0;
+}
+.report-nearest {
+  margin-top: 24px;
+}
+.report-nearest__label {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+.report-nearest__card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  margin-top: 8px;
+  padding: 12px 10px 12px 14px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-card);
+  color: var(--c-ink);
+}
+.report-nearest__card:hover {
+  text-decoration: none;
+  background: var(--c-surface);
+}
+.report-nearest__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.report-nearest__name {
+  font-size: var(--fs-16);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.report-nearest__sub {
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-nearest__chevron {
+  flex: none;
+  color: var(--c-text-2);
+}
+
+/* ── Building picker (/report/b/:buildingId) ── */
+.report-building__floor {
+  margin-top: 4px;
+  font-size: var(--fs-20);
   font-weight: 600;
 }
-.report-points__unlock {
+.report-spot {
   display: flex;
-  gap: 6px;
   align-items: center;
-  color: var(--vr-brand-strong);
-  font-size: 14px;
+  gap: 10px;
+  min-height: 52px;
+  margin-top: 8px;
+  border-bottom: 1px solid var(--c-hairline);
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+.report-spot__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-hairline);
+}
+.report-spot__name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-15);
+  font-weight: 600;
+}
+.report-spot__state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.report-spot.is-selected .report-spot__dot {
+  background: var(--c-brand);
+}
+.report-spot.is-selected .report-spot__name {
+  color: var(--c-ink);
+}
+.report-spot.is-selected .report-spot__state {
+  color: var(--c-brand);
+  font-weight: 600;
+}
+.report-spot.is-missed .report-spot__dot {
+  background: var(--c-crowd-4);
+}
+.report-spot.is-missed .report-spot__name {
+  color: var(--c-ink);
+}
+.report-areas {
+  min-width: 0;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 0;
+}
+.report-areas__legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+.report-arearow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--c-hairline);
+  cursor: pointer;
+}
+.report-arearow:last-child {
+  border-bottom: 0;
+}
+.report-arearow__input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--c-brand);
+}
+.report-arearow__name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-16);
   font-weight: 500;
 }
-.report-points__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--vr-brand);
-}
-.report-done__skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  align-items: center;
-  padding-top: 24px;
+.report-arearow:has(:checked) .report-arearow__name {
+  font-weight: 600;
 }

@@ -138,26 +138,11 @@ const allAreas = (await alice.get('/campus/areas')).body.areas;
     && map.buildings.every((b) => b.mapRect.points.length >= 3 && b.mapRect.w > 0 && b.mapRect.h > 0)
     && map.map.paths.some((s) => s.kind === 'road' && typeof s.d === 'string') && map.buildings.find((b) => b.id === 'main-library').mapRect.pin, map.map);
   check('map area counts add up', map.buildings.reduce((n, b) => n + b.areaCount, 0) === allAreas.length);
-  check('map buildings carry a percentage and the walk from the starting point', map.buildings.every((b) => Number.isInteger(b.percent)
-    && b.percent >= 10 && b.percent <= 90 && b.walk.minutes >= 1 && b.walk.label.startsWith('~')), map.buildings[0]);
-  check('building percent = rounded mean of its areas', map.buildings.every((b) => {
-    const own = allAreas.filter((a) => a.buildingId === b.id);
-    return b.percent === Math.round(own.reduce((n, a) => n + a.crowd.percent, 0) / own.length);
-  }));
-  check('only Chi Wah has an indoor map', map.buildings.filter((b) => b.indoor).map((b) => b.id).join() === 'chi-wah'
-    && allAreas.every((a) => a.indoor === (a.buildingId === 'chi-wah')));
 
   check('areas', allAreas.length > 0 && allAreas.every((a) => isLevel(a.crowd.level) && ['live', 'typical'].includes(a.crowd.source)));
   check('seeded reports make some areas live', allAreas.some((a) => a.crowd.source === 'live' && a.crowd.reportCount > 0 && a.crowd.noise));
   check('typical readings carry no reports', allAreas.filter((a) => a.crowd.source === 'typical')
     .every((a) => a.crowd.reportCount === 0 && a.crowd.newestMinutesAgo === null && a.crowd.noise === null));
-  check('crowd percent: 10..90, and the level is the same mean rounded', allAreas.every((a) => Number.isInteger(a.crowd.percent)
-    && a.crowd.percent >= 10 && a.crowd.percent <= 90 && Math.abs(a.crowd.percent - (a.crowd.level * 20 - 10)) <= 10), allAreas[0]?.crowd);
-  check('typical readings: percent of the typical level', allAreas.filter((a) => a.crowd.source === 'typical')
-    .every((a) => a.crowd.percent === a.crowd.level * 20 - 10));
-  check('outlet counts are seeded for Chi Wah areas only', allAreas.every((a) => (a.buildingId === 'chi-wah'
-    ? (a.outletsTotal === null) === !a.powerOutlets && (a.outletsTotal === null || (a.outletsFree >= 0 && a.outletsFree <= a.outletsTotal))
-    : a.outletsTotal === null && a.outletsFree === null)));
 
   const inChiWah = (await alice.get('/campus/areas?buildingId=chi-wah')).body.areas;
   check('areas ?buildingId', inChiWah.length > 0 && inChiWah.every((a) => a.buildingId === 'chi-wah'));
@@ -181,10 +166,6 @@ const allAreas = (await alice.get('/campus/areas')).body.areas;
   const detail = (await alice.get(`/campus/areas/${busiest.id}`)).body;
   check('area detail', detail.area.id === busiest.id && detail.area.typical.length === 15 && detail.area.typicalStartHour === 8
     && detail.area.currentHour >= 0 && detail.area.currentHour <= 23 && detail.area.rect, detail.area);
-  check('area detail: walk from the starting point, quieter count, when it empties', detail.from.id === aliceUser.startingPointId
-    && detail.walk.minutes >= 1 && (detail.area.emptiesAfterHour === null || (detail.area.emptiesAfterHour > 8 && detail.area.emptiesAfterHour <= 23))
-    && detail.quieterCount === allAreas.filter((a) => a.indoor && a.id !== busiest.id && a.crowd.percent < busiest.crowd.percent
-      && map.buildings.find((b) => b.id === a.buildingId).walk.minutes <= 10).length, detail);
   check('area detail myReport (hku, none yet)', detail.myReport && detail.myReport.lastReportedAt === null && detail.myReport.nextAllowedAt === null, detail.myReport);
   check('lessBusy: same type, lower, least busy first, max 3', detail.lessBusy.length <= 3
     && detail.lessBusy.every((a) => a.type === busiest.type && a.crowd.level < busiest.crowd.level)
@@ -201,8 +182,6 @@ const allAreas = (await alice.get('/campus/areas')).body.areas;
   check('route from saved starting point', route.from.id === aliceUser.startingPointId && route.walk.minutes >= 1
     && route.walk.label.startsWith('~') && route.steps.length === building.walkSteps.length + 1
     && route.steps.at(-1) === `Go to ${route.area.floorLabel} · ${route.area.name}`, route);
-  check('route arrival time = now + walk minutes', isIso(route.arrivesAt)
-    && Math.abs(Date.parse(route.arrivesAt) - Date.now() - route.walk.minutes * 60_000) < 5 * 60_000, route.arrivesAt);
   const fromLibrary = (await alice.get('/campus/areas/chi-wah-1f-study-room-3/route?from=chi-wah')).body;
   check('route ?from', fromLibrary.from.id === 'chi-wah' && fromLibrary.walk.metres < route.walk.metres, fromLibrary.walk);
   expectError('route unknown from', await alice.get('/campus/areas/chi-wah-1f-study-room-3/route?from=nope'), 400, 'BAD_REQUEST');
@@ -371,16 +350,8 @@ section('beyond places');
 {
   const all = (await alice.get('/beyond/places')).body;
   const places = all.places;
-  check('places from the saved starting point', all.startingPoint.id === aliceUser.startingPointId && places.length === 4);
-  // Promoted places lead in catalogue order; the rest follow nearest first.
-  const sortedLikeExplore = (list) => {
-    const rest = list.filter((p) => !p.promoted);
-    return list.every((p, i) => i === 0 || list[i - 1].promoted || !p.promoted)
-      && rest.every((p, i) => i === 0 || rest[i - 1].walk.metres <= p.walk.metres);
-  };
-  check('promoted first, then nearest first', sortedLikeExplore(places)
-    && places.map((p) => p.id).join() === 'foodstation,twenty-one-from-eight,tori-mama,po-kee', places.map((p) => p.id));
-  check('place type on every place', places.every((p) => ['restaurant', 'cafe', 'drinks', 'library'].includes(p.placeType)));
+  check('places from the saved starting point', all.startingPoint.id === aliceUser.startingPointId && places.length > 5);
+  check('sorted nearest first', places.every((p, i) => i === 0 || places[i - 1].walk.metres <= p.walk.metres), places.map((p) => p.walk.metres));
   check('computed walk + open status', places.every((p) => p.walk.minutes === Math.max(1, Math.ceil(p.walk.metres / 75)) || Math.abs(p.walk.minutes - p.walk.metres / 75) <= 1)
     && places.every((p) => typeof p.open.isOpen === 'boolean' && /^(Open · closes |Closed)/.test(p.open.label)), places[0]);
   check('open flag matches label', places.every((p) => p.open.isOpen === p.open.label.startsWith('Open')));
@@ -388,7 +359,7 @@ section('beyond places');
 
   const food = (await alice.get('/beyond/places?tab=food')).body.places;
   const study = (await alice.get('/beyond/places?tab=study')).body.places;
-  check('tabs', food.length > 0 && food.every((p) => p.kind === 'food') && study.every((p) => p.kind === 'study')
+  check('tabs', food.length > 0 && study.length > 0 && food.every((p) => p.kind === 'food') && study.every((p) => p.kind === 'study')
     && food.length + study.length === places.length && (await alice.get('/beyond/places?tab=all')).body.places.length === places.length);
 
   const burgers = (await alice.get('/beyond/places?q=BURGER')).body.places;
@@ -404,15 +375,6 @@ section('beyond places');
     const cheap = (await alice.get(`/beyond/places?budget=${budget}`)).body.places;
     check(`budget=${budget}`, cheap.every((p) => p.priceBand.max <= budget) && cheap.length === places.filter((p) => p.priceBand.max <= budget).length);
   }
-  for (const type of ['restaurant', 'cafe', 'drinks', 'library']) {
-    const typed = (await alice.get(`/beyond/places?type=${type}`)).body.places;
-    check(`type=${type}`, typed.every((p) => p.placeType === type) && typed.length === places.filter((p) => p.placeType === type).length);
-  }
-  const inBand = { free: (b) => b.max === 0, le50: (b) => b.max <= 50, '51-100': (b) => b.min >= 51 && b.max <= 100, '101-200': (b) => b.min >= 101 && b.max <= 200 };
-  for (const [price, test] of Object.entries(inBand)) {
-    const priced = (await alice.get(`/beyond/places?price=${price}`)).body.places;
-    check(`price=${price}`, priced.every((p) => test(p.priceBand)) && priced.length === places.filter((p) => test(p.priceBand)).length, priced.map((p) => p.id));
-  }
   const withOffer = (await alice.get('/beyond/places?offer=1')).body.places;
   check('offer=1', withOffer.length === 3 && withOffer.every((p) => p.offer && p.offer.id && p.offer.chipLabel), withOffer.map((p) => p.offer));
   const wifi = (await alice.get('/beyond/places?wifi=1')).body.places;
@@ -424,13 +386,13 @@ section('beyond places');
 
   const fromKennedy = (await alice.get('/beyond/places?from=chi-wah')).body;
   check('?from uses another origin', fromKennedy.startingPoint.id === 'chi-wah'
-    && sortedLikeExplore(fromKennedy.places)
+    && fromKennedy.places.every((p, i) => i === 0 || fromKennedy.places[i - 1].walk.metres <= p.walk.metres)
     && fromKennedy.places.some((p) => p.walk.metres !== places.find((x) => x.id === p.id).walk.metres));
   await alice.put('/me/starting-point', { startingPointId: 'chi-wah' });
   check('saved starting point is the default origin', (await alice.get('/beyond/places')).body.startingPoint.id === 'chi-wah');
   await alice.put('/me/starting-point', { startingPointId: aliceUser.startingPointId });
 
-  for (const query of ['tab=drinks', 'maxWalk=7', 'maxWalk=abc', 'budget=75', 'type=bar', 'price=cheap', 'offer=yes', 'wifi=2', 'power=on', 'from=nope']) {
+  for (const query of ['tab=drinks', 'maxWalk=7', 'maxWalk=abc', 'budget=75', 'offer=yes', 'wifi=2', 'power=on', 'from=nope']) {
     expectError(`places ?${query}`, await alice.get(`/beyond/places?${query}`), 400, 'BAD_REQUEST');
   }
 
@@ -438,15 +400,10 @@ section('beyond places');
   check('place detail', detail.place.id === 'foodstation' && detail.place.hours.length === 7 && detail.place.tags.length > 0
     && detail.place.description && detail.place.photos.length === 3 && detail.place.menuPhotos.length === 1 && detail.place.offerDetail?.id === 'foodstation-lunch' && detail.place.offerDetail.state === 'available'
     && detail.startingPoint.id === aliceUser.startingPointId && detail.place.walk.label.startsWith('~'), detail);
-  check('place detail display fields', detail.place.detailLayout === 'venue' && detail.place.hoursRows.length === 2
-    && detail.place.hoursRows[0].label === 'Monday–Saturday' && detail.place.streetName === 'Whitty Street'
-    && detail.place.openriceMenuUrl.endsWith('/menus') && detail.place.directionsUrl.startsWith('https://www.google.com/maps/dir/?')
-    && detail.place.directionsUrl.includes('travelmode=walking'), detail.place);
   const noOffer = places.find((p) => !p.offer);
   check('place without offer', (await alice.get(`/beyond/places/${noOffer.id}`)).body.place.offerDetail === null);
   const plain = (await alice.get('/beyond/places/tori-mama')).body.place;
-  check('place with one photo and no menu photos', plain.photos.length === 1 && plain.photos[0] === plain.photo && plain.menuPhotos.length === 0
-    && plain.detailLayout === 'place' && plain.shortAddress === '20 Whitty Street', plain);
+  check('place with one photo and no menu photos', plain.photos.length === 1 && plain.photos[0] === plain.photo && plain.menuPhotos.length === 0, plain);
   check('place detail ?from', (await alice.get('/beyond/places/foodstation?from=chi-wah')).body.startingPoint.id === 'chi-wah');
   expectError('unknown place', await alice.get('/beyond/places/nope'), 404, 'NOT_FOUND');
   expectError('place unknown from', await alice.get('/beyond/places/foodstation?from=nope'), 400, 'BAD_REQUEST');
@@ -457,7 +414,7 @@ section('offers');
 let coupon;
 {
   const offers = (await alice.get('/offers')).body.offers;
-  check('offers available to HKU members', offers.length === 3 && offers.every((o) => o.state === 'available' && o.walletItemId === null && o.placeName && o.bonusPoints === 20), offers);
+  check('offers available to HKU members', offers.length === 3 && offers.every((o) => o.state === 'available' && o.walletItemId === null && o.placeName && o.bonusPoints === 5), offers);
   check('offers locked for guests', (await gina.get('/offers')).body.offers.every((o) => o.state === 'locked'));
   check('offer locked for guest (detail)', (await gina.get('/offers/foodstation-lunch')).body.offer.state === 'locked');
   expectError('unknown offer', await alice.get('/offers/nope'), 404, 'NOT_FOUND');
@@ -469,7 +426,7 @@ let coupon;
   const claim = await alice.post('/offers/foodstation-lunch/claim');
   coupon = claim.body.item;
   check('claim creates a coupon', claim.status === 200 && coupon.type === 'coupon' && coupon.sourceId === offer.id && coupon.title === offer.title
-    && coupon.subtitle === offer.placeName && coupon.placeId === offer.placeId && coupon.placeName === offer.placeName && coupon.bonusPoints === 20
+    && coupon.subtitle === offer.placeName && coupon.placeId === offer.placeId && coupon.placeName === offer.placeName && coupon.bonusPoints === 5
     && CODE_RE.test(coupon.code) && coupon.status === 'active' && coupon.validUntil === new Date(`${offer.validUntil}T23:59:59.999+08:00`).toISOString()
     && coupon.terms.length === offer.terms.length && claim.body.offer.state === 'in_wallet' && claim.body.offer.walletItemId === coupon.id, claim.body);
   check('claiming is free', (await balanceOf(alice)) === balance0);
@@ -502,15 +459,15 @@ section('staff');
   const lookup = await anon.post('/staff/lookup', { pin: PIN, code: sloppy });
   check('lookup (any case, no dashes)', lookup.status === 200 && lookup.body.item.code === coupon.code && lookup.body.item.status === 'active'
     && lookup.body.item.holderName === 'Alice' && lookup.body.item.type === 'coupon' && lookup.body.item.title === coupon.title
-    && lookup.body.item.placeName === coupon.placeName && lookup.body.item.usedAt === null && lookup.body.item.bonusPoints === 20, lookup.body);
+    && lookup.body.item.placeName === coupon.placeName && lookup.body.item.usedAt === null && lookup.body.item.bonusPoints === 5, lookup.body);
 
   const balance0 = await balanceOf(alice);
   const v0 = (await alice.get('/live')).body.version;
   const redeem = await anon.post('/staff/redeem', { pin: PIN, code: coupon.code });
   check('redeem coupon', redeem.status === 200 && redeem.body.alreadyUsed === false && redeem.body.item.status === 'used' && isIso(redeem.body.item.usedAt), redeem.body);
-  check('coupon bonus +20 to the holder', (await balanceOf(alice)) === balance0 + 20);
+  check('coupon bonus +5 to the holder', (await balanceOf(alice)) === balance0 + 5);
   const row = (await alice.get('/points/ledger')).body.entries[0];
-  check('coupon_used ledger row', row.reason === 'coupon_used' && row.delta === 20 && row.ref === coupon.id && row.label === `Coupon used · ${coupon.title}`, row);
+  check('coupon_used ledger row', row.reason === 'coupon_used' && row.delta === 5 && row.ref === coupon.id && row.label === `Coupon used · ${coupon.title}`, row);
   const live = (await alice.get('/live')).body;
   check('redeem bumps version, wallet count drops', live.version > v0 && live.walletActiveCount === 1, live);
   const pass = (await alice.get(`/wallet/${coupon.id}`)).body.item;
@@ -522,12 +479,12 @@ section('staff');
   const repeat = await anon.post('/staff/redeem', { pin: PIN, code: sloppy });
   check('redeem is idempotent', repeat.status === 200 && repeat.body.alreadyUsed === true && repeat.body.item.status === 'used'
     && repeat.body.item.usedAt === redeem.body.item.usedAt, repeat.body);
-  check('no second bonus', (await balanceOf(alice)) === balance0 + 20
+  check('no second bonus', (await balanceOf(alice)) === balance0 + 5
     && (await alice.get('/points/ledger')).body.entries.filter((e) => e.reason === 'coupon_used').length === 1);
   check('lookup shows used', (await anon.post('/staff/lookup', { pin: PIN, code: coupon.code })).body.item.status === 'used');
 
   const voucherRedeem = await anon.post('/staff/redeem', { pin: PIN, code: voucher.code });
-  check('redeem voucher: no bonus', voucherRedeem.status === 200 && voucherRedeem.body.alreadyUsed === false && (await balanceOf(alice)) === balance0 + 20, voucherRedeem.body);
+  check('redeem voucher: no bonus', voucherRedeem.status === 200 && voucherRedeem.body.alreadyUsed === false && (await balanceOf(alice)) === balance0 + 5, voucherRedeem.body);
 
   // Holder without a display name is shown as "Student".
   const bobCoupon = (await bob.post('/offers/twenty-one-coffee/claim')).body.item;
@@ -720,36 +677,6 @@ section('pair devices');
     late.clock = partner.clock = t0 + 121_000 + 11.5 * 3_600_000;
     expectError('heartbeats alone do not keep it alive past 6 hours', await partner.get(q(x, -1)), 410, 'PAIR_GONE');
   }
-}
-
-// ───────────────────────── automatic demo entry ─────────────────────────
-section('auth demo (one-tap entry)');
-{
-  const visitor = client();
-  const codesBefore = (await anon.get('/demo/codes')).body.codes.length;
-  const versionBefore = (await anon.get('/live')).body.version;
-  const entered = await visitor.post('/auth/demo');
-  const user = entered.body?.user;
-  check('creates a fresh HKU account named Student', entered.status === 200 && entered.body.isNewUser === true && user.role === 'hku'
-    && user.displayName === 'Student' && /^demo-[0-9a-f]{8}@connect\.hku\.hk$/.test(user.email) && user.startingPointId === 'hku-mtr-b1'
-    && isIso(user.createdAt), entered);
-  check('the session cookie signs the visitor in', (await visitor.get('/me')).body.user?.id === user.id);
-  const ledger = (await visitor.get('/points/ledger')).body;
-  check('welcome bonus granted once', (await balanceOf(visitor)) === 110 && ledger.entries.length === 1 && ledger.entries[0].delta === 110, ledger);
-  check('bumps the live version', (await anon.get('/live')).body.version > versionBefore);
-  check('no sign-in code is involved', (await anon.get('/demo/codes')).body.codes.length === codesBefore);
-  check('HKU features are open', (await visitor.get('/rewards')).status === 200 && (await visitor.get('/wallet')).body.items.length === 0);
-
-  const again = await visitor.post('/auth/demo');
-  check('already signed in: same account, nothing new', again.status === 200 && again.body.isNewUser === false && again.body.user.id === user.id
-    && (await balanceOf(visitor)) === 110, again);
-  const other = await client().post('/auth/demo');
-  check('another visitor gets another account', other.status === 200 && other.body.user.id !== user.id && other.body.user.email !== user.email, other);
-
-  await visitor.post('/auth/signout');
-  check('sign-out ends the demo session', (await visitor.get('/me')).body.user === null);
-  const fresh = await visitor.post('/auth/demo');
-  check('entering again after sign-out starts a new account', fresh.body.isNewUser === true && fresh.body.user.id !== user.id, fresh);
 }
 
 // ───────────────────────── full reset ─────────────────────────

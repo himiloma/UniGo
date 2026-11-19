@@ -116,12 +116,6 @@ export interface CrowdReading {
   noise: Noise | null;
 }
 
-/** A reading as the campus endpoints send it: the level plus the same weighted mean as a percentage. */
-export interface AreaCrowd extends CrowdReading {
-  /** 0–100: round(((mean - 1) / 4) * 80 + 10) of the weighted mean (or of the typical level). Level 1 = 10, 5 = 90. */
-  percent: number;
-}
-
 // ───────────────────────── Campus ─────────────────────────
 
 export type AreaType = 'study' | 'canteen' | 'other';
@@ -171,12 +165,6 @@ export interface BuildingSummary {
   hasLive: boolean;
   areaCount: number;
   floors: FloorRef[];
-  /** Rounded mean of its areas' `crowd.percent`. */
-  percent: number;
-  /** true when the building has an indoor map that may be opened (only Chi Wah Learning Commons). */
-  indoor: boolean;
-  /** Walk from the signed-in user's starting point; null when the endpoint has no user context. */
-  walk: WalkEstimate | null;
 }
 
 export interface AreaSummary {
@@ -191,12 +179,7 @@ export interface AreaSummary {
   quietZone: boolean;
   powerOutlets: boolean;
   groupTables: boolean;
-  crowd: AreaCrowd;
-  /** true when the area's building has an indoor map (see BuildingSummary.indoor). */
-  indoor: boolean;
-  /** Illustrative static outlet counts (seeded for Chi Wah areas only); null when not seeded. */
-  outletsTotal: number | null;
-  outletsFree: number | null;
+  crowd: CrowdReading;
 }
 
 export interface Fixture {
@@ -235,8 +218,6 @@ export interface AreaDetail extends AreaOnPlan {
   typicalStartHour: number; // 8
   /** Current Hong Kong hour 0–23; highlight this bar when within 8..22. */
   currentHour: number;
-  /** Hong Kong hour (0–23) after which the seeded typical day stays at Light or below; null when it never gets busier than that. */
-  emptiesAfterHour: number | null;
 }
 
 export interface CampusMapResponse {
@@ -269,11 +250,6 @@ export interface AreaDetailResponse {
   } | null;
   /** Up to 3 areas of the same type with a lower level, least busy first. */
   lessBusy: AreaSummary[];
-  /** The user's starting point and the walk from it to the area's building. */
-  from: StartingPoint;
-  walk: WalkEstimate;
-  /** How many other areas with an indoor map, at most a 10-minute walk away, currently have a lower `crowd.percent`. */
-  quieterCount: number;
 }
 
 export interface StartingPoint {
@@ -283,11 +259,6 @@ export interface StartingPoint {
   lat: number;
   lng: number;
   default: boolean;
-  /** MTR exits only (Beyond Campus "Set location"): area id ("hku"), its name ("HKU"), exit letter ("B1") and what is at the exit. */
-  area?: string;
-  areaName?: string;
-  exit?: string;
-  exitNote?: string;
 }
 
 export interface WalkEstimate {
@@ -303,8 +274,6 @@ export interface RouteResponse {
   walk: WalkEstimate;
   /** Building walk steps plus a final "Go to <floor> · <area>" step. */
   steps: string[];
-  /** Server time + walk.minutes (ISO). */
-  arrivesAt: string;
 }
 
 export interface StartingPointsResponse {
@@ -510,14 +479,7 @@ export interface PlaceSummary {
   walk: WalkEstimate; // from the starting point used for the request
   open: OpenStatus;
   offer: { id: string; chipLabel: string } | null;
-  /** Promoted places are listed first, in catalogue order, with a "Promoted" label. */
-  promoted: boolean;
-  placeType: PlaceType;
 }
-
-export type PlaceType = 'restaurant' | 'cafe' | 'drinks' | 'library';
-/** Budget filter: the place's price band. */
-export type PriceFilter = 'free' | 'le50' | '51-100' | '101-200';
 
 export interface PlaceDetail extends PlaceSummary {
   description: string;
@@ -533,21 +495,6 @@ export interface PlaceDetail extends PlaceSummary {
   mapsUrl: string | null;
   websiteUrl: string | null;
   offerDetail: OfferView | null;
-  /** Which detail screen to draw: "venue" (photos, hours table, location) or "place" (compact Visit section). */
-  detailLayout: 'venue' | 'place';
-  /** Category line of the detail screen (may differ from the list card). */
-  detailCategory: string;
-  /** Whether the detail screen shows the price band. */
-  detailShowPrice: boolean;
-  /** Opening hours grouped for display: "Monday–Saturday" / "12–4:30 pm, 6–10 pm". */
-  hoursRows: { label: string; value: string }[];
-  /** Street shown on the area sketch, e.g. "Whitty Street". */
-  streetName: string | null;
-  /** Address without the district, e.g. "20 Whitty Street". */
-  shortAddress: string;
-  openriceMenuUrl: string | null;
-  /** Google Maps walking directions from the request's starting point. */
-  directionsUrl: string;
 }
 
 export type PlacesTab = 'all' | 'food' | 'study';
@@ -561,14 +508,12 @@ export interface PlacesQuery {
   offer?: boolean;
   wifi?: boolean;
   power?: boolean;
-  type?: PlaceType;
-  price?: PriceFilter; // exact price band (le50 includes free)
   /** Starting point id; defaults to the user's saved one. */
   from?: string;
 }
 
 export interface PlacesResponse {
-  /** Promoted places first (catalogue order), then nearest first. */
+  /** Sorted nearest first. */
   places: PlaceSummary[];
   startingPoint: StartingPoint;
 }

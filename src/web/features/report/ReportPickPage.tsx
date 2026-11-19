@@ -1,153 +1,207 @@
-// /report — "Report Conditions": the campus map picture with pins and a bottom sheet (prototype P2-1).
-// Only Chi Wah Learning Commons can be reported from here: its pin, the row in the sheet and the search
-// result all open its floor plan (/report/b/chi-wah). The other labels belong to the picture.
+// /report — pick where to report. Map view (default): tap a building on the campus map, then an area on its
+// floor plan (/report/b/:buildingId). List view (?view=list): search, areas near the starting point, every building.
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { POINTS_PER_REPORT } from '../../../shared/constants';
+import { Link, useSearchParams } from 'react-router-dom';
+import { DAILY_REPORT_POINTS_CAP, POINTS_PER_REPORT } from '../../../shared/constants';
 import { walkEstimate } from '../../../shared/geo';
-import type { CrowdLevel } from '../../../shared/types';
+import type { AreaSummary } from '../../../shared/types';
 import { api } from '../../api';
 import { useLiveQuery } from '../../live';
-import { ErrorRetry, Skeleton, SkeletonGroup } from '../../ui';
-import { OCCUPANCY, RowChevron, VotePage } from './kit';
+import { useSession } from '../../session';
+import { CrowdBadge, EmptyState, ErrorRetry, Icon, ListRow, Page, SearchField, Skeleton, SkeletonGroup, SkeletonList, Tabs } from '../../ui';
+import { CampusMapView } from '../campus/CampusMap';
+import { Legend } from '../campus/parts';
 import './report.css';
 
-const REPORTABLE_ID = 'chi-wah';
-const LIBRARY_ID = 'main-library';
-const LEVELS: CrowdLevel[] = [1, 2, 3, 4, 5];
-
-const crowdColor = (level: CrowdLevel) => ({ '--dot': `var(--vr-crowd-${level})` }) as React.CSSProperties;
-const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
+const NEAR_COUNT = 3;
+type View = 'map' | 'list';
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'map', label: 'Map' },
+  { id: 'list', label: 'List' },
+];
+const reportBuilding = (buildingId: string) => `/report/b/${buildingId}`;
 
 async function loadPick() {
-  const [map, points] = await Promise.all([api.campus.map(), api.startingPoints()]);
+  const [areas, map, points] = await Promise.all([api.campus.areas(), api.campus.map(), api.startingPoints()]);
   const from = points.startingPoints.find((p) => p.id === points.currentId) ?? null;
-  const target = map.buildings.find((b) => b.id === REPORTABLE_ID) ?? null;
-  const library = map.buildings.find((b) => b.id === LIBRARY_ID) ?? null;
-  // Distance from the user's starting point, and whether no other building is closer.
-  const metres = from && target ? walkEstimate(from, target).metres : null;
-  const nearest = from !== null && target !== null && map.buildings.every((b) => walkEstimate(from, b).metres >= (metres ?? 0));
-  return { target, library, metres, nearest };
+  // Buildings nearest first (campus order when the starting point is unknown), each with its areas.
+  const groups = map.buildings
+    .map((building) => ({
+      building,
+      walk: from ? walkEstimate(from, building) : null,
+      areas: areas.areas.filter((a) => a.buildingId === building.id),
+    }))
+    .filter((g) => g.areas.length > 0)
+    .sort((a, b) => (a.walk?.metres ?? 0) - (b.walk?.metres ?? 0));
+  return { groups, from, mine: areas.myReports, map: map.map, buildings: map.buildings };
+}
+
+function AreaRow({ area, withBuilding, reported }: { area: AreaSummary; withBuilding?: boolean; reported?: boolean }) {
+  const place = withBuilding ? `${area.buildingShortName} · ${area.floorLabel}` : area.floorLabel;
+  return (
+    <li>
+      <ListRow
+        to={`/report/${area.id}`}
+        title={area.name}
+        subtitle={
+          reported ? (
+            <span className="report-row__done">
+              <Icon name="check" size={16} />
+              Reported recently
+            </span>
+          ) : (
+            place
+          )
+        }
+        trailing={<CrowdBadge level={area.crowd.level} typical={area.crowd.source === 'typical'} size="sm" />}
+      />
+    </li>
+  );
 }
 
 export default function ReportPickPage() {
+  const { user } = useSession();
+  const [params, setParams] = useSearchParams();
+  const view: View = params.get('view') === 'list' ? 'list' : 'map';
   const q = useLiveQuery(loadPick, []);
   const [search, setSearch] = useState('');
 
+  let body: React.ReactNode;
   if (q.loading) {
-    return (
-      <VotePage title="Report Conditions" back="/home">
-        <div className="report-state">
-          <SkeletonGroup>
-            <Skeleton height={420} radius={16} />
-            <Skeleton width={220} height={24} />
-            <Skeleton height={64} radius={12} />
-          </SkeletonGroup>
-        </div>
-      </VotePage>
+    body = (
+      <>
+        <SkeletonGroup>
+          {view === 'map' ? <Skeleton height={380} radius={16} /> : <Skeleton height={48} radius={12} />}
+          <Skeleton width={190} height={22} />
+        </SkeletonGroup>
+        <SkeletonList rows={view === 'map' ? 1 : 5} />
+      </>
     );
-  }
-  if (q.error || !q.data) {
-    return (
-      <VotePage title="Report Conditions" back="/home">
-        <div className="report-state"><ErrorRetry error={q.error} onRetry={q.reload} /></div>
-      </VotePage>
-    );
-  }
-
-  const { target, library, metres, nearest } = q.data;
-  const to = `/report/b/${REPORTABLE_ID}`;
-  const term = search.trim().toLowerCase();
-  const match = target !== null && term !== '' && target.name.toLowerCase().includes(term);
-
-  return (
-    <VotePage title="Report Conditions" back="/home" className="report-pick">
-      <div className="report-pick__stage">
-        <div className="report-pick__map">
-          <img className="report-pick__img" src="/assets/report/campus-map.jpg" alt="Map of the HKU Main Campus" width={375} height={440} draggable={false} />
-          {library && (
-            <span className="report-pin report-pin--plain" style={{ left: '8%', top: '41.14%', ...crowdColor(library.level) }}>
-              <span className="report-pin__dot" aria-hidden="true" />
-              <span className="visually-hidden">{library.name}, {OCCUPANCY[library.level].toLowerCase()}. Not reportable here.</span>
-              <span aria-hidden="true">Main Library</span>
-            </span>
-          )}
-          {target && (
-            <Link
-              className="report-pin report-pin--link"
-              style={{ left: '50%', top: '53.64%', ...crowdColor(target.level) }}
-              to={to}
-              aria-label={`${target.name}: ${OCCUPANCY[target.level].toLowerCase()}`}
-              data-testid="report-pin-chi-wah"
-            >
-              <span className="report-pin__dot" aria-hidden="true" />
-              {target.name}
-            </Link>
-          )}
+  } else if (q.error || !q.data) {
+    body = <ErrorRetry error={q.error} onRetry={q.reload} />;
+  } else if (view === 'map') {
+    const { groups, from, map, buildings } = q.data;
+    // `groups` is sorted nearest first; without a starting point there is no "nearest".
+    const nearest = from ? groups[0] : undefined;
+    body = (
+      <>
+        <div className="report-pick__head">
+          <h2 className="report-pick__heading">Tap a building to report</h2>
+          <p className="report-pick__sub">Colours show how busy each building is right now.</p>
         </div>
-        <div className="report-pick__fade" aria-hidden="true" />
-
-        <div className="report-search">
-          <label className="report-search__field">
-            <img src="/assets/report/icon-search.svg" alt="" width={18} height={18} />
-            <span className="visually-hidden">Search buildings on campus</span>
-            <input
-              className="report-search__input"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search buildings on campus"
-              autoComplete="off"
-              enterKeyHint="search"
-            />
-          </label>
-          {term !== '' && (
-            <div className="report-search__results">
-              {match && target ? (
-                <Link className="report-search__result" to={to}>
-                  <span className="report-search__name">{target.name}</span>
-                  <span className="report-search__sub">{OCCUPANCY[target.level]}</span>
-                </Link>
-              ) : (
-                <p className="report-search__none">No building to report matches “{search.trim()}”.</p>
-              )}
-            </div>
-          )}
-          <p className="visually-hidden" role="status">{term === '' ? '' : match ? '1 building found' : 'No building found'}</p>
+        <div className="report-map">
+          <CampusMapView map={map} buildings={buildings} hereId={user?.startingPointId ?? undefined} buildingTo={reportBuilding} />
         </div>
-      </div>
-
-      <section className="report-sheet" aria-labelledby="report-sheet-title">
-        <span className="report-sheet__handle" aria-hidden="true" />
-        <div className="report-sheet__copy">
-          <h2 className="report-sheet__title" id="report-sheet-title">Tap a building to report</h2>
-          <p className="report-sheet__sub">Pin colours show how busy each building is right now.</p>
-        </div>
-        <div className="report-scale">
-          <span>Empty</span>
-          {LEVELS.map((level) => (
-            <span key={level} className="report-scale__bar" style={crowdColor(level)} aria-hidden="true" />
-          ))}
-          <span>Very busy</span>
-        </div>
-        {target && (
-          <Link className="report-nearby" to={to}>
-            <span className="report-nearby__avatar" aria-hidden="true">{initials(target.name)}</span>
-            <span className="report-nearby__text">
-              <span className="report-nearby__name">{target.name}</span>
-              <span className="report-nearby__sub">
-                {nearest ? 'Nearest to you · ' : ''}{OCCUPANCY[target.level]}
+        <Legend />
+        {nearest && (
+          <section className="report-nearest" aria-labelledby="report-nearest">
+            <h2 className="report-nearest__label" id="report-nearest">Nearest to you</h2>
+            <Link className="report-nearest__card" to={reportBuilding(nearest.building.id)}>
+              <span className="report-nearest__text">
+                <span className="report-nearest__name">{nearest.building.name}</span>
+                <span className="report-nearest__sub">{nearest.walk?.label} from {from?.name}</span>
               </span>
-            </span>
-            {metres !== null && <span className="report-nearby__dist">{metres.toLocaleString('en-US')} m</span>}
-            <RowChevron />
-          </Link>
+              <CrowdBadge level={nearest.building.level} typical={!nearest.building.hasLive} size="sm" />
+              <Icon name="chevron" size={20} className="report-nearest__chevron" />
+            </Link>
+          </section>
         )}
-        <p className="report-earnpill">
-          <span className="report-earnpill__dot" aria-hidden="true" />
-          Earn +{POINTS_PER_REPORT} points for every accepted report
+      </>
+    );
+  } else {
+    const { groups, from, mine } = q.data;
+    const cooldowns = mine?.cooldowns ?? {};
+    const term = search.trim().toLowerCase();
+    const shown = groups
+      .map((g) => ({
+        ...g,
+        areas: g.areas.filter((a) =>
+          [a.name, a.buildingName, a.buildingShortName, a.floorLabel].some((text) => text.toLowerCase().includes(term)),
+        ),
+      }))
+      .filter((g) => g.areas.length > 0);
+    const near = groups.flatMap((g) => g.areas).slice(0, NEAR_COUNT);
+
+    body = (
+      <>
+        <div className="report-searchbox">
+          <SearchField label="Search areas or buildings" value={search} onChange={setSearch} />
+        </div>
+
+        {groups.length === 0 ? (
+          <EmptyState icon="pin" title="No areas to report" message="Campus areas will show up here." />
+        ) : shown.length === 0 ? (
+          <EmptyState
+            title="No areas match"
+            message={`Nothing on campus matches “${search.trim()}”. Try a building or room name.`}
+          />
+        ) : (
+          <>
+            {!term && from && (
+              <section aria-labelledby="report-near">
+                <div className="report-pick__head">
+                  <h2 className="report-pick__heading" id="report-near">Near your starting point</h2>
+                  <p className="report-pick__sub">From {from.name}</p>
+                </div>
+                <ul>
+                  {near.map((area) => (
+                    <AreaRow key={area.id} area={area} withBuilding reported={area.id in cooldowns} />
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section aria-labelledby="report-all">
+              <div className="report-pick__head">
+                <h2 className="report-pick__heading" id="report-all">{term ? 'Matching areas' : 'All buildings'}</h2>
+              </div>
+              {shown.map(({ building, walk, areas }) => (
+                <div className="report-group" key={building.id}>
+                  <h3 className="report-group__title">
+                    <span className="report-group__name">{building.name}</span>
+                    {walk && <span className="report-group__walk">{walk.label}</span>}
+                  </h3>
+                  <ul>
+                    {areas.map((area) => (
+                      <AreaRow key={area.id} area={area} reported={area.id in cooldowns} />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          </>
+        )}
+
+        <p className="visually-hidden" role="status">
+          {term ? `${shown.reduce((n, g) => n + g.areas.length, 0)} areas match` : ''}
         </p>
-      </section>
-    </VotePage>
+      </>
+    );
+  }
+
+  const today = q.data?.mine;
+  return (
+    <Page title="Report & Earn" back="/home" className="report-pick">
+      <div className="report-earn">
+        <span className="report-earn__icon"><Icon name="gift" size={22} /></span>
+        <p className="report-earn__text">
+          <strong>Earn +{POINTS_PER_REPORT} points per report · up to {DAILY_REPORT_POINTS_CAP} a day</strong>
+          {today && (
+            <span>
+              {today.pointsFromReportsToday >= today.dailyCap
+                ? `You’ve earned all ${today.dailyCap} today. Reports still count.`
+                : `${today.pointsFromReportsToday} of ${today.dailyCap} earned today`}
+            </span>
+          )}
+        </p>
+      </div>
+      <Tabs
+        tabs={VIEWS}
+        value={view}
+        onChange={(id) => setParams(id === 'list' ? { view: 'list' } : {}, { replace: true })}
+        label="View"
+      />
+      {body}
+    </Page>
   );
 }

@@ -1,151 +1,166 @@
-/* Home, measured from the prototype frame "UniGo / Home" (402 x 874, minus the 54px status bar). */
+/* Home hub — matches Figma frame 67:2056. Class prefix: home */
 .home {
+  display: flex;
   flex: 1;
-  padding: 0 24px 32px;
-  background: #fff;
-  color: #14221e;
-  font-family: var(--font);
-  line-height: normal;
+  flex-direction: column;
+  padding: calc(20px + env(safe-area-inset-top)) var(--gutter) 0;
 }
-.home a:hover {
-  text-decoration: none;
-}
-
 .home__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  height: 93px;
-  padding-top: 23px;
+  min-height: 44px;
 }
 .home__logo {
   display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin-top: 6px;
+  align-items: center;
+  gap: 8px;
 }
-.home__logo .auth-logo--wordmark {
-  margin-top: 4px;
+.home__logo img:first-child {
+  height: 37px;
+  width: auto;
+}
+.home__logo img:last-child {
+  height: 24px;
+  width: auto;
 }
 .home__profile {
   display: flex;
   align-items: center;
   gap: 9px;
-  min-width: 106px;
   height: 44px;
-  padding: 0 13px 0 6px;
+  padding: 0 16px 0 6px;
   border-radius: 22px;
-  background: #f2f6f3;
-  font-size: 14px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: var(--fs-14);
   font-weight: 600;
-  color: #14221e;
+}
+.home__profile:hover {
+  text-decoration: none;
 }
 .home__avatar {
   display: grid;
   place-items: center;
-  flex: none;
   width: 32px;
   height: 32px;
   border-radius: 50%;
   background: #d9ebe4;
-  font-size: 15px;
+  color: var(--c-brand);
+  font-size: var(--fs-15);
   font-weight: 700;
-  color: #007e72;
+}
+.home__main {
+  flex: 1;
+  padding-top: 20px;
 }
 
-/* Campus Explorer */
+/* Hero card */
 .home-hero {
-  position: relative;
-  display: block;
-  height: 257px;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  border-radius: 16px;
-  background: #123b32;
-}
-.home-hero > * {
-  position: absolute;
-  white-space: nowrap;
-}
-.home-hero__photo {
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 164px;
-  max-width: none;
-  object-fit: cover;
-}
-.home-hero__title {
-  top: 180px;
-  left: 18px;
-  font-size: 25px;
-  font-weight: 600;
+  border-radius: var(--radius-card);
+  background: var(--c-hero);
   color: #fff;
 }
+.home-hero:hover {
+  text-decoration: none;
+}
+.home-hero__photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 354 / 164;
+  object-fit: cover;
+}
+.home-hero__body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 18px 18px;
+}
+.home-hero__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+.home-hero__title {
+  font-size: var(--fs-25);
+  font-weight: 600;
+  line-height: 1.2;
+}
 .home-hero__subtitle {
-  top: 221px;
-  left: 18px;
-  font-size: 14px;
+  font-size: var(--fs-14);
   color: #e0ede6;
 }
 .home-hero__arrow {
-  top: 183px;
-  right: 16px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: flex-start;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #28554a;
 }
 
-/* Report & Earn, Beyond Campus */
+/* Feature rows */
 .home__rows {
-  display: grid;
-  gap: 3px;
-  margin-top: 22px;
+  margin-top: 16px;
 }
 .home-row {
-  position: relative;
-  display: block;
-  height: 77px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 77px;
+  color: var(--c-ink);
 }
-.home-row::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 59px;
-  height: 1px;
-  background: #dfe6e2;
+.home-row:hover {
+  text-decoration: none;
 }
-.home-row > * {
-  position: absolute;
-  white-space: nowrap;
+.home-row__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--c-brand-tint);
+  color: var(--c-brand);
 }
-.home-row__icon {
-  top: 15px;
-  left: 0;
+.home-row__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  gap: 12px;
+  border-bottom: 1px solid var(--c-hairline);
+}
+.home-row:active .home-row__main {
+  opacity: 0.6;
+}
+.home-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
 }
 .home-row__title {
-  top: 13px;
-  left: 59px;
-  font-size: 19px;
+  font-size: var(--fs-19);
   font-weight: 600;
-  color: #14221e;
+  line-height: 1.2;
 }
 .home-row__subtitle {
-  top: 43px;
-  left: 59px;
-  font-size: 13px;
-  color: #53665e;
-}
-.home-row__open {
-  top: 32.1px;
-  right: 9.1px;
-  max-width: none;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
 }
 
 /* Points & coupons */
 .home__heading {
-  margin: 41px 0 22px;
-  font-size: 20px;
+  margin: 40px 0 16px;
+  font-size: var(--fs-20);
   font-weight: 600;
-  line-height: normal;
-  color: #14221e;
 }
 .home__cards {
   display: grid;
@@ -153,40 +168,65 @@
   gap: 12px;
 }
 .home-card {
-  position: relative;
-  display: block;
-  height: 126px;
+  display: flex;
+  flex-direction: column;
+  min-height: 126px;
+  padding: 14px 15px 16px;
   border-radius: 13px;
-  background: #f3f6f3;
+  background: var(--c-surface);
+  color: var(--c-ink);
 }
-.home-card > * {
-  position: absolute;
-  left: 15px;
-  white-space: nowrap;
+.home-card:hover {
+  text-decoration: none;
+}
+.home-card:active {
+  filter: brightness(0.97);
+}
+.home-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: auto;
 }
 .home-card__icon {
-  max-width: none;
+  color: var(--c-brand);
 }
-.home-card__icon--rewards {
-  top: 13.1px;
-  left: 14.1px;
-  width: 18.8px;
-  height: 20.2887px;
-}
-.home-card__icon--wallet {
-  top: 13.1px;
-  left: 14.1px;
-  width: 19.8002px;
-  height: 19.8px;
+.home-card__value {
+  color: var(--c-brand);
+  font-size: var(--fs-14);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .home-card__title {
-  top: 59px;
-  font-size: 18px;
+  margin-top: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
-  color: #14221e;
 }
 .home-card__caption {
-  top: 89px;
-  font-size: 13px;
-  color: #53665e;
+  margin-top: 4px;
+  font-size: var(--fs-13);
+  color: var(--c-text-2);
+}
+
+.home__footer {
+  padding: 32px 0 calc(20px + env(safe-area-inset-bottom));
+  font-size: var(--fs-12);
+  color: var(--c-text-2);
+  text-align: center;
+}
+.home__links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+.home__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 8px;
 }

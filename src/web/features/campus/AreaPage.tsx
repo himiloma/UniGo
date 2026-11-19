@@ -1,74 +1,43 @@
-// /campus/area/:areaId — her frame 04: the area on its floor, crowd level, facts, typical day, quieter places.
-// Only areas of a building with an indoor map can be opened; any other area goes back to the map.
-import { Link, Navigate, useParams } from 'react-router-dom';
-import { NOISE_LABELS } from '../../../shared/constants';
-import type { AreaDetail, AreaOnPlan } from '../../../shared/types';
+// /campus/area/:areaId — one area: level, noise, attributes, typical-day chart, actions.
+import { Link, useParams } from 'react-router-dom';
+import { CROWD_LABELS, LOCKED_MESSAGE, NOISE_LABELS, TYPICAL_LABEL } from '../../../shared/constants';
+import { describeReports } from '../../../shared/crowd';
+import type { AreaDetail, CrowdLevel } from '../../../shared/types';
 import { api } from '../../api';
+import { formatTime } from '../../format';
 import { useLiveQuery } from '../../live';
 import { useSession } from '../../session';
-import { ErrorRetry } from '../../ui';
-import { CrowdPill, Header, isNotFound, TiltedShape, crowdBand, crowdFill, crowdText, crowdWord, hourText } from './kit';
-import './explorer.css';
+import { Button, CrowdBadge, ErrorRetry, Icon, KeyValueRow, Page, Skeleton, SkeletonGroup } from '../../ui';
+import { AreaRow, AreaTags, crowdVar } from './parts';
+import './campus.css';
 
-/** Her three tilted blocks: the area itself, then two neighbours on the same floor. */
-const SLOTS: { x: number; y: number; w: number; h: number; points: [number, number][] }[] = [
-  { x: 24, y: 8, w: 148, h: 92, points: [[0, 10], [138, 0], [148, 82], [10, 92]] },
-  { x: 196, y: 4, w: 110, h: 80, points: [[0, 8], [104, 0], [110, 72], [6, 80]] },
-  { x: 24, y: 100, w: 280, h: 64, points: [[0, 14], [276, 0], [280, 50], [4, 64]] },
-];
-
-/** The hours her eight bars stand for (9am … 9pm). */
-const CHART_HOURS = [9, 11, 13, 15, 17, 19, 20, 21];
-
-function FloorSketch({ area, neighbours }: { area: AreaDetail; neighbours: AreaOnPlan[] }) {
-  return (
-    <div className="campusx-sketch" role="group" aria-label={`${area.floorLabel} of ${area.buildingName}`}>
-      <span className="campusx-sketch__green" aria-hidden="true" />
-      {[area, ...neighbours].slice(0, SLOTS.length).map((a, i) => {
-        const slot = SLOTS[i]!;
-        const inside = (
-          <>
-            <TiltedShape w={slot.w} h={slot.h} points={slot.points} fill={crowdFill(a.crowd.percent)} />
-            {i === 2 ? (
-              <span className="campusx-sketch__name">{a.name} · {crowdText(a.crowd.percent)}</span>
-            ) : (
-              <>
-                <span className="campusx-sketch__name">{a.name}</span>
-                <span className="campusx-sketch__level">{crowdText(a.crowd.percent)}</span>
-              </>
-            )}
-          </>
-        );
-        const style = { left: slot.x, top: slot.y, width: slot.w, height: slot.h };
-        return i === 0
-          ? <div key={a.id} className={`campusx-sketch__zone campusx-sketch__zone--${i + 1}`} style={style} aria-current="true">{inside}</div>
-          : <Link key={a.id} className={`campusx-sketch__zone campusx-sketch__zone--${i + 1}`} style={style} to={`/campus/area/${a.id}`} replace>{inside}</Link>;
-      })}
-    </div>
-  );
+/** 8 -> "8 am", 12 -> "12 pm", 22 -> "10 pm" */
+function hourLabel(hour: number): string {
+  return `${hour % 12 || 12} ${hour < 12 ? 'am' : 'pm'}`;
 }
 
-function TypicalDay({ area }: { area: AreaDetail }) {
+function TypicalChart({ area }: { area: AreaDetail }) {
   const start = area.typicalStartHour;
-  const inRange = area.currentHour >= start && area.currentHour < start + area.typical.length;
-  const nowIndex = inRange
-    ? CHART_HOURS.reduce((best, hour, i) => (Math.abs(hour - area.currentHour) < Math.abs(CHART_HOURS[best]! - area.currentHour) ? i : best), 0)
-    : -1;
-  const heading = area.emptiesAfterHour === null ? 'Usually quiet all day' : `Usually empties after ${hourText(area.emptiesAfterHour)}`;
+  const nowIndex = area.currentHour - start;
+  const nowLevel: CrowdLevel | undefined = area.typical[nowIndex];
+  const summary = nowLevel
+    ? `Usually ${nowLevel} ${CROWD_LABELS[nowLevel]} at ${hourLabel(area.currentHour)}.`
+    : `Outside ${hourLabel(start)}–${hourLabel(start + area.typical.length - 1)}.`;
   return (
-    <section className="campusx-typical" aria-labelledby="campusx-typical">
-      <h2 id="campusx-typical">{heading}</h2>
-      <div className="campusx-typical__bars" role="img" aria-label={`Typical crowd level from ${hourText(CHART_HOURS[0]!)} to ${hourText(CHART_HOURS.at(-1)!)}. ${heading}.`}>
-        {CHART_HOURS.map((hour, i) => {
-          const level = area.typical[hour - start] ?? 1;
-          return <span key={hour} className={i === nowIndex ? 'is-now' : undefined} style={{ height: 7 + level * 9 }} />;
-        })}
+    <section aria-labelledby="campus-typical">
+      <h2 className="campus-heading" id="campus-typical">Typical day</h2>
+      <p className="campus-chart__summary">{summary}</p>
+      <div className="campus-chart" role="img" aria-label={`Typical crowd level by hour, ${hourLabel(start)} to ${hourLabel(start + area.typical.length - 1)}. ${summary}`}>
+        {area.typical.map((level, i) => (
+          <div key={i} className={`campus-chart__col${i === nowIndex ? ' is-now' : ''}`}>
+            <span className="campus-chart__now">{i === nowIndex ? 'Now' : ''}</span>
+            <span className="campus-chart__track">
+              <span className="campus-chart__bar" style={{ ...crowdVar(level), height: `${level * 20}%` }} />
+            </span>
+            <span className="campus-chart__hour">{i % 4 === 0 ? hourLabel(start + i) : ''}</span>
+          </div>
+        ))}
       </div>
-      <p className="campusx-typical__hours" aria-hidden="true">
-        <span>{hourText(CHART_HOURS[0]!)}</span>
-        <span>{hourText(CHART_HOURS[4]!)}</span>
-        <span>{hourText(CHART_HOURS.at(-1)!)}</span>
-      </p>
     </section>
   );
 }
@@ -76,82 +45,84 @@ function TypicalDay({ area }: { area: AreaDetail }) {
 export default function AreaPage() {
   const { areaId = '' } = useParams();
   const { user } = useSession();
-  const q = useLiveQuery(() => api.campus.area(areaId), [areaId, user?.startingPointId ?? '']);
-  const buildingId = q.data?.area.buildingId ?? '';
-  const buildingQ = useLiveQuery(() => (buildingId ? api.campus.building(buildingId) : Promise.resolve(null)), [buildingId]);
+  const q = useLiveQuery(() => api.campus.area(areaId), [areaId]);
 
-  if (isNotFound(q.error) || (q.data && !q.data.area.indoor)) return <Navigate to="/campus" replace />;
+  if (q.loading) {
+    return (
+      <Page title="Area" back="/campus">
+        <SkeletonGroup>
+          <Skeleton width="60%" height={18} />
+          <Skeleton height={96} radius={16} />
+          <Skeleton height={52} radius={12} />
+          <Skeleton height={150} radius={16} />
+        </SkeletonGroup>
+      </Page>
+    );
+  }
   if (q.error || !q.data) {
     return (
-      <div className="campusx">
-        <Header title="Area" back="/campus" backLabel="Back" history />
-        {Boolean(q.error) && <ErrorRetry error={q.error} onRetry={q.reload} />}
-      </div>
+      <Page title="Area" back="/campus">
+        <ErrorRetry error={q.error} onRetry={q.reload} />
+      </Page>
     );
   }
 
-  const { area, from, walk, quieterCount } = q.data;
+  const { area, myReport, lessBusy } = q.data;
   const { crowd } = area;
-  const band = crowdBand(crowd.percent);
-  const floor = buildingQ.data?.building.floorPlans.find((f) => f.id === area.floorId);
-  // The two zones after this one on the floor (wrapping round), so every zone of the floor can be reached.
-  const others = floor ? floor.areas.filter((a) => a.id !== area.id) : [];
-  const at = floor ? floor.areas.findIndex((a) => a.id === area.id) : 0;
-  const neighbours = others.length <= 2 ? others : [0, 1].map((k) => others[(at + k) % others.length]!);
+  const typical = crowd.source === 'typical';
+  const isGuest = user?.role !== 'hku';
+  const nextAllowedAt = myReport?.nextAllowedAt ?? null;
 
-  const updated = crowd.source === 'live' && crowd.newestMinutesAgo !== null
-    ? `${crowd.newestMinutesAgo < 1 ? 'just now' : `${crowd.newestMinutesAgo} min ago`} · ${crowd.reportCount} report${crowd.reportCount === 1 ? '' : 's'}`
-    : 'No recent reports';
-  const outlets = area.outletsTotal !== null && area.outletsFree !== null ? `${area.outletsFree} free of ${area.outletsTotal}` : area.powerOutlets ? 'Available' : 'None';
-  const noise = crowd.noise ? NOISE_LABELS[crowd.noise] : area.quietZone ? 'Quiet zone' : 'No recent reports';
+  const footer = isGuest ? (
+    <>
+      <Button disabled icon={<Icon name="lock" size={20} />}>Report this area</Button>
+      <Link className="campus-hint campus-hint--link" to={`/report/${area.id}`}>{LOCKED_MESSAGE}</Link>
+    </>
+  ) : nextAllowedAt ? (
+    <>
+      <Button disabled>Report this area</Button>
+      <p className="campus-hint">You reported this area recently. You can report it again at {formatTime(nextAllowedAt)}.</p>
+    </>
+  ) : (
+    <Button to={`/report/${area.id}`} icon={<Icon name="report" size={20} />}>Report this area</Button>
+  );
 
   return (
-    <div className="campusx">
-      <Header title={area.buildingShortName} back={`/campus/b/${area.buildingId}?floor=${area.floorId}&area=${area.id}`} backLabel={`Back to ${area.buildingShortName}`} history />
-      <FloorSketch area={area} neighbours={neighbours} />
-      <main className="campusx-card campusx-card--area">
-        <span className="campusx-card__handle" aria-hidden="true" />
-        <div className="campusx-card__row">
-          <h2 className="campusx-card__title campusx-card__title--lg">{area.name} · {area.floorLabel}</h2>
-          <CrowdPill percent={crowd.percent} tall />
-        </div>
-        <p className="campusx-card__sub">{area.buildingShortName} · {walk.minutes} min walk from {from.name}</p>
+    <Page
+      title={area.name}
+      back={`/campus/b/${area.buildingId}?floor=${area.floorId}`}
+      backLabel={`Back to ${area.buildingShortName}`}
+      footer={footer}
+    >
+      <p className="campus-where">{area.buildingName} · {area.floorLabel}</p>
 
-        {band >= 4 && (
-          <div className="campusx-alert" role="status">
-            <strong>This area is {crowdWord(crowd.percent).toLowerCase()} right now</strong>
-            <span>{quieterCount} quieter place{quieterCount === 1 ? '' : 's'} within a 10-minute walk</span>
-          </div>
-        )}
+      <div className={`campus-level${typical ? ' is-typical' : ''}`} style={crowdVar(crowd.level)}>
+        <CrowdBadge level={crowd.level} typical={typical} size="lg" />
+        <p className="campus-level__status">
+          {typical ? TYPICAL_LABEL : <><span className="campus-level__live">Live</span>{describeReports(crowd)}</>}
+        </p>
+      </div>
 
-        <dl className="campusx-facts">
-          <div className="campusx-facts__row">
-            <dt>Crowd level</dt>
-            <dd>{band} / 5</dd>
-          </div>
-          <div className="campusx-meter" role="img" aria-label={crowdText(crowd.percent)}>
-            <span style={{ width: `${crowd.percent}%`, background: crowdFill(crowd.percent) }} />
-          </div>
-          <div className="campusx-facts__row">
-            <dt>Noise</dt>
-            <dd>{noise}</dd>
-          </div>
-          <div className="campusx-facts__row">
-            <dt>Power outlets</dt>
-            <dd>{outlets}</dd>
-          </div>
-          <div className="campusx-facts__row">
-            <dt>Last updated</dt>
-            <dd>{updated}</dd>
-          </div>
-        </dl>
+      <dl className="ui-kv">
+        <KeyValueRow label="Noise" value={crowd.noise ? NOISE_LABELS[crowd.noise] : 'No recent reports'} />
+      </dl>
+      <AreaTags area={area} />
 
-        <TypicalDay area={area} />
+      <div className="campus-actions">
+        <Button variant="secondary" to={`/campus/area/${area.id}/route`} icon={<Icon name="walk" size={20} />}>Directions</Button>
+        <Button variant="secondary" to={`/campus?view=list&type=${area.type}`} icon={<Icon name="list" size={20} />}>See less busy places</Button>
+      </div>
 
-        <Link className="campusx-button campusx-button--54" to={`/campus?view=list&quieter=${area.id}&sort=quiet`}>
-          See {quieterCount} quieter place{quieterCount === 1 ? '' : 's'}
-        </Link>
-      </main>
-    </div>
+      <TypicalChart area={area} />
+
+      {lessBusy.length > 0 && (
+        <section aria-labelledby="campus-less-busy">
+          <h2 className="campus-heading" id="campus-less-busy">Less busy right now</h2>
+          <ul>
+            {lessBusy.map((a) => <li key={a.id}><AreaRow area={a} /></li>)}
+          </ul>
+        </section>
+      )}
+    </Page>
   );
 }

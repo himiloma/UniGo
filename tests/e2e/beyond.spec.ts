@@ -1,183 +1,107 @@
-import { expect, test } from '@playwright/test';
-import { LOCKED, signIn, watchErrors } from './helpers';
+import { expect, test, type Page } from '@playwright/test';
 
-// Beyond Campus (explore, location, search, filters, place, menu, offer) and the Demo tools page.
+// Beyond Campus (list, place, offer) and the Demo tools page.
 // Accounts are created through the API with the demo sign-in code; each run uses fresh addresses.
 const run = Date.now().toString().slice(-7);
-const PLACES = ['#24 Foodstation', 'Twenty One from Eight', 'Tori Mama', 'Po Kee'];
 
-test('HKU student explores, sets a location, searches, filters, opens a place and claims its offer', async ({ page }) => {
-  const errors: string[] = [];
-  watchErrors(page, 'beyond', errors);
+async function signIn(page: Page, email: string, name: string) {
+  const requested = await page.request.post('/api/auth/request-code', { data: { email } });
+  const { demoCode } = (await requested.json()) as { demoCode: string };
+  expect((await page.request.post('/api/auth/verify', { data: { email, code: demoCode } })).ok()).toBeTruthy();
+  expect((await page.request.patch('/api/me', { data: { displayName: name } })).ok()).toBeTruthy();
+}
+
+test('HKU student finds a place, claims its offer and sees it in the Wallet', async ({ page }) => {
   await signIn(page, `b${run}@connect.hku.hk`, 'Beyond Tester');
   await page.goto('/home');
   await page.getByRole('link', { name: /Beyond Campus/ }).click();
 
-  // Explore: the four places, promoted ones first, from the default starting point.
-  await expect(page.getByRole('heading', { level: 1, name: 'Beyond Campus' })).toBeVisible();
-  const cards = page.locator('.beyond-item');
-  const location = page.getByRole('link', { name: /^Starting point: / });
-  await expect(location).toHaveText(/HKU · Exit B1/);
-  await expect(cards).toHaveCount(4);
-  await expect(cards.locator('.beyond-item__name')).toHaveText(PLACES);
-  await expect(page.locator('.beyond-explore__meta')).toHaveText(/4\s*places\s*Nearest first/);
-  const walkFromB1 = await cards.locator('.beyond-item__walk').allInnerTexts();
-  expect(walkFromB1.every((label) => /^~\d+ min · /.test(label))).toBeTruthy();
+  // List: every place, nearest first from the default starting point.
+  const cards = page.locator('.beyond-card');
+  await expect(page.getByRole('button', { name: /Starting point: HKU MTR Exit B1/ })).toBeVisible();
+  await expect(cards).toHaveCount(11);
+  await expect(page.getByText('Nearest first')).toBeVisible();
+  const minutes = await cards.locator('.beyond-card__facts span:last-child').allInnerTexts();
+  const walk = minutes.map((label) => Number(/~(\d+) min/.exec(label)?.[1]));
+  expect(walk).toEqual([...walk].sort((a, b) => a - b));
 
-  // Location: area -> station exit; it is saved to the user and the walking times change.
-  await location.click();
-  await expect(page).toHaveURL(/\/beyond\/location$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Set location' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Use current location/ })).toBeDisabled();
-  await expect(page.getByRole('link', { name: /Sai Ying Pun/ })).toHaveAttribute('href', '/beyond/location/sai-ying-pun');
-  await page.getByRole('link', { name: /^HKU/ }).click();
-  await expect(page).toHaveURL(/\/beyond\/location\/hku$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Choose a station exit' })).toBeVisible();
-  await page.getByRole('button', { name: /^Exit A2/ }).click();
-  await expect(page).toHaveURL(/\/beyond$/);
-  await expect(location).toHaveText(/HKU · Exit A2/);
-  expect(((await (await page.request.get('/api/me')).json()) as { user: { startingPointId: string } }).user.startingPointId).toBe('hku-mtr-a2');
-  await expect(cards).toHaveCount(4);
-  await expect(cards.locator('.beyond-item__walk')).not.toHaveText(walkFromB1);
+  // Starting point: saved to the user, walking times change.
+  await page.getByRole('button', { name: /Starting point/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Starting point' });
+  await expect(sheet.getByRole('heading', { name: 'On campus' })).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: 'MTR' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Main Library' }).click();
+  await expect(page.getByRole('button', { name: /Starting point: Main Library/ })).toBeVisible();
+  expect(((await (await page.request.get('/api/me')).json()) as { user: { startingPointId: string } }).user.startingPointId).toBe('main-library');
 
-  // Search: suggestions, live results, an empty state.
-  await page.getByRole('link', { name: 'Search places or categories' }).click();
-  await expect(page).toHaveURL(/\/beyond\/search$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Search Beyond Campus' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Try a search' })).toBeVisible();
-  await page.getByRole('button', { name: 'Search for Ramen' }).click();
-  await expect(page).toHaveURL(/\/beyond\/search\?q=Ramen$/);
+  // Search: live results and an empty state.
+  const search = page.getByRole('searchbox', { name: 'Search places or categories' });
+  await search.fill('ramen');
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toContainText('Tori Mama');
-  const field = page.getByRole('textbox', { name: 'Search places or categories' });
-  await expect(field).toHaveValue('Ramen');
-  await field.fill('zzzz');
-  await expect(page.getByText('No places match “zzzz”')).toBeVisible();
-  await page.getByRole('button', { name: 'Clear search' }).click();
-  await expect(page).toHaveURL(/\/beyond\/search$/);
-  await expect(page.getByRole('heading', { name: 'Try a search' })).toBeVisible();
-  await field.fill('coffee');
-  await expect(page).toHaveURL(/\/beyond\/search\?q=coffee$/);
-  await expect(cards.first()).toContainText('Twenty One from Eight');
-  await page.getByRole('button', { name: 'Back' }).click();
-  await expect(page).toHaveURL(/\/beyond$/);
+  await search.fill('zzzz');
+  await expect(page.getByRole('heading', { name: 'No places match' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reset search' }).click();
+  await expect(cards).toHaveCount(11);
 
-  // Tabs.
+  // Tabs and filters.
   await page.getByRole('tab', { name: 'Study spots' }).click();
-  await expect(page).toHaveURL(/\/beyond\?tab=study$/);
-  await expect(page.getByText('No places match')).toBeVisible();
-  await expect(page.getByText('There are no places in this category yet.')).toBeVisible();
-  await page.getByRole('tab', { name: 'Food & drink' }).click();
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('Shek Tong Tsui Public Library');
   await page.getByRole('tab', { name: 'All' }).click();
-  await expect(page).toHaveURL(/\/beyond$/);
-
-  // Filters: a page of its own; the button counts the results as the choices change.
-  await page.getByRole('link', { name: 'Filters', exact: true }).click();
-  await expect(page).toHaveURL(/\/beyond\/filters$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Filters' })).toBeVisible();
-  const clear = page.getByRole('button', { name: 'Clear all' });
-  await expect(clear).toBeDisabled();
-  const show = page.getByRole('link', { name: /^Show results/ });
-  await expect(show).toHaveText('Show results · 4');
-  await page.getByRole('group', { name: 'Place type' }).getByText('Café', { exact: true }).click();
-  await expect(page).toHaveURL(/\/beyond\/filters\?type=cafe$/);
-  await expect(page.getByRole('radio', { name: 'Café' })).toBeChecked();
-  await expect(show).toHaveText('Show results · 1');
-  await page.getByRole('group', { name: 'Budget per person' }).getByText('≤ HK$50', { exact: true }).click();
-  await expect(show).toHaveText('Show results · 0');
-  await clear.click();
-  await expect(page).toHaveURL(/\/beyond\/filters$/);
-  await expect(page.getByRole('group', { name: 'Place type' }).getByRole('radio', { name: 'Any' })).toBeChecked();
-  await page.getByRole('group', { name: 'Walking time' }).getByText('≤ 5 min', { exact: true }).click();
-  await expect(page).toHaveURL(/maxWalk=5/);
-  await page.getByRole('group', { name: 'Walking time' }).getByText('Any', { exact: true }).click();
-  await page.getByRole('checkbox', { name: 'Has an HKU offer' }).check();
-  await expect(page).toHaveURL(/\/beyond\/filters\?offer=1$/);
-  await expect(show).toHaveText('Show results · 3');
-  await show.click();
-  await expect(page).toHaveURL(/\/beyond\?offer=1$/);
-  await expect(page.getByRole('link', { name: 'Filters, 1 applied' })).toBeVisible();
+  await page.getByRole('button', { name: 'Filters' }).click();
+  const filters = page.getByRole('dialog', { name: 'Filters' });
+  await filters.getByRole('button', { name: 'Student offer' }).click();
+  await filters.getByRole('button', { name: 'Show places' }).click();
+  await expect(page.getByRole('button', { name: 'Filters, 1 applied' })).toBeVisible();
   await expect(cards).toHaveCount(3);
 
-  // Place (venue layout): photos, hours, offer, menu, OpenRice, directions.
+  // Place detail.
   await page.getByRole('link', { name: '#24 Foodstation', exact: true }).click();
   await expect(page).toHaveURL(/\/beyond\/places\/foodstation$/);
   await expect(page.getByRole('heading', { level: 1, name: '#24 Foodstation' })).toBeVisible();
-  await expect(page.getByText('Venue details')).toBeVisible();
-  await expect(page.locator('.beyond-carousel__count')).toHaveText('1 / 3');
-  await page.getByRole('button', { name: 'Next photo' }).click();
-  await expect(page.locator('.beyond-carousel__count')).toHaveText('2 / 3');
-  await expect(page.locator('.beyond-venue__hours > div')).toHaveCount(2);
-  await expect(page.locator('.beyond-venue__hours')).toContainText('Monday–Saturday');
-  await expect(page.locator('.beyond-venue__walk')).toHaveText(/^~\d+ min · /);
-  await expect(page.getByRole('link', { name: /HKU exclusive.*10% off weekday lunch/ })).toHaveAttribute('href', '/offers/foodstation-lunch');
-  const openrice = page.getByRole('link', { name: /View on OpenRice/ });
-  await expect(openrice).toHaveAttribute('href', /openrice\.com/);
-  await expect(openrice).toHaveAttribute('target', '_blank');
-  await expect(openrice).toHaveAttribute('rel', /noopener/);
-  const directions = page.getByRole('link', { name: /Get directions/ });
-  await expect(directions).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/dir\/\?.*travelmode=walking/);
-  await expect(directions).toHaveAttribute('target', '_blank');
-  await expect(page.getByRole('link', { name: 'Location map — open Google Maps' })).toHaveAttribute('target', '_blank');
-
-  // Menu preview.
-  await page.getByRole('link', { name: /Preview menu/ }).click();
-  await expect(page).toHaveURL(/\/beyond\/places\/foodstation\/menu$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Menu preview' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Menu of #24 Foodstation' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Full menu on OpenRice/ })).toHaveAttribute('href', /openrice\.com.*\/menus$/);
-  await page.getByRole('button', { name: 'Back to place' }).click();
-  await expect(page).toHaveURL(/\/beyond\/places\/foodstation$/);
+  await expect(page.locator('.beyond-hours tr')).toHaveCount(7);
+  await expect(page.locator('.beyond-hours tr.is-today')).toHaveCount(1);
+  await expect(page.locator('.beyond-place__facts')).toContainText(/min · .+ from Main Library/);
+  const maps = page.getByRole('link', { name: /Open in Maps/ });
+  await expect(maps).toHaveAttribute('target', '_blank');
+  await expect(maps).toHaveAttribute('rel', /noopener/);
+  await expect(page.getByRole('link', { name: /Menu on OpenRice/ })).toHaveAttribute('href', /openrice\.com/);
 
   // Back keeps the list as it was.
   await page.getByRole('button', { name: 'Back to places' }).click();
-  await expect(page).toHaveURL(/\/beyond\?offer=1$/);
+  await expect(page.getByRole('button', { name: 'Filters, 1 applied' })).toBeVisible();
   await expect(cards).toHaveCount(3);
-
-  // The compact "place" layout (Tori Mama): one photo, a Visit section, no menu.
-  await page.getByRole('link', { name: 'Tori Mama', exact: true }).click();
-  await expect(page.getByText('Place details')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Visit' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Preview menu/ })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /Get directions/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Back to places' }).click();
 
   // Offer: claim, saved sheet, then the pass in the Wallet.
   await page.getByRole('link', { name: 'Student offer: 10% off lunch' }).click();
   await expect(page).toHaveURL(/\/offers\/foodstation-lunch$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Offer details' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '10% off weekday lunch' })).toBeVisible();
-  await expect(page.locator('.offer-terms')).toContainText(/Who can claim.*Valid until31 December 2026.*When to useMon–Fri, noon–4 pm/s);
-  await page.getByRole('button', { name: 'Claim offer' }).click();
+  await expect(page.getByText('+5 points')).toBeVisible();
+  await expect(page.getByText('31 Dec 2026')).toBeVisible();
+  await page.getByRole('button', { name: 'Claim offer · free' }).click();
   const saved = page.getByRole('dialog', { name: 'Coupon saved to Wallet' });
   await expect(saved).toBeVisible();
-  await expect(saved).toContainText('10% off weekday lunch · #24 Foodstation');
-  await expect(saved.getByRole('link', { name: 'Keep browsing' })).toHaveAttribute('href', '/beyond');
-  await expect(saved.getByRole('link', { name: 'View in Wallet' })).toHaveAttribute('href', /^\/wallet\/.+/);
-  await page.keyboard.press('Escape');
-  await expect(saved).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Claim offer' })).toHaveCount(0);
-  await page.getByRole('link', { name: 'View claimed offer' }).click();
+  await expect(saved.getByRole('link', { name: 'Keep browsing' })).toBeVisible();
+  await saved.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('button', { name: 'Claim offer · free' })).toHaveCount(0);
+  await expect(page.getByText('In your Wallet', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'View in Wallet' }).click();
   await expect(page).toHaveURL(/\/wallet\/.+/);
-  await expect(page.getByRole('heading', { name: 'Show to staff' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: '10% off weekday lunch' })).toBeVisible();
-  await expect(page.getByText('Mon–Fri, noon–4 pm · one dine-in main')).toBeVisible();
 
   // A second claim is refused by the server.
   const again = await page.request.post('/api/offers/foodstation-lunch/claim');
   expect(again.status()).toBe(409);
-  expect(errors).toEqual([]);
 });
 
 test('guest can browse places but offers are locked', async ({ page }) => {
   await signIn(page, `g${run}@gmail.com`, 'Guest Tester');
   await page.goto('/beyond');
-  await expect(page.locator('.beyond-item')).toHaveCount(4);
+  await expect(page.locator('.beyond-card')).toHaveCount(11);
 
   await page.getByRole('link', { name: 'Student offer: 10% off lunch' }).click();
   await expect(page.getByRole('heading', { name: '10% off weekday lunch' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: LOCKED })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Verify your HKU email to unlock' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Claim offer/ })).toHaveCount(0);
   expect((await page.request.post('/api/offers/foodstation-lunch/claim')).status()).toBe(403);
 });
@@ -185,10 +109,7 @@ test('guest can browse places but offers are locked', async ({ page }) => {
 test('demo tools: PIN, sign-in codes, simulate and reset', async ({ page }) => {
   const email = `d${run}@connect.hku.hk`;
   await signIn(page, email, 'Demo Tester');
-  // Reached from Profile, like Pair devices and About.
-  await page.goto('/profile');
-  await page.getByRole('link', { name: 'Demo tools' }).click();
-  await expect(page).toHaveURL(/\/demo$/);
+  await page.goto('/demo');
 
   await expect(page.getByLabel('PIN 2 5 8 0')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open staff page' })).toHaveAttribute('href', '/staff');
